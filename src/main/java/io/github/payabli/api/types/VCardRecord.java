@@ -175,7 +175,7 @@ public final class VCardRecord {
     }
 
     /**
-     * @return Expiration date in format YYYY-MM-DD. The minimum time to expire is 3 months, maximum is 3 years. If not provided, the default is 6 months.
+     * @return Expiration date in format YYYY-MM-DD.
      */
     @JsonProperty("expirationDate")
     public Optional<String> getExpirationDate() {
@@ -566,7 +566,7 @@ public final class VCardRecord {
         }
 
         /**
-         * <p>Expiration date in format YYYY-MM-DD. The minimum time to expire is 3 months, maximum is 3 years. If not provided, the default is 6 months.</p>
+         * <p>Expiration date in format YYYY-MM-DD.</p>
          */
         @JsonSetter(value = "expirationDate", nulls = Nulls.SKIP)
         public Builder expirationDate(Optional<String> expirationDate) {

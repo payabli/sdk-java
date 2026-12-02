@@ -160,6 +160,7 @@ public class PeopleClient {
      * <code>matchScore</code> showing how closely it matches, and an external identity
      * vendor can enrich the results. Each result's <code>dateOfBirth</code> is masked.
      * To get the full value, use the unmasked search.
+     * Requires the <code>people_read</code> permission.
      */
     public PeopleSearchEnvelope searchPeople(SearchPeopleRequest request) {
         return this.rawClient.searchPeople(request).body();
@@ -174,6 +175,7 @@ public class PeopleClient {
      * <code>matchScore</code> showing how closely it matches, and an external identity
      * vendor can enrich the results. Each result's <code>dateOfBirth</code> is masked.
      * To get the full value, use the unmasked search.
+     * Requires the <code>people_read</code> permission.
      */
     public PeopleSearchEnvelope searchPeople(SearchPeopleRequest request, RequestOptions requestOptions) {
         return this.rawClient.searchPeople(request, requestOptions).body();
@@ -184,6 +186,10 @@ public class PeopleClient {
      * each result's <code>dateOfBirth</code> unmasked. The query parameters, request
      * body, and other response fields match the standard people search.
      * Provide at least one of <code>firstName</code> or <code>lastName</code>.
+     * Requires the <code>people_read_sensitive</code> permission. The standard search
+     * requires <code>people_read</code>, which isn't enough for this endpoint. A caller
+     * without <code>people_read_sensitive</code> gets <code>403 Forbidden</code> with an empty
+     * response body.
      */
     public PeopleSearchEnvelope searchPeopleUnmasked(SearchPeopleUnmaskedRequest request) {
         return this.rawClient.searchPeopleUnmasked(request).body();
@@ -194,6 +200,10 @@ public class PeopleClient {
      * each result's <code>dateOfBirth</code> unmasked. The query parameters, request
      * body, and other response fields match the standard people search.
      * Provide at least one of <code>firstName</code> or <code>lastName</code>.
+     * Requires the <code>people_read_sensitive</code> permission. The standard search
+     * requires <code>people_read</code>, which isn't enough for this endpoint. A caller
+     * without <code>people_read_sensitive</code> gets <code>403 Forbidden</code> with an empty
+     * response body.
      */
     public PeopleSearchEnvelope searchPeopleUnmasked(
             SearchPeopleUnmaskedRequest request, RequestOptions requestOptions) {

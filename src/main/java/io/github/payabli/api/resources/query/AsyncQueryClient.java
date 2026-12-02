@@ -15,6 +15,8 @@ import io.github.payabli.api.resources.query.requests.ListChargebacksOrgRequest;
 import io.github.payabli.api.resources.query.requests.ListChargebacksRequest;
 import io.github.payabli.api.resources.query.requests.ListCustomersOrgRequest;
 import io.github.payabli.api.resources.query.requests.ListCustomersRequest;
+import io.github.payabli.api.resources.query.requests.ListDeviceOrdersOrgRequest;
+import io.github.payabli.api.resources.query.requests.ListDeviceOrdersRequest;
 import io.github.payabli.api.resources.query.requests.ListDevicesOrgRequest;
 import io.github.payabli.api.resources.query.requests.ListDevicesRequest;
 import io.github.payabli.api.resources.query.requests.ListNotificationReportsOrgRequest;
@@ -53,6 +55,7 @@ import io.github.payabli.api.types.QueryBatchesOutResponse;
 import io.github.payabli.api.types.QueryBatchesResponse;
 import io.github.payabli.api.types.QueryChargebacksResponse;
 import io.github.payabli.api.types.QueryCustomerResponse;
+import io.github.payabli.api.types.QueryDeviceOrderResponse;
 import io.github.payabli.api.types.QueryDeviceResponse;
 import io.github.payabli.api.types.QueryEntrypointResponse;
 import io.github.payabli.api.types.QueryPayoutSubscriptionResponse;
@@ -389,28 +392,28 @@ public class AsyncQueryClient {
     }
 
     /**
-     * Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response. This endpoint requires the <code>pos_read</code> permission.
      */
     public CompletableFuture<QueryDeviceResponse> listDevices(String entry) {
         return this.rawClient.listDevices(entry).thenApply(response -> response.body());
     }
 
     /**
-     * Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response. This endpoint requires the <code>pos_read</code> permission.
      */
     public CompletableFuture<QueryDeviceResponse> listDevices(String entry, RequestOptions requestOptions) {
         return this.rawClient.listDevices(entry, requestOptions).thenApply(response -> response.body());
     }
 
     /**
-     * Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response. This endpoint requires the <code>pos_read</code> permission.
      */
     public CompletableFuture<QueryDeviceResponse> listDevices(String entry, ListDevicesRequest request) {
         return this.rawClient.listDevices(entry, request).thenApply(response -> response.body());
     }
 
     /**
-     * Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response. This endpoint requires the <code>pos_read</code> permission.
      */
     public CompletableFuture<QueryDeviceResponse> listDevices(
             String entry, ListDevicesRequest request, RequestOptions requestOptions) {
@@ -418,32 +421,101 @@ public class AsyncQueryClient {
     }
 
     /**
-     * Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response. This endpoint requires the <code>pos_read</code> permission.
      */
     public CompletableFuture<QueryDeviceResponse> listDevicesOrg(int orgId) {
         return this.rawClient.listDevicesOrg(orgId).thenApply(response -> response.body());
     }
 
     /**
-     * Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response. This endpoint requires the <code>pos_read</code> permission.
      */
     public CompletableFuture<QueryDeviceResponse> listDevicesOrg(int orgId, RequestOptions requestOptions) {
         return this.rawClient.listDevicesOrg(orgId, requestOptions).thenApply(response -> response.body());
     }
 
     /**
-     * Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response. This endpoint requires the <code>pos_read</code> permission.
      */
     public CompletableFuture<QueryDeviceResponse> listDevicesOrg(int orgId, ListDevicesOrgRequest request) {
         return this.rawClient.listDevicesOrg(orgId, request).thenApply(response -> response.body());
     }
 
     /**
-     * Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response. This endpoint requires the <code>pos_read</code> permission.
      */
     public CompletableFuture<QueryDeviceResponse> listDevicesOrg(
             int orgId, ListDevicesOrgRequest request, RequestOptions requestOptions) {
         return this.rawClient.listDevicesOrg(orgId, request, requestOptions).thenApply(response -> response.body());
+    }
+
+    /**
+     * Returns a list of device orders for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * <p>This endpoint requires the <code>deviceorder_read</code> permission.</p>
+     */
+    public CompletableFuture<QueryDeviceOrderResponse> listDeviceOrders(String entry) {
+        return this.rawClient.listDeviceOrders(entry).thenApply(response -> response.body());
+    }
+
+    /**
+     * Returns a list of device orders for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * <p>This endpoint requires the <code>deviceorder_read</code> permission.</p>
+     */
+    public CompletableFuture<QueryDeviceOrderResponse> listDeviceOrders(String entry, RequestOptions requestOptions) {
+        return this.rawClient.listDeviceOrders(entry, requestOptions).thenApply(response -> response.body());
+    }
+
+    /**
+     * Returns a list of device orders for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * <p>This endpoint requires the <code>deviceorder_read</code> permission.</p>
+     */
+    public CompletableFuture<QueryDeviceOrderResponse> listDeviceOrders(String entry, ListDeviceOrdersRequest request) {
+        return this.rawClient.listDeviceOrders(entry, request).thenApply(response -> response.body());
+    }
+
+    /**
+     * Returns a list of device orders for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * <p>This endpoint requires the <code>deviceorder_read</code> permission.</p>
+     */
+    public CompletableFuture<QueryDeviceOrderResponse> listDeviceOrders(
+            String entry, ListDeviceOrdersRequest request, RequestOptions requestOptions) {
+        return this.rawClient.listDeviceOrders(entry, request, requestOptions).thenApply(response -> response.body());
+    }
+
+    /**
+     * Returns a list of device orders for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * <p>This endpoint requires the <code>deviceorder_read</code> permission.</p>
+     */
+    public CompletableFuture<QueryDeviceOrderResponse> listDeviceOrdersOrg(int orgId) {
+        return this.rawClient.listDeviceOrdersOrg(orgId).thenApply(response -> response.body());
+    }
+
+    /**
+     * Returns a list of device orders for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * <p>This endpoint requires the <code>deviceorder_read</code> permission.</p>
+     */
+    public CompletableFuture<QueryDeviceOrderResponse> listDeviceOrdersOrg(int orgId, RequestOptions requestOptions) {
+        return this.rawClient.listDeviceOrdersOrg(orgId, requestOptions).thenApply(response -> response.body());
+    }
+
+    /**
+     * Returns a list of device orders for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * <p>This endpoint requires the <code>deviceorder_read</code> permission.</p>
+     */
+    public CompletableFuture<QueryDeviceOrderResponse> listDeviceOrdersOrg(
+            int orgId, ListDeviceOrdersOrgRequest request) {
+        return this.rawClient.listDeviceOrdersOrg(orgId, request).thenApply(response -> response.body());
+    }
+
+    /**
+     * Returns a list of device orders for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * <p>This endpoint requires the <code>deviceorder_read</code> permission.</p>
+     */
+    public CompletableFuture<QueryDeviceOrderResponse> listDeviceOrdersOrg(
+            int orgId, ListDeviceOrdersOrgRequest request, RequestOptions requestOptions) {
+        return this.rawClient
+                .listDeviceOrdersOrg(orgId, request, requestOptions)
+                .thenApply(response -> response.body());
     }
 
     /**

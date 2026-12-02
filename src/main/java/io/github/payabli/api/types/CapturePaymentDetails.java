@@ -34,8 +34,10 @@ public final class CapturePaymentDetails {
     }
 
     /**
-     * @return Total amount to be captured, including the <code>serviceFee</code> amount. The amount can't be greater the original
-     * total amount of the transaction, and can't be more than 15% lower than the original amount.
+     * @return Total amount to capture, including the <code>serviceFee</code> amount. The amount
+     * must be greater than zero and can't be greater than the authorized
+     * amount. The net amount (<code>totalAmount</code> minus <code>serviceFee</code>) must also be
+     * greater than zero.
      */
     @JsonProperty("totalAmount")
     public double getTotalAmount() {
@@ -81,8 +83,10 @@ public final class CapturePaymentDetails {
 
     public interface TotalAmountStage {
         /**
-         * <p>Total amount to be captured, including the <code>serviceFee</code> amount. The amount can't be greater the original
-         * total amount of the transaction, and can't be more than 15% lower than the original amount.</p>
+         * <p>Total amount to capture, including the <code>serviceFee</code> amount. The amount
+         * must be greater than zero and can't be greater than the authorized
+         * amount. The net amount (<code>totalAmount</code> minus <code>serviceFee</code>) must also be
+         * greater than zero.</p>
          */
         _FinalStage totalAmount(double totalAmount);
 
@@ -123,8 +127,10 @@ public final class CapturePaymentDetails {
         }
 
         /**
-         * <p>Total amount to be captured, including the <code>serviceFee</code> amount. The amount can't be greater the original
-         * total amount of the transaction, and can't be more than 15% lower than the original amount.</p>
+         * <p>Total amount to capture, including the <code>serviceFee</code> amount. The amount
+         * must be greater than zero and can't be greater than the authorized
+         * amount. The net amount (<code>totalAmount</code> minus <code>serviceFee</code>) must also be
+         * greater than zero.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

@@ -4,21 +4,20 @@
 package io.github.payabli.api.errors;
 
 import io.github.payabli.api.core.PayabliApiClientApiException;
-import io.github.payabli.api.types.V2DeclinedTransactionResponseWrapper;
 import okhttp3.Response;
 
 public final class PaymentRequiredError extends PayabliApiClientApiException {
     /**
      * The body of the response that triggered the exception.
      */
-    private final V2DeclinedTransactionResponseWrapper body;
+    private final Object body;
 
-    public PaymentRequiredError(V2DeclinedTransactionResponseWrapper body) {
+    public PaymentRequiredError(Object body) {
         super("PaymentRequiredError", 402, body);
         this.body = body;
     }
 
-    public PaymentRequiredError(V2DeclinedTransactionResponseWrapper body, Response rawResponse) {
+    public PaymentRequiredError(Object body, Response rawResponse) {
         super("PaymentRequiredError", 402, body, rawResponse);
         this.body = body;
     }
@@ -27,7 +26,7 @@ public final class PaymentRequiredError extends PayabliApiClientApiException {
      * @return the body
      */
     @java.lang.Override
-    public V2DeclinedTransactionResponseWrapper body() {
+    public Object body() {
         return this.body;
     }
 }

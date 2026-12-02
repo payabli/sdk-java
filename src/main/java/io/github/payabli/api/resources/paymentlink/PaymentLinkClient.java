@@ -115,6 +115,14 @@ public class PaymentLinkClient {
 
     /**
      * Send a payment link to the specified email addresses or phone numbers.
+     * <p>Requires a token with the <code>paymentlink_create</code> or
+     * <code>vendorpaymentlink_create</code> permission. A token without either one,
+     * including a public token or a payment link temporary token, gets
+     * <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>A payment link can be sent up to 5 times in 24 hours, counted from
+     * the first send. Sends through the send and push endpoints share this
+     * limit, and only sends that go out count toward it. Further sends
+     * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public PayabliApiResponsePaymentLinks pushPayLinkFromId(String payLinkId, PushPayLinkRequest request) {
         return this.rawClient.pushPayLinkFromId(payLinkId, request).body();
@@ -122,6 +130,14 @@ public class PaymentLinkClient {
 
     /**
      * Send a payment link to the specified email addresses or phone numbers.
+     * <p>Requires a token with the <code>paymentlink_create</code> or
+     * <code>vendorpaymentlink_create</code> permission. A token without either one,
+     * including a public token or a payment link temporary token, gets
+     * <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>A payment link can be sent up to 5 times in 24 hours, counted from
+     * the first send. Sends through the send and push endpoints share this
+     * limit, and only sends that go out count toward it. Further sends
+     * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public PayabliApiResponsePaymentLinks pushPayLinkFromId(
             String payLinkId, PushPayLinkRequest request, RequestOptions requestOptions) {
@@ -163,6 +179,14 @@ public class PaymentLinkClient {
 
     /**
      * Sends a payment link to the specified email addresses.
+     * <p>Requires a token with the <code>paymentlink_create</code> or
+     * <code>vendorpaymentlink_create</code> permission. A token without either one,
+     * including a public token or a payment link temporary token, gets
+     * <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>A payment link can be sent up to 5 times in 24 hours, counted from
+     * the first send. Sends through the send and push endpoints share this
+     * limit, and only sends that go out count toward it. Further sends
+     * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public PayabliApiResponsePaymentLinks sendPayLinkFromId(String payLinkId) {
         return this.rawClient.sendPayLinkFromId(payLinkId).body();
@@ -170,6 +194,14 @@ public class PaymentLinkClient {
 
     /**
      * Sends a payment link to the specified email addresses.
+     * <p>Requires a token with the <code>paymentlink_create</code> or
+     * <code>vendorpaymentlink_create</code> permission. A token without either one,
+     * including a public token or a payment link temporary token, gets
+     * <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>A payment link can be sent up to 5 times in 24 hours, counted from
+     * the first send. Sends through the send and push endpoints share this
+     * limit, and only sends that go out count toward it. Further sends
+     * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public PayabliApiResponsePaymentLinks sendPayLinkFromId(String payLinkId, RequestOptions requestOptions) {
         return this.rawClient.sendPayLinkFromId(payLinkId, requestOptions).body();
@@ -177,6 +209,14 @@ public class PaymentLinkClient {
 
     /**
      * Sends a payment link to the specified email addresses.
+     * <p>Requires a token with the <code>paymentlink_create</code> or
+     * <code>vendorpaymentlink_create</code> permission. A token without either one,
+     * including a public token or a payment link temporary token, gets
+     * <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>A payment link can be sent up to 5 times in 24 hours, counted from
+     * the first send. Sends through the send and push endpoints share this
+     * limit, and only sends that go out count toward it. Further sends
+     * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public PayabliApiResponsePaymentLinks sendPayLinkFromId(String payLinkId, SendPayLinkFromIdRequest request) {
         return this.rawClient.sendPayLinkFromId(payLinkId, request).body();
@@ -184,6 +224,14 @@ public class PaymentLinkClient {
 
     /**
      * Sends a payment link to the specified email addresses.
+     * <p>Requires a token with the <code>paymentlink_create</code> or
+     * <code>vendorpaymentlink_create</code> permission. A token without either one,
+     * including a public token or a payment link temporary token, gets
+     * <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>A payment link can be sent up to 5 times in 24 hours, counted from
+     * the first send. Sends through the send and push endpoints share this
+     * limit, and only sends that go out count toward it. Further sends
+     * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public PayabliApiResponsePaymentLinks sendPayLinkFromId(
             String payLinkId, SendPayLinkFromIdRequest request, RequestOptions requestOptions) {

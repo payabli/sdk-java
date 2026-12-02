@@ -77,7 +77,7 @@ public final class ExportBatchDetailsOrgRequest {
      * <p><strong>Accepted field names:</strong></p>
      * <ul>
      * <li><code>settlementDate</code> (gt, ge, lt, le, eq, ne)</li>
-     * <li><code>depositDate</code> (gt, ge, lt, le, eq, ne)</li>
+     * <li><code>depositDate</code> (gt, ge, lt, le, eq, ne): the date the funds were deposited. A released payment matches the deposit date of the batch it's funded in, not its original batch. See <a href="/guides/pay-in-batches-funding-overview#held-and-released-payments">Held and released payments</a>.</li>
      * <li><code>transId</code>  (ne, eq, ct, nct)</li>
      * <li><code>gatewayTransId</code>  (ne, eq, ct, nct)</li>
      * <li><code>method</code>   (in, nin, eq, ne)</li>
@@ -233,7 +233,7 @@ public final class ExportBatchDetailsOrgRequest {
          * <p><strong>Accepted field names:</strong></p>
          * <ul>
          * <li><code>settlementDate</code> (gt, ge, lt, le, eq, ne)</li>
-         * <li><code>depositDate</code> (gt, ge, lt, le, eq, ne)</li>
+         * <li><code>depositDate</code> (gt, ge, lt, le, eq, ne): the date the funds were deposited. A released payment matches the deposit date of the batch it's funded in, not its original batch. See <a href="/guides/pay-in-batches-funding-overview#held-and-released-payments">Held and released payments</a>.</li>
          * <li><code>transId</code>  (ne, eq, ct, nct)</li>
          * <li><code>gatewayTransId</code>  (ne, eq, ct, nct)</li>
          * <li><code>method</code>   (in, nin, eq, ne)</li>

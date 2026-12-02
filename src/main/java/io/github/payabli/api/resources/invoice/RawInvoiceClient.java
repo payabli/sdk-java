@@ -16,8 +16,10 @@ import io.github.payabli.api.core.QueryStringMapper;
 import io.github.payabli.api.core.RequestOptions;
 import io.github.payabli.api.core.RetryInterceptor;
 import io.github.payabli.api.errors.BadRequestError;
+import io.github.payabli.api.errors.ForbiddenError;
 import io.github.payabli.api.errors.InternalServerError;
 import io.github.payabli.api.errors.ServiceUnavailableError;
+import io.github.payabli.api.errors.TooManyRequestsError;
 import io.github.payabli.api.errors.UnauthorizedError;
 import io.github.payabli.api.resources.invoice.requests.AddInvoiceRequest;
 import io.github.payabli.api.resources.invoice.requests.EditInvoiceRequest;
@@ -948,6 +950,11 @@ public class RawInvoiceClient {
 
     /**
      * Sends an invoice from an entrypoint via email.
+     * <p>Requires a token with the <code>invoices_update</code> permission. A token
+     * without it gets <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>An invoice can be sent up to 5 times in 24 hours, counted from the
+     * first send. Only sends that go out count toward the limit. Further
+     * sends return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public PayabliApiClientHttpResponse<SendInvoiceResponse> sendInvoice(int idInvoice) {
         return sendInvoice(idInvoice, SendInvoiceRequest.builder().build());
@@ -955,6 +962,11 @@ public class RawInvoiceClient {
 
     /**
      * Sends an invoice from an entrypoint via email.
+     * <p>Requires a token with the <code>invoices_update</code> permission. A token
+     * without it gets <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>An invoice can be sent up to 5 times in 24 hours, counted from the
+     * first send. Only sends that go out count toward the limit. Further
+     * sends return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public PayabliApiClientHttpResponse<SendInvoiceResponse> sendInvoice(int idInvoice, RequestOptions requestOptions) {
         return sendInvoice(idInvoice, SendInvoiceRequest.builder().build(), requestOptions);
@@ -962,6 +974,11 @@ public class RawInvoiceClient {
 
     /**
      * Sends an invoice from an entrypoint via email.
+     * <p>Requires a token with the <code>invoices_update</code> permission. A token
+     * without it gets <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>An invoice can be sent up to 5 times in 24 hours, counted from the
+     * first send. Only sends that go out count toward the limit. Further
+     * sends return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public PayabliApiClientHttpResponse<SendInvoiceResponse> sendInvoice(int idInvoice, SendInvoiceRequest request) {
         return sendInvoice(idInvoice, request, null);
@@ -969,6 +986,11 @@ public class RawInvoiceClient {
 
     /**
      * Sends an invoice from an entrypoint via email.
+     * <p>Requires a token with the <code>invoices_update</code> permission. A token
+     * without it gets <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>An invoice can be sent up to 5 times in 24 hours, counted from the
+     * first send. Only sends that go out count toward the limit. Further
+     * sends return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public PayabliApiClientHttpResponse<SendInvoiceResponse> sendInvoice(
             int idInvoice, SendInvoiceRequest request, RequestOptions requestOptions) {
@@ -1026,6 +1048,13 @@ public class RawInvoiceClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 401:
                         throw new UnauthorizedError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                response);
+                    case 403:
+                        throw new ForbiddenError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
                                 response);
                     case 500:

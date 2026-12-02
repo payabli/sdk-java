@@ -6,15 +6,21 @@ package io.github.payabli.api.resources.device;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import io.github.payabli.api.core.ClientOptions;
 import io.github.payabli.api.core.EndpointMetadata;
+import io.github.payabli.api.core.MediaTypes;
 import io.github.payabli.api.core.ObjectMappers;
 import io.github.payabli.api.core.PayabliApiClientApiException;
 import io.github.payabli.api.core.PayabliApiClientException;
 import io.github.payabli.api.core.PayabliApiClientHttpResponse;
 import io.github.payabli.api.core.RequestOptions;
 import io.github.payabli.api.core.RetryInterceptor;
+import io.github.payabli.api.errors.BadRequestError;
+import io.github.payabli.api.errors.ConflictError;
 import io.github.payabli.api.errors.InternalServerError;
+import io.github.payabli.api.errors.NotFoundError;
 import io.github.payabli.api.errors.UnauthorizedError;
+import io.github.payabli.api.resources.device.requests.DeviceStatusRequest;
 import io.github.payabli.api.types.DeviceChallengeResponse;
+import io.github.payabli.api.types.DeviceLifecycleResponse;
 import io.github.payabli.api.types.PayabliErrorBody;
 import java.io.IOException;
 import java.util.HashMap;
@@ -109,6 +115,344 @@ public class RawDeviceClient {
                         throw new UnauthorizedError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
                                 response);
+                    case 500:
+                        throw new InternalServerError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                }
+            } catch (JsonProcessingException ignored) {
+                // unable to map error response, throwing generic error
+            }
+            Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+            throw new PayabliApiClientApiException(
+                    "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new PayabliApiClientException("Failed to deserialize response: " + e.getMessage(), e);
+        } catch (IOException e) {
+            throw new PayabliApiClientException("Network error executing HTTP request", e);
+        }
+    }
+
+    /**
+     * Deactivates or activates a semi-integrated or standalone device that
+     * Payabli manages, such as an AXIUM device. Set <code>deviceStatus</code> to <code>0</code> to
+     * deactivate the device, or to <code>1</code> to activate it again.
+     * <p>A deactivated device keeps its registration and history, but it refuses
+     * new sales and authorizations with error <code>E7070</code>. You can deactivate a
+     * device that's <code>Active</code> or <code>Pending</code>, and activate a device that's
+     * <code>Inactive</code>. Any other change returns <code>409</code>.</p>
+     * <p>To remove a device from its paypoint for good, unregister it instead.
+     * See <a href="/guides/pay-in-developer-devices-axium-manage">Manage AXIUM devices</a>.</p>
+     * <p>Requires one of the <code>device_operation</code>, <code>device_update</code>, or
+     * <code>pos_create</code> permissions.</p>
+     */
+    public PayabliApiClientHttpResponse<DeviceLifecycleResponse> updateStatus(
+            String entry, String deviceId, DeviceStatusRequest request) {
+        return updateStatus(entry, deviceId, request, null);
+    }
+
+    /**
+     * Deactivates or activates a semi-integrated or standalone device that
+     * Payabli manages, such as an AXIUM device. Set <code>deviceStatus</code> to <code>0</code> to
+     * deactivate the device, or to <code>1</code> to activate it again.
+     * <p>A deactivated device keeps its registration and history, but it refuses
+     * new sales and authorizations with error <code>E7070</code>. You can deactivate a
+     * device that's <code>Active</code> or <code>Pending</code>, and activate a device that's
+     * <code>Inactive</code>. Any other change returns <code>409</code>.</p>
+     * <p>To remove a device from its paypoint for good, unregister it instead.
+     * See <a href="/guides/pay-in-developer-devices-axium-manage">Manage AXIUM devices</a>.</p>
+     * <p>Requires one of the <code>device_operation</code>, <code>device_update</code>, or
+     * <code>pos_create</code> permissions.</p>
+     */
+    public PayabliApiClientHttpResponse<DeviceLifecycleResponse> updateStatus(
+            String entry, String deviceId, DeviceStatusRequest request, RequestOptions requestOptions) {
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("Device/status")
+                .addPathSegment(entry)
+                .addPathSegment(deviceId);
+        if (requestOptions != null) {
+            requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                httpUrl.addQueryParameter(_key, _value);
+            });
+        }
+        RequestBody body;
+        try {
+            body = RequestBody.create(
+                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
+        } catch (JsonProcessingException e) {
+            throw new PayabliApiClientException("Failed to serialize request", e);
+        }
+        Map<String, String> _headers = new HashMap<>(clientOptions.headers(requestOptions));
+        _headers.putAll(clientOptions.getAuthHeaders(EndpointMetadata.of(
+                EndpointMetadata.requirement(EndpointMetadata.scheme("BearerAuth")),
+                EndpointMetadata.requirement(EndpointMetadata.scheme("APIKeyAuth")))));
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl.build())
+                .method("PATCH", body)
+                .headers(Headers.of(_headers))
+                .addHeader("Content-Type", "application/json")
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
+        try (Response response = client.newCall(okhttpRequest).execute()) {
+            ResponseBody responseBody = response.body();
+            String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+            if (response.isSuccessful()) {
+                return new PayabliApiClientHttpResponse<>(
+                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, DeviceLifecycleResponse.class),
+                        response);
+            }
+            try {
+                switch (response.code()) {
+                    case 400:
+                        throw new BadRequestError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 401:
+                        throw new UnauthorizedError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                response);
+                    case 404:
+                        throw new NotFoundError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 409:
+                        throw new ConflictError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 500:
+                        throw new InternalServerError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                }
+            } catch (JsonProcessingException ignored) {
+                // unable to map error response, throwing generic error
+            }
+            Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+            throw new PayabliApiClientApiException(
+                    "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new PayabliApiClientException("Failed to deserialize response: " + e.getMessage(), e);
+        } catch (IOException e) {
+            throw new PayabliApiClientException("Network error executing HTTP request", e);
+        }
+    }
+
+    /**
+     * Starts unregistering a semi-integrated or standalone device that
+     * Payabli manages, such as an AXIUM device. You can unregister a device
+     * that's <code>Active</code> or <code>Inactive</code>.
+     * <p>Payabli sends the unregister command to the device and moves it to
+     * <code>Unregistering</code> (<code>4</code>). The device can't take payments from this point.
+     * When the device next connects and confirms, it moves to <code>Unregistered</code>
+     * (<code>5</code>). If the device will never connect again, for example because it's
+     * lost, use
+     * <a href="/developers/api-reference/device/force-unregister-device">Force unregister a device</a>
+     * to move it to <code>Unregistered</code>.</p>
+     * <p>You can't undo an unregistration. To use the device again, register it
+     * with a new activation code. Payabli adds it as a new device with a new
+     * <code>deviceId</code>.</p>
+     * <p>Sending this request for a device that's already <code>Unregistering</code> or
+     * <code>Unregistered</code> changes nothing and returns <code>200</code> with the device's
+     * current status.</p>
+     * <p>Requires one of the <code>device_delete</code> or <code>pos_delete</code> permissions.</p>
+     */
+    public PayabliApiClientHttpResponse<DeviceLifecycleResponse> unregister(String entry, String deviceId) {
+        return unregister(entry, deviceId, null);
+    }
+
+    /**
+     * Starts unregistering a semi-integrated or standalone device that
+     * Payabli manages, such as an AXIUM device. You can unregister a device
+     * that's <code>Active</code> or <code>Inactive</code>.
+     * <p>Payabli sends the unregister command to the device and moves it to
+     * <code>Unregistering</code> (<code>4</code>). The device can't take payments from this point.
+     * When the device next connects and confirms, it moves to <code>Unregistered</code>
+     * (<code>5</code>). If the device will never connect again, for example because it's
+     * lost, use
+     * <a href="/developers/api-reference/device/force-unregister-device">Force unregister a device</a>
+     * to move it to <code>Unregistered</code>.</p>
+     * <p>You can't undo an unregistration. To use the device again, register it
+     * with a new activation code. Payabli adds it as a new device with a new
+     * <code>deviceId</code>.</p>
+     * <p>Sending this request for a device that's already <code>Unregistering</code> or
+     * <code>Unregistered</code> changes nothing and returns <code>200</code> with the device's
+     * current status.</p>
+     * <p>Requires one of the <code>device_delete</code> or <code>pos_delete</code> permissions.</p>
+     */
+    public PayabliApiClientHttpResponse<DeviceLifecycleResponse> unregister(
+            String entry, String deviceId, RequestOptions requestOptions) {
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("Device/unregister")
+                .addPathSegment(entry)
+                .addPathSegment(deviceId);
+        if (requestOptions != null) {
+            requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                httpUrl.addQueryParameter(_key, _value);
+            });
+        }
+        Map<String, String> _headers = new HashMap<>(clientOptions.headers(requestOptions));
+        _headers.putAll(clientOptions.getAuthHeaders(EndpointMetadata.of(
+                EndpointMetadata.requirement(EndpointMetadata.scheme("BearerAuth")),
+                EndpointMetadata.requirement(EndpointMetadata.scheme("APIKeyAuth")))));
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl.build())
+                .method("POST", RequestBody.create("", null))
+                .headers(Headers.of(_headers))
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
+        try (Response response = client.newCall(okhttpRequest).execute()) {
+            ResponseBody responseBody = response.body();
+            String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+            if (response.isSuccessful()) {
+                return new PayabliApiClientHttpResponse<>(
+                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, DeviceLifecycleResponse.class),
+                        response);
+            }
+            try {
+                switch (response.code()) {
+                    case 400:
+                        throw new BadRequestError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 401:
+                        throw new UnauthorizedError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                response);
+                    case 404:
+                        throw new NotFoundError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 409:
+                        throw new ConflictError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 500:
+                        throw new InternalServerError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                }
+            } catch (JsonProcessingException ignored) {
+                // unable to map error response, throwing generic error
+            }
+            Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+            throw new PayabliApiClientApiException(
+                    "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new PayabliApiClientException("Failed to deserialize response: " + e.getMessage(), e);
+        } catch (IOException e) {
+            throw new PayabliApiClientException("Network error executing HTTP request", e);
+        }
+    }
+
+    /**
+     * Finishes unregistering a device that's stuck in <code>Unregistering</code> (<code>4</code>)
+     * without waiting for the device to confirm. Use it only for a device you
+     * no longer have, for example because it's lost. The device moves to
+     * <code>Unregistered</code> (<code>5</code>), and its credentials are revoked right away. The
+     * device can't be activated again, the same as after a normal
+     * unregistration. To use it again, register it with a new activation
+     * code. If you still have the device, keep it connected so it can confirm
+     * the unregistration instead.
+     * <p>Start the unregistration with
+     * <a href="/developers/api-reference/device/unregister-device">Unregister a device</a>
+     * first. A device in any other status returns <code>409</code>.</p>
+     * <p>Requires one of the <code>device_delete</code> or <code>pos_delete</code> permissions.</p>
+     */
+    public PayabliApiClientHttpResponse<DeviceLifecycleResponse> forceUnregister(String entry, String deviceId) {
+        return forceUnregister(entry, deviceId, null);
+    }
+
+    /**
+     * Finishes unregistering a device that's stuck in <code>Unregistering</code> (<code>4</code>)
+     * without waiting for the device to confirm. Use it only for a device you
+     * no longer have, for example because it's lost. The device moves to
+     * <code>Unregistered</code> (<code>5</code>), and its credentials are revoked right away. The
+     * device can't be activated again, the same as after a normal
+     * unregistration. To use it again, register it with a new activation
+     * code. If you still have the device, keep it connected so it can confirm
+     * the unregistration instead.
+     * <p>Start the unregistration with
+     * <a href="/developers/api-reference/device/unregister-device">Unregister a device</a>
+     * first. A device in any other status returns <code>409</code>.</p>
+     * <p>Requires one of the <code>device_delete</code> or <code>pos_delete</code> permissions.</p>
+     */
+    public PayabliApiClientHttpResponse<DeviceLifecycleResponse> forceUnregister(
+            String entry, String deviceId, RequestOptions requestOptions) {
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("Device/unregister/force")
+                .addPathSegment(entry)
+                .addPathSegment(deviceId);
+        if (requestOptions != null) {
+            requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                httpUrl.addQueryParameter(_key, _value);
+            });
+        }
+        Map<String, String> _headers = new HashMap<>(clientOptions.headers(requestOptions));
+        _headers.putAll(clientOptions.getAuthHeaders(EndpointMetadata.of(
+                EndpointMetadata.requirement(EndpointMetadata.scheme("BearerAuth")),
+                EndpointMetadata.requirement(EndpointMetadata.scheme("APIKeyAuth")))));
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl.build())
+                .method("POST", RequestBody.create("", null))
+                .headers(Headers.of(_headers))
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
+        try (Response response = client.newCall(okhttpRequest).execute()) {
+            ResponseBody responseBody = response.body();
+            String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+            if (response.isSuccessful()) {
+                return new PayabliApiClientHttpResponse<>(
+                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, DeviceLifecycleResponse.class),
+                        response);
+            }
+            try {
+                switch (response.code()) {
+                    case 400:
+                        throw new BadRequestError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 401:
+                        throw new UnauthorizedError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                response);
+                    case 404:
+                        throw new NotFoundError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 409:
+                        throw new ConflictError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);

@@ -244,7 +244,7 @@ public final class DeviceQueryRecord {
     }
 
     /**
-     * @return Version of Android running on the device.
+     * @return Version of the operating system running on the device.
      */
     @JsonIgnore
     public Optional<String> getOsVersion() {
@@ -255,7 +255,13 @@ public final class DeviceQueryRecord {
     }
 
     /**
-     * @return Type of device.
+     * @return Type of device, as an integer.
+     * <ul>
+     * <li><code>0</code>: <code>None</code></li>
+     * <li><code>1</code>: <code>SemiIntegrated</code></li>
+     * <li><code>2</code>: <code>Standalone</code></li>
+     * <li><code>3</code>: <code>Softpos</code></li>
+     * </ul>
      */
     @JsonIgnore
     public Optional<Integer> getDeviceType() {
@@ -266,10 +272,19 @@ public final class DeviceQueryRecord {
     }
 
     /**
-     * @return Lifecycle status of the device, as an integer. A value of <code>1</code> means the
-     * device is active. This field doesn't show whether the device is running
-     * a command. To check whether the device can accept a transaction now,
-     * use <code>operationalStatus</code>.
+     * @return Lifecycle status of the device, as an integer.
+     * <ul>
+     * <li><code>0</code>: Inactive</li>
+     * <li><code>1</code>: Active. The device is registered to the paypoint and eligible to
+     * process transactions.</li>
+     * <li><code>2</code>: Pending</li>
+     * <li><code>3</code>: Superseded. A newer install replaced the device.</li>
+     * <li><code>4</code>: Unregistering</li>
+     * <li><code>5</code>: Unregistered</li>
+     * </ul>
+     * <p>An active device can be <code>online</code>, <code>busy</code>, or <code>offline</code>. This field
+     * doesn't show whether the device can accept a transaction now. To check
+     * that, use <code>operationalStatus</code>.</p>
      */
     @JsonIgnore
     public Optional<Integer> getDeviceStatus() {
@@ -283,14 +298,16 @@ public final class DeviceQueryRecord {
      * @return Shows whether the device can accept a transaction now. The value
      * reflects the device's state when you send the query.
      * <ul>
-     * <li><code>online</code>: The device is active and isn't running a command. It can
-     * accept a transaction.</li>
+     * <li><code>online</code>: The device is active, connected, and reachable. It isn't
+     * running a command and can accept a transaction.</li>
      * <li><code>busy</code>: The device is running a command that's pending, dispatched,
      * or processing, and the command hasn't expired. A new transaction sent
      * to the device fails with error <code>E7069</code> (Device busy). Wait for the
      * command to finish or expire, then query the device again.</li>
-     * <li><code>offline</code>: The device isn't active, so it can't accept transactions.
-     * Its lifecycle status (<code>deviceStatus</code>) isn't active.</li>
+     * <li><code>offline</code>: The device isn't reachable, so it can't accept
+     * transactions. Either the device isn't active, or it's active
+     * (<code>deviceStatus</code> of <code>1</code>) but disconnected or sleeping and has stopped
+     * communicating with Payabli.</li>
      * </ul>
      * <p>Check this field before you send a transaction to a device.</p>
      */
@@ -300,7 +317,12 @@ public final class DeviceQueryRecord {
     }
 
     /**
-     * @return Operating system of the device.
+     * @return Operating system of the device, as an integer.
+     * <ul>
+     * <li><code>0</code>: None</li>
+     * <li><code>1</code>: iOS</li>
+     * <li><code>2</code>: Android</li>
+     * </ul>
      */
     @JsonIgnore
     public Optional<Integer> getDeviceOs() {
@@ -487,7 +509,7 @@ public final class DeviceQueryRecord {
     }
 
     /**
-     * @return Total number of transactions processed by this device.
+     * @return Total number of approved transactions processed by this device.
      */
     @JsonProperty("transactionCount")
     public int getTransactionCount() {
@@ -495,7 +517,7 @@ public final class DeviceQueryRecord {
     }
 
     /**
-     * @return Total volume processed by this device, as the sum of net transaction amounts.
+     * @return Total volume processed by this device, as the sum of net amounts of approved transactions.
      */
     @JsonProperty("volumeProcessed")
     public double getVolumeProcessed() {
@@ -765,14 +787,16 @@ public final class DeviceQueryRecord {
          * <p>Shows whether the device can accept a transaction now. The value
          * reflects the device's state when you send the query.</p>
          * <ul>
-         * <li><code>online</code>: The device is active and isn't running a command. It can
-         * accept a transaction.</li>
+         * <li><code>online</code>: The device is active, connected, and reachable. It isn't
+         * running a command and can accept a transaction.</li>
          * <li><code>busy</code>: The device is running a command that's pending, dispatched,
          * or processing, and the command hasn't expired. A new transaction sent
          * to the device fails with error <code>E7069</code> (Device busy). Wait for the
          * command to finish or expire, then query the device again.</li>
-         * <li><code>offline</code>: The device isn't active, so it can't accept transactions.
-         * Its lifecycle status (<code>deviceStatus</code>) isn't active.</li>
+         * <li><code>offline</code>: The device isn't reachable, so it can't accept
+         * transactions. Either the device isn't active, or it's active
+         * (<code>deviceStatus</code> of <code>1</code>) but disconnected or sleeping and has stopped
+         * communicating with Payabli.</li>
          * </ul>
          * <p>Check this field before you send a transaction to a device.</p>
          */
@@ -783,14 +807,14 @@ public final class DeviceQueryRecord {
 
     public interface TransactionCountStage {
         /**
-         * <p>Total number of transactions processed by this device.</p>
+         * <p>Total number of approved transactions processed by this device.</p>
          */
         VolumeProcessedStage transactionCount(int transactionCount);
     }
 
     public interface VolumeProcessedStage {
         /**
-         * <p>Total volume processed by this device, as the sum of net transaction amounts.</p>
+         * <p>Total volume processed by this device, as the sum of net amounts of approved transactions.</p>
          */
         _FinalStage volumeProcessed(double volumeProcessed);
     }
@@ -875,7 +899,7 @@ public final class DeviceQueryRecord {
         _FinalStage appVersion(Nullable<String> appVersion);
 
         /**
-         * <p>Version of Android running on the device.</p>
+         * <p>Version of the operating system running on the device.</p>
          */
         _FinalStage osVersion(Optional<String> osVersion);
 
@@ -884,7 +908,13 @@ public final class DeviceQueryRecord {
         _FinalStage osVersion(Nullable<String> osVersion);
 
         /**
-         * <p>Type of device.</p>
+         * <p>Type of device, as an integer.</p>
+         * <ul>
+         * <li><code>0</code>: <code>None</code></li>
+         * <li><code>1</code>: <code>SemiIntegrated</code></li>
+         * <li><code>2</code>: <code>Standalone</code></li>
+         * <li><code>3</code>: <code>Softpos</code></li>
+         * </ul>
          */
         _FinalStage deviceType(Optional<Integer> deviceType);
 
@@ -893,10 +923,19 @@ public final class DeviceQueryRecord {
         _FinalStage deviceType(Nullable<Integer> deviceType);
 
         /**
-         * <p>Lifecycle status of the device, as an integer. A value of <code>1</code> means the
-         * device is active. This field doesn't show whether the device is running
-         * a command. To check whether the device can accept a transaction now,
-         * use <code>operationalStatus</code>.</p>
+         * <p>Lifecycle status of the device, as an integer.</p>
+         * <ul>
+         * <li><code>0</code>: Inactive</li>
+         * <li><code>1</code>: Active. The device is registered to the paypoint and eligible to
+         * process transactions.</li>
+         * <li><code>2</code>: Pending</li>
+         * <li><code>3</code>: Superseded. A newer install replaced the device.</li>
+         * <li><code>4</code>: Unregistering</li>
+         * <li><code>5</code>: Unregistered</li>
+         * </ul>
+         * <p>An active device can be <code>online</code>, <code>busy</code>, or <code>offline</code>. This field
+         * doesn't show whether the device can accept a transaction now. To check
+         * that, use <code>operationalStatus</code>.</p>
          */
         _FinalStage deviceStatus(Optional<Integer> deviceStatus);
 
@@ -905,7 +944,12 @@ public final class DeviceQueryRecord {
         _FinalStage deviceStatus(Nullable<Integer> deviceStatus);
 
         /**
-         * <p>Operating system of the device.</p>
+         * <p>Operating system of the device, as an integer.</p>
+         * <ul>
+         * <li><code>0</code>: None</li>
+         * <li><code>1</code>: iOS</li>
+         * <li><code>2</code>: Android</li>
+         * </ul>
          */
         _FinalStage deviceOs(Optional<Integer> deviceOs);
 
@@ -1168,14 +1212,16 @@ public final class DeviceQueryRecord {
          * <p>Shows whether the device can accept a transaction now. The value
          * reflects the device's state when you send the query.</p>
          * <ul>
-         * <li><code>online</code>: The device is active and isn't running a command. It can
-         * accept a transaction.</li>
+         * <li><code>online</code>: The device is active, connected, and reachable. It isn't
+         * running a command and can accept a transaction.</li>
          * <li><code>busy</code>: The device is running a command that's pending, dispatched,
          * or processing, and the command hasn't expired. A new transaction sent
          * to the device fails with error <code>E7069</code> (Device busy). Wait for the
          * command to finish or expire, then query the device again.</li>
-         * <li><code>offline</code>: The device isn't active, so it can't accept transactions.
-         * Its lifecycle status (<code>deviceStatus</code>) isn't active.</li>
+         * <li><code>offline</code>: The device isn't reachable, so it can't accept
+         * transactions. Either the device isn't active, or it's active
+         * (<code>deviceStatus</code> of <code>1</code>) but disconnected or sleeping and has stopped
+         * communicating with Payabli.</li>
          * </ul>
          * <p>Check this field before you send a transaction to a device.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
@@ -1188,7 +1234,7 @@ public final class DeviceQueryRecord {
         }
 
         /**
-         * <p>Total number of transactions processed by this device.</p>
+         * <p>Total number of approved transactions processed by this device.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -1199,7 +1245,7 @@ public final class DeviceQueryRecord {
         }
 
         /**
-         * <p>Total volume processed by this device, as the sum of net transaction amounts.</p>
+         * <p>Total volume processed by this device, as the sum of net amounts of approved transactions.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -1786,7 +1832,12 @@ public final class DeviceQueryRecord {
         }
 
         /**
-         * <p>Operating system of the device.</p>
+         * <p>Operating system of the device, as an integer.</p>
+         * <ul>
+         * <li><code>0</code>: None</li>
+         * <li><code>1</code>: iOS</li>
+         * <li><code>2</code>: Android</li>
+         * </ul>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -1802,7 +1853,12 @@ public final class DeviceQueryRecord {
         }
 
         /**
-         * <p>Operating system of the device.</p>
+         * <p>Operating system of the device, as an integer.</p>
+         * <ul>
+         * <li><code>0</code>: None</li>
+         * <li><code>1</code>: iOS</li>
+         * <li><code>2</code>: Android</li>
+         * </ul>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -1812,7 +1868,12 @@ public final class DeviceQueryRecord {
         }
 
         /**
-         * <p>Operating system of the device.</p>
+         * <p>Operating system of the device, as an integer.</p>
+         * <ul>
+         * <li><code>0</code>: None</li>
+         * <li><code>1</code>: iOS</li>
+         * <li><code>2</code>: Android</li>
+         * </ul>
          */
         @java.lang.Override
         @JsonSetter(value = "deviceOs", nulls = Nulls.SKIP)
@@ -1822,10 +1883,19 @@ public final class DeviceQueryRecord {
         }
 
         /**
-         * <p>Lifecycle status of the device, as an integer. A value of <code>1</code> means the
-         * device is active. This field doesn't show whether the device is running
-         * a command. To check whether the device can accept a transaction now,
-         * use <code>operationalStatus</code>.</p>
+         * <p>Lifecycle status of the device, as an integer.</p>
+         * <ul>
+         * <li><code>0</code>: Inactive</li>
+         * <li><code>1</code>: Active. The device is registered to the paypoint and eligible to
+         * process transactions.</li>
+         * <li><code>2</code>: Pending</li>
+         * <li><code>3</code>: Superseded. A newer install replaced the device.</li>
+         * <li><code>4</code>: Unregistering</li>
+         * <li><code>5</code>: Unregistered</li>
+         * </ul>
+         * <p>An active device can be <code>online</code>, <code>busy</code>, or <code>offline</code>. This field
+         * doesn't show whether the device can accept a transaction now. To check
+         * that, use <code>operationalStatus</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -1841,10 +1911,19 @@ public final class DeviceQueryRecord {
         }
 
         /**
-         * <p>Lifecycle status of the device, as an integer. A value of <code>1</code> means the
-         * device is active. This field doesn't show whether the device is running
-         * a command. To check whether the device can accept a transaction now,
-         * use <code>operationalStatus</code>.</p>
+         * <p>Lifecycle status of the device, as an integer.</p>
+         * <ul>
+         * <li><code>0</code>: Inactive</li>
+         * <li><code>1</code>: Active. The device is registered to the paypoint and eligible to
+         * process transactions.</li>
+         * <li><code>2</code>: Pending</li>
+         * <li><code>3</code>: Superseded. A newer install replaced the device.</li>
+         * <li><code>4</code>: Unregistering</li>
+         * <li><code>5</code>: Unregistered</li>
+         * </ul>
+         * <p>An active device can be <code>online</code>, <code>busy</code>, or <code>offline</code>. This field
+         * doesn't show whether the device can accept a transaction now. To check
+         * that, use <code>operationalStatus</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -1854,10 +1933,19 @@ public final class DeviceQueryRecord {
         }
 
         /**
-         * <p>Lifecycle status of the device, as an integer. A value of <code>1</code> means the
-         * device is active. This field doesn't show whether the device is running
-         * a command. To check whether the device can accept a transaction now,
-         * use <code>operationalStatus</code>.</p>
+         * <p>Lifecycle status of the device, as an integer.</p>
+         * <ul>
+         * <li><code>0</code>: Inactive</li>
+         * <li><code>1</code>: Active. The device is registered to the paypoint and eligible to
+         * process transactions.</li>
+         * <li><code>2</code>: Pending</li>
+         * <li><code>3</code>: Superseded. A newer install replaced the device.</li>
+         * <li><code>4</code>: Unregistering</li>
+         * <li><code>5</code>: Unregistered</li>
+         * </ul>
+         * <p>An active device can be <code>online</code>, <code>busy</code>, or <code>offline</code>. This field
+         * doesn't show whether the device can accept a transaction now. To check
+         * that, use <code>operationalStatus</code>.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "deviceStatus", nulls = Nulls.SKIP)
@@ -1867,7 +1955,13 @@ public final class DeviceQueryRecord {
         }
 
         /**
-         * <p>Type of device.</p>
+         * <p>Type of device, as an integer.</p>
+         * <ul>
+         * <li><code>0</code>: <code>None</code></li>
+         * <li><code>1</code>: <code>SemiIntegrated</code></li>
+         * <li><code>2</code>: <code>Standalone</code></li>
+         * <li><code>3</code>: <code>Softpos</code></li>
+         * </ul>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -1883,7 +1977,13 @@ public final class DeviceQueryRecord {
         }
 
         /**
-         * <p>Type of device.</p>
+         * <p>Type of device, as an integer.</p>
+         * <ul>
+         * <li><code>0</code>: <code>None</code></li>
+         * <li><code>1</code>: <code>SemiIntegrated</code></li>
+         * <li><code>2</code>: <code>Standalone</code></li>
+         * <li><code>3</code>: <code>Softpos</code></li>
+         * </ul>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -1893,7 +1993,13 @@ public final class DeviceQueryRecord {
         }
 
         /**
-         * <p>Type of device.</p>
+         * <p>Type of device, as an integer.</p>
+         * <ul>
+         * <li><code>0</code>: <code>None</code></li>
+         * <li><code>1</code>: <code>SemiIntegrated</code></li>
+         * <li><code>2</code>: <code>Standalone</code></li>
+         * <li><code>3</code>: <code>Softpos</code></li>
+         * </ul>
          */
         @java.lang.Override
         @JsonSetter(value = "deviceType", nulls = Nulls.SKIP)
@@ -1903,7 +2009,7 @@ public final class DeviceQueryRecord {
         }
 
         /**
-         * <p>Version of Android running on the device.</p>
+         * <p>Version of the operating system running on the device.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -1919,7 +2025,7 @@ public final class DeviceQueryRecord {
         }
 
         /**
-         * <p>Version of Android running on the device.</p>
+         * <p>Version of the operating system running on the device.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -1929,7 +2035,7 @@ public final class DeviceQueryRecord {
         }
 
         /**
-         * <p>Version of Android running on the device.</p>
+         * <p>Version of the operating system running on the device.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "osVersion", nulls = Nulls.SKIP)

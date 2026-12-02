@@ -107,6 +107,9 @@ public final class NotificationStandardRequestContentEventType {
             new NotificationStandardRequestContentEventType(
                     Value.VENDOR_ACH_PAYMENT_METHOD_CREATED, "vendor_ach_payment_method_created");
 
+    public static final NotificationStandardRequestContentEventType DEVICEORDERPAID =
+            new NotificationStandardRequestContentEventType(Value.DEVICEORDERPAID, "deviceorderpaid");
+
     public static final NotificationStandardRequestContentEventType INVOICESENT =
             new NotificationStandardRequestContentEventType(Value.INVOICESENT, "invoicesent");
 
@@ -156,6 +159,9 @@ public final class NotificationStandardRequestContentEventType {
 
     public static final NotificationStandardRequestContentEventType IMPORTFILEPROCESSED =
             new NotificationStandardRequestContentEventType(Value.IMPORTFILEPROCESSED, "importfileprocessed");
+
+    public static final NotificationStandardRequestContentEventType DEVICEORDERPLACED =
+            new NotificationStandardRequestContentEventType(Value.DEVICEORDERPLACED, "deviceorderplaced");
 
     public static final NotificationStandardRequestContentEventType IMPORTFILEERROR =
             new NotificationStandardRequestContentEventType(Value.IMPORTFILEERROR, "importfileerror");
@@ -284,6 +290,9 @@ public final class NotificationStandardRequestContentEventType {
     public static final NotificationStandardRequestContentEventType TRANSFERBALANCEUNAVAILABLE =
             new NotificationStandardRequestContentEventType(
                     Value.TRANSFERBALANCEUNAVAILABLE, "transferbalanceunavailable");
+
+    public static final NotificationStandardRequestContentEventType DEVICEORDERSTATUSCHANGED =
+            new NotificationStandardRequestContentEventType(Value.DEVICEORDERSTATUSCHANGED, "deviceorderstatuschanged");
 
     public static final NotificationStandardRequestContentEventType SUBSCRIPTIONUPDATED =
             new NotificationStandardRequestContentEventType(Value.SUBSCRIPTIONUPDATED, "subscriptionupdated");
@@ -477,6 +486,8 @@ public final class NotificationStandardRequestContentEventType {
                 return visitor.visitInvoicecreated();
             case VENDOR_ACH_PAYMENT_METHOD_CREATED:
                 return visitor.visitVendorAchPaymentMethodCreated();
+            case DEVICEORDERPAID:
+                return visitor.visitDeviceorderpaid();
             case INVOICESENT:
                 return visitor.visitInvoicesent();
             case VCARDCREATED:
@@ -509,6 +520,8 @@ public final class NotificationStandardRequestContentEventType {
                 return visitor.visitReceivedachreturn();
             case IMPORTFILEPROCESSED:
                 return visitor.visitImportfileprocessed();
+            case DEVICEORDERPLACED:
+                return visitor.visitDeviceorderplaced();
             case IMPORTFILEERROR:
                 return visitor.visitImportfileerror();
             case PAYOUT_FUNDS_AVAILABLE:
@@ -585,6 +598,8 @@ public final class NotificationStandardRequestContentEventType {
                 return visitor.visitPayoutFundVirtualcardTransactionError();
             case TRANSFERBALANCEUNAVAILABLE:
                 return visitor.visitTransferbalanceunavailable();
+            case DEVICEORDERSTATUSCHANGED:
+                return visitor.visitDeviceorderstatuschanged();
             case SUBSCRIPTIONUPDATED:
                 return visitor.visitSubscriptionupdated();
             case PAYOUT_TRANSACTION_DECLINED:
@@ -712,6 +727,8 @@ public final class NotificationStandardRequestContentEventType {
                 return INVOICECREATED;
             case "vendor_ach_payment_method_created":
                 return VENDOR_ACH_PAYMENT_METHOD_CREATED;
+            case "deviceorderpaid":
+                return DEVICEORDERPAID;
             case "invoicesent":
                 return INVOICESENT;
             case "vcardcreated":
@@ -744,6 +761,8 @@ public final class NotificationStandardRequestContentEventType {
                 return RECEIVEDACHRETURN;
             case "importfileprocessed":
                 return IMPORTFILEPROCESSED;
+            case "deviceorderplaced":
+                return DEVICEORDERPLACED;
             case "importfileerror":
                 return IMPORTFILEERROR;
             case "payout_funds_available":
@@ -820,6 +839,8 @@ public final class NotificationStandardRequestContentEventType {
                 return PAYOUT_FUND_VIRTUALCARD_TRANSACTION_ERROR;
             case "transferbalanceunavailable":
                 return TRANSFERBALANCEUNAVAILABLE;
+            case "deviceorderstatuschanged":
+                return DEVICEORDERSTATUSCHANGED;
             case "subscriptionupdated":
                 return SUBSCRIPTIONUPDATED;
             case "payout_transaction_declined":
@@ -951,6 +972,12 @@ public final class NotificationStandardRequestContentEventType {
         SAVEDMETHODUPDATED,
 
         NOCRECEIVED,
+
+        DEVICEORDERPLACED,
+
+        DEVICEORDERPAID,
+
+        DEVICEORDERSTATUSCHANGED,
 
         PAYOUT_TRANSACTION_VOIDEDCANCELLED,
 
@@ -1181,6 +1208,12 @@ public final class NotificationStandardRequestContentEventType {
         T visitSavedmethodupdated();
 
         T visitNocreceived();
+
+        T visitDeviceorderplaced();
+
+        T visitDeviceorderpaid();
+
+        T visitDeviceorderstatuschanged();
 
         T visitPayoutTransactionVoidedcancelled();
 

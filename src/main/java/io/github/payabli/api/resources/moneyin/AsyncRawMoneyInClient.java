@@ -41,7 +41,6 @@ import io.github.payabli.api.types.RefundWithInstructionsResponse;
 import io.github.payabli.api.types.ReverseResponse;
 import io.github.payabli.api.types.TransRequestBody;
 import io.github.payabli.api.types.TransactionQueryRecordsCustomer;
-import io.github.payabli.api.types.V2DeclinedTransactionResponseWrapper;
 import io.github.payabli.api.types.V2TransactionResponseWrapper;
 import io.github.payabli.api.types.ValidateResponse;
 import io.github.payabli.api.types.VoidResponse;
@@ -451,16 +450,18 @@ public class AsyncRawMoneyInClient {
     }
 
     /**
-     * Make a temporary microdeposit in a customer account to verify the customer's ownership and access to the target account. Reverse the microdeposit with <code>reverseCredit</code>. Payabli doesn't automatically make microdeposits when you add a bank account, you must manually make the requests.
+     * Make a temporary microdeposit in a customer account to verify the customer's ownership and access to the target account. Reverse the microdeposit with <code>reverseCredit</code>. Payabli doesn't automatically make microdeposits when you add a bank account, so you must make the requests yourself.
      * <p>This feature must be enabled by Payabli on a per-merchant basis. Contact support for help.</p>
+     * <p>Each merchant has an ACH credit limit, set in its ACH configuration. The limit defaults to <code>0</code>, so Payabli rejects ACH credits until the merchant's limit is set. The amount must also be within the merchant's minimum and maximum transaction amounts. ACH credits have no count limit of their own, but the general API rate limit and the account's risk rules still apply.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponse0>> credit(RequestCredit request) {
         return credit(request, null);
     }
 
     /**
-     * Make a temporary microdeposit in a customer account to verify the customer's ownership and access to the target account. Reverse the microdeposit with <code>reverseCredit</code>. Payabli doesn't automatically make microdeposits when you add a bank account, you must manually make the requests.
+     * Make a temporary microdeposit in a customer account to verify the customer's ownership and access to the target account. Reverse the microdeposit with <code>reverseCredit</code>. Payabli doesn't automatically make microdeposits when you add a bank account, so you must make the requests yourself.
      * <p>This feature must be enabled by Payabli on a per-merchant basis. Contact support for help.</p>
+     * <p>Each merchant has an ACH credit limit, set in its ACH configuration. The limit defaults to <code>0</code>, so Payabli rejects ACH credits until the merchant's limit is set. The amount must also be within the merchant's minimum and maximum transaction amounts. ACH credits have no count limit of their own, but the general API rate limit and the account's risk rules still apply.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponse0>> credit(
             RequestCredit request, RequestOptions requestOptions) {
@@ -1768,8 +1769,7 @@ public class AsyncRawMoneyInClient {
                                 return;
                             case 402:
                                 future.completeExceptionally(new PaymentRequiredError(
-                                        ObjectMappers.JSON_MAPPER.readValue(
-                                                responseBodyString, V2DeclinedTransactionResponseWrapper.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -1913,8 +1913,7 @@ public class AsyncRawMoneyInClient {
                                 return;
                             case 402:
                                 future.completeExceptionally(new PaymentRequiredError(
-                                        ObjectMappers.JSON_MAPPER.readValue(
-                                                responseBodyString, V2DeclinedTransactionResponseWrapper.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -2028,8 +2027,7 @@ public class AsyncRawMoneyInClient {
                                 return;
                             case 402:
                                 future.completeExceptionally(new PaymentRequiredError(
-                                        ObjectMappers.JSON_MAPPER.readValue(
-                                                responseBodyString, V2DeclinedTransactionResponseWrapper.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -2179,8 +2177,7 @@ public class AsyncRawMoneyInClient {
                                 return;
                             case 402:
                                 future.completeExceptionally(new PaymentRequiredError(
-                                        ObjectMappers.JSON_MAPPER.readValue(
-                                                responseBodyString, V2DeclinedTransactionResponseWrapper.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -2332,8 +2329,7 @@ public class AsyncRawMoneyInClient {
                                 return;
                             case 402:
                                 future.completeExceptionally(new PaymentRequiredError(
-                                        ObjectMappers.JSON_MAPPER.readValue(
-                                                responseBodyString, V2DeclinedTransactionResponseWrapper.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -2438,8 +2434,7 @@ public class AsyncRawMoneyInClient {
                                 return;
                             case 402:
                                 future.completeExceptionally(new PaymentRequiredError(
-                                        ObjectMappers.JSON_MAPPER.readValue(
-                                                responseBodyString, V2DeclinedTransactionResponseWrapper.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:

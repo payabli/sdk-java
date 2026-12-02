@@ -49,7 +49,10 @@ public final class ListDevicesRequest {
     }
 
     /**
-     * @return Export format for file downloads. When specified, returns data as a file instead of JSON.
+     * @return Export format for file downloads. When specified, returns data as a
+     * file instead of JSON. An export includes every matching record and
+     * ignores <code>fromRecord</code>. If more than 30,000 records match, or you send
+     * a <code>limitRecord</code> above 30,000, the request returns <code>400</code>.
      */
     @JsonProperty("exportFormat")
     public Optional<ExportFormat> getExportFormat() {
@@ -65,7 +68,9 @@ public final class ListDevicesRequest {
     }
 
     /**
-     * @return Max number of records to return for the query. Use <code>0</code> or negative value to return all records.
+     * @return Max number of records to return for the query. Defaults to 20. Use
+     * <code>0</code> or a negative value to return all matching records. A value that
+     * isn't an integer returns <code>400</code>.
      */
     @JsonProperty("limitRecord")
     public Optional<Integer> getLimitRecord() {
@@ -112,13 +117,19 @@ public final class ListDevicesRequest {
      * <p><code>registrationCode</code> (eq, ne, ct, nct)</p>
      * </li>
      * <li>
-     * <p><code>status</code> (eq, ne, in, nin)</p>
+     * <p><code>status</code> (eq, ne, in, nin). Accepts the <code>deviceStatus</code> values: <code>0</code> (Inactive), <code>1</code> (Active), <code>2</code> (Pending), <code>3</code> (Superseded), <code>4</code> (Unregistering), or <code>5</code> (Unregistered). You can also send the status name, such as <code>status=Active</code>, in any letter case. Use <code>status=1</code> to return active devices, which are registered and eligible to process transactions. Active devices can be <code>online</code>, <code>busy</code>, or <code>offline</code>, so check each record's <code>operationalStatus</code> for <code>online</code> before you send a transaction.</p>
      * </li>
      * <li>
-     * <p><code>deviceType</code> (eq, ne, in, nin)</p>
+     * <p><code>deviceType</code> (eq, ne, in, nin). Accepts <code>0</code> (<code>None</code>), <code>1</code> (<code>SemiIntegrated</code>), <code>2</code> (<code>Standalone</code>), or <code>3</code> (<code>Softpos</code>). You can also send the type name, such as <code>deviceType=Standalone</code>.</p>
      * </li>
      * <li>
-     * <p><code>deviceOs</code> (eq, ne, in, nin)</p>
+     * <p><code>deviceOs</code> (eq, ne, in, nin). Accepts <code>0</code> (None), <code>1</code> (iOS), or <code>2</code> (Android).</p>
+     * </li>
+     * <li>
+     * <p><code>appVersion</code> (eq, ne, ct, nct)</p>
+     * </li>
+     * <li>
+     * <p><code>osVersion</code> (eq, ne, ct, nct)</p>
      * </li>
      * <li>
      * <p><code>activationAttempts</code> (eq, ne, gt, ge, lt, le)</p>
@@ -209,7 +220,11 @@ public final class ListDevicesRequest {
     }
 
     /**
-     * @return The field name to use for sorting results. Use <code>desc(field_name)</code> to sort descending by <code>field_name</code>, and use <code>asc(field_name)</code> to sort ascending by <code>field_name</code>.
+     * @return The field name to use for sorting results. Use <code>desc(field_name)</code> to
+     * sort descending by <code>field_name</code>, and use <code>asc(field_name)</code> to sort
+     * ascending by <code>field_name</code>. Use a filter field name, such as
+     * <code>createdDate</code>, not a response field name, such as <code>createdAt</code>. The
+     * query ignores a field name it doesn't recognize.
      */
     @JsonProperty("sortBy")
     public Optional<String> getSortBy() {
@@ -276,7 +291,10 @@ public final class ListDevicesRequest {
         }
 
         /**
-         * <p>Export format for file downloads. When specified, returns data as a file instead of JSON.</p>
+         * <p>Export format for file downloads. When specified, returns data as a
+         * file instead of JSON. An export includes every matching record and
+         * ignores <code>fromRecord</code>. If more than 30,000 records match, or you send
+         * a <code>limitRecord</code> above 30,000, the request returns <code>400</code>.</p>
          */
         @JsonSetter(value = "exportFormat", nulls = Nulls.SKIP)
         public Builder exportFormat(Optional<ExportFormat> exportFormat) {
@@ -304,7 +322,9 @@ public final class ListDevicesRequest {
         }
 
         /**
-         * <p>Max number of records to return for the query. Use <code>0</code> or negative value to return all records.</p>
+         * <p>Max number of records to return for the query. Defaults to 20. Use
+         * <code>0</code> or a negative value to return all matching records. A value that
+         * isn't an integer returns <code>400</code>.</p>
          */
         @JsonSetter(value = "limitRecord", nulls = Nulls.SKIP)
         public Builder limitRecord(Optional<Integer> limitRecord) {
@@ -357,13 +377,19 @@ public final class ListDevicesRequest {
          * <p><code>registrationCode</code> (eq, ne, ct, nct)</p>
          * </li>
          * <li>
-         * <p><code>status</code> (eq, ne, in, nin)</p>
+         * <p><code>status</code> (eq, ne, in, nin). Accepts the <code>deviceStatus</code> values: <code>0</code> (Inactive), <code>1</code> (Active), <code>2</code> (Pending), <code>3</code> (Superseded), <code>4</code> (Unregistering), or <code>5</code> (Unregistered). You can also send the status name, such as <code>status=Active</code>, in any letter case. Use <code>status=1</code> to return active devices, which are registered and eligible to process transactions. Active devices can be <code>online</code>, <code>busy</code>, or <code>offline</code>, so check each record's <code>operationalStatus</code> for <code>online</code> before you send a transaction.</p>
          * </li>
          * <li>
-         * <p><code>deviceType</code> (eq, ne, in, nin)</p>
+         * <p><code>deviceType</code> (eq, ne, in, nin). Accepts <code>0</code> (<code>None</code>), <code>1</code> (<code>SemiIntegrated</code>), <code>2</code> (<code>Standalone</code>), or <code>3</code> (<code>Softpos</code>). You can also send the type name, such as <code>deviceType=Standalone</code>.</p>
          * </li>
          * <li>
-         * <p><code>deviceOs</code> (eq, ne, in, nin)</p>
+         * <p><code>deviceOs</code> (eq, ne, in, nin). Accepts <code>0</code> (None), <code>1</code> (iOS), or <code>2</code> (Android).</p>
+         * </li>
+         * <li>
+         * <p><code>appVersion</code> (eq, ne, ct, nct)</p>
+         * </li>
+         * <li>
+         * <p><code>osVersion</code> (eq, ne, ct, nct)</p>
          * </li>
          * <li>
          * <p><code>activationAttempts</code> (eq, ne, gt, ge, lt, le)</p>
@@ -460,7 +486,11 @@ public final class ListDevicesRequest {
         }
 
         /**
-         * <p>The field name to use for sorting results. Use <code>desc(field_name)</code> to sort descending by <code>field_name</code>, and use <code>asc(field_name)</code> to sort ascending by <code>field_name</code>.</p>
+         * <p>The field name to use for sorting results. Use <code>desc(field_name)</code> to
+         * sort descending by <code>field_name</code>, and use <code>asc(field_name)</code> to sort
+         * ascending by <code>field_name</code>. Use a filter field name, such as
+         * <code>createdDate</code>, not a response field name, such as <code>createdAt</code>. The
+         * query ignores a field name it doesn't recognize.</p>
          */
         @JsonSetter(value = "sortBy", nulls = Nulls.SKIP)
         public Builder sortBy(Optional<String> sortBy) {

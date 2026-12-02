@@ -5,7 +5,9 @@ package io.github.payabli.api.resources.device;
 
 import io.github.payabli.api.core.ClientOptions;
 import io.github.payabli.api.core.RequestOptions;
+import io.github.payabli.api.resources.device.requests.DeviceStatusRequest;
 import io.github.payabli.api.types.DeviceChallengeResponse;
+import io.github.payabli.api.types.DeviceLifecycleResponse;
 import java.util.concurrent.CompletableFuture;
 
 public class AsyncDeviceClient {
@@ -55,5 +57,127 @@ public class AsyncDeviceClient {
      */
     public CompletableFuture<DeviceChallengeResponse> challenge(String entry, RequestOptions requestOptions) {
         return this.rawClient.challenge(entry, requestOptions).thenApply(response -> response.body());
+    }
+
+    /**
+     * Deactivates or activates a semi-integrated or standalone device that
+     * Payabli manages, such as an AXIUM device. Set <code>deviceStatus</code> to <code>0</code> to
+     * deactivate the device, or to <code>1</code> to activate it again.
+     * <p>A deactivated device keeps its registration and history, but it refuses
+     * new sales and authorizations with error <code>E7070</code>. You can deactivate a
+     * device that's <code>Active</code> or <code>Pending</code>, and activate a device that's
+     * <code>Inactive</code>. Any other change returns <code>409</code>.</p>
+     * <p>To remove a device from its paypoint for good, unregister it instead.
+     * See <a href="/guides/pay-in-developer-devices-axium-manage">Manage AXIUM devices</a>.</p>
+     * <p>Requires one of the <code>device_operation</code>, <code>device_update</code>, or
+     * <code>pos_create</code> permissions.</p>
+     */
+    public CompletableFuture<DeviceLifecycleResponse> updateStatus(
+            String entry, String deviceId, DeviceStatusRequest request) {
+        return this.rawClient.updateStatus(entry, deviceId, request).thenApply(response -> response.body());
+    }
+
+    /**
+     * Deactivates or activates a semi-integrated or standalone device that
+     * Payabli manages, such as an AXIUM device. Set <code>deviceStatus</code> to <code>0</code> to
+     * deactivate the device, or to <code>1</code> to activate it again.
+     * <p>A deactivated device keeps its registration and history, but it refuses
+     * new sales and authorizations with error <code>E7070</code>. You can deactivate a
+     * device that's <code>Active</code> or <code>Pending</code>, and activate a device that's
+     * <code>Inactive</code>. Any other change returns <code>409</code>.</p>
+     * <p>To remove a device from its paypoint for good, unregister it instead.
+     * See <a href="/guides/pay-in-developer-devices-axium-manage">Manage AXIUM devices</a>.</p>
+     * <p>Requires one of the <code>device_operation</code>, <code>device_update</code>, or
+     * <code>pos_create</code> permissions.</p>
+     */
+    public CompletableFuture<DeviceLifecycleResponse> updateStatus(
+            String entry, String deviceId, DeviceStatusRequest request, RequestOptions requestOptions) {
+        return this.rawClient
+                .updateStatus(entry, deviceId, request, requestOptions)
+                .thenApply(response -> response.body());
+    }
+
+    /**
+     * Starts unregistering a semi-integrated or standalone device that
+     * Payabli manages, such as an AXIUM device. You can unregister a device
+     * that's <code>Active</code> or <code>Inactive</code>.
+     * <p>Payabli sends the unregister command to the device and moves it to
+     * <code>Unregistering</code> (<code>4</code>). The device can't take payments from this point.
+     * When the device next connects and confirms, it moves to <code>Unregistered</code>
+     * (<code>5</code>). If the device will never connect again, for example because it's
+     * lost, use
+     * <a href="/developers/api-reference/device/force-unregister-device">Force unregister a device</a>
+     * to move it to <code>Unregistered</code>.</p>
+     * <p>You can't undo an unregistration. To use the device again, register it
+     * with a new activation code. Payabli adds it as a new device with a new
+     * <code>deviceId</code>.</p>
+     * <p>Sending this request for a device that's already <code>Unregistering</code> or
+     * <code>Unregistered</code> changes nothing and returns <code>200</code> with the device's
+     * current status.</p>
+     * <p>Requires one of the <code>device_delete</code> or <code>pos_delete</code> permissions.</p>
+     */
+    public CompletableFuture<DeviceLifecycleResponse> unregister(String entry, String deviceId) {
+        return this.rawClient.unregister(entry, deviceId).thenApply(response -> response.body());
+    }
+
+    /**
+     * Starts unregistering a semi-integrated or standalone device that
+     * Payabli manages, such as an AXIUM device. You can unregister a device
+     * that's <code>Active</code> or <code>Inactive</code>.
+     * <p>Payabli sends the unregister command to the device and moves it to
+     * <code>Unregistering</code> (<code>4</code>). The device can't take payments from this point.
+     * When the device next connects and confirms, it moves to <code>Unregistered</code>
+     * (<code>5</code>). If the device will never connect again, for example because it's
+     * lost, use
+     * <a href="/developers/api-reference/device/force-unregister-device">Force unregister a device</a>
+     * to move it to <code>Unregistered</code>.</p>
+     * <p>You can't undo an unregistration. To use the device again, register it
+     * with a new activation code. Payabli adds it as a new device with a new
+     * <code>deviceId</code>.</p>
+     * <p>Sending this request for a device that's already <code>Unregistering</code> or
+     * <code>Unregistered</code> changes nothing and returns <code>200</code> with the device's
+     * current status.</p>
+     * <p>Requires one of the <code>device_delete</code> or <code>pos_delete</code> permissions.</p>
+     */
+    public CompletableFuture<DeviceLifecycleResponse> unregister(
+            String entry, String deviceId, RequestOptions requestOptions) {
+        return this.rawClient.unregister(entry, deviceId, requestOptions).thenApply(response -> response.body());
+    }
+
+    /**
+     * Finishes unregistering a device that's stuck in <code>Unregistering</code> (<code>4</code>)
+     * without waiting for the device to confirm. Use it only for a device you
+     * no longer have, for example because it's lost. The device moves to
+     * <code>Unregistered</code> (<code>5</code>), and its credentials are revoked right away. The
+     * device can't be activated again, the same as after a normal
+     * unregistration. To use it again, register it with a new activation
+     * code. If you still have the device, keep it connected so it can confirm
+     * the unregistration instead.
+     * <p>Start the unregistration with
+     * <a href="/developers/api-reference/device/unregister-device">Unregister a device</a>
+     * first. A device in any other status returns <code>409</code>.</p>
+     * <p>Requires one of the <code>device_delete</code> or <code>pos_delete</code> permissions.</p>
+     */
+    public CompletableFuture<DeviceLifecycleResponse> forceUnregister(String entry, String deviceId) {
+        return this.rawClient.forceUnregister(entry, deviceId).thenApply(response -> response.body());
+    }
+
+    /**
+     * Finishes unregistering a device that's stuck in <code>Unregistering</code> (<code>4</code>)
+     * without waiting for the device to confirm. Use it only for a device you
+     * no longer have, for example because it's lost. The device moves to
+     * <code>Unregistered</code> (<code>5</code>), and its credentials are revoked right away. The
+     * device can't be activated again, the same as after a normal
+     * unregistration. To use it again, register it with a new activation
+     * code. If you still have the device, keep it connected so it can confirm
+     * the unregistration instead.
+     * <p>Start the unregistration with
+     * <a href="/developers/api-reference/device/unregister-device">Unregister a device</a>
+     * first. A device in any other status returns <code>409</code>.</p>
+     * <p>Requires one of the <code>device_delete</code> or <code>pos_delete</code> permissions.</p>
+     */
+    public CompletableFuture<DeviceLifecycleResponse> forceUnregister(
+            String entry, String deviceId, RequestOptions requestOptions) {
+        return this.rawClient.forceUnregister(entry, deviceId, requestOptions).thenApply(response -> response.body());
     }
 }

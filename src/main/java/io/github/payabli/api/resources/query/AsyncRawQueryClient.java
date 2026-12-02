@@ -27,6 +27,8 @@ import io.github.payabli.api.resources.query.requests.ListChargebacksOrgRequest;
 import io.github.payabli.api.resources.query.requests.ListChargebacksRequest;
 import io.github.payabli.api.resources.query.requests.ListCustomersOrgRequest;
 import io.github.payabli.api.resources.query.requests.ListCustomersRequest;
+import io.github.payabli.api.resources.query.requests.ListDeviceOrdersOrgRequest;
+import io.github.payabli.api.resources.query.requests.ListDeviceOrdersRequest;
 import io.github.payabli.api.resources.query.requests.ListDevicesOrgRequest;
 import io.github.payabli.api.resources.query.requests.ListDevicesRequest;
 import io.github.payabli.api.resources.query.requests.ListNotificationReportsOrgRequest;
@@ -66,6 +68,7 @@ import io.github.payabli.api.types.QueryBatchesOutResponse;
 import io.github.payabli.api.types.QueryBatchesResponse;
 import io.github.payabli.api.types.QueryChargebacksResponse;
 import io.github.payabli.api.types.QueryCustomerResponse;
+import io.github.payabli.api.types.QueryDeviceOrderResponse;
 import io.github.payabli.api.types.QueryDeviceResponse;
 import io.github.payabli.api.types.QueryEntrypointResponse;
 import io.github.payabli.api.types.QueryPayoutSubscriptionResponse;
@@ -1501,14 +1504,14 @@ public class AsyncRawQueryClient {
     }
 
     /**
-     * Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response. This endpoint requires the <code>pos_read</code> permission.
      */
     public CompletableFuture<PayabliApiClientHttpResponse<QueryDeviceResponse>> listDevices(String entry) {
         return listDevices(entry, ListDevicesRequest.builder().build());
     }
 
     /**
-     * Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response. This endpoint requires the <code>pos_read</code> permission.
      */
     public CompletableFuture<PayabliApiClientHttpResponse<QueryDeviceResponse>> listDevices(
             String entry, RequestOptions requestOptions) {
@@ -1516,7 +1519,7 @@ public class AsyncRawQueryClient {
     }
 
     /**
-     * Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response. This endpoint requires the <code>pos_read</code> permission.
      */
     public CompletableFuture<PayabliApiClientHttpResponse<QueryDeviceResponse>> listDevices(
             String entry, ListDevicesRequest request) {
@@ -1524,7 +1527,7 @@ public class AsyncRawQueryClient {
     }
 
     /**
-     * Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response. This endpoint requires the <code>pos_read</code> permission.
      */
     public CompletableFuture<PayabliApiClientHttpResponse<QueryDeviceResponse>> listDevices(
             String entry, ListDevicesRequest request, RequestOptions requestOptions) {
@@ -1640,14 +1643,14 @@ public class AsyncRawQueryClient {
     }
 
     /**
-     * Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response. This endpoint requires the <code>pos_read</code> permission.
      */
     public CompletableFuture<PayabliApiClientHttpResponse<QueryDeviceResponse>> listDevicesOrg(int orgId) {
         return listDevicesOrg(orgId, ListDevicesOrgRequest.builder().build());
     }
 
     /**
-     * Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response. This endpoint requires the <code>pos_read</code> permission.
      */
     public CompletableFuture<PayabliApiClientHttpResponse<QueryDeviceResponse>> listDevicesOrg(
             int orgId, RequestOptions requestOptions) {
@@ -1655,7 +1658,7 @@ public class AsyncRawQueryClient {
     }
 
     /**
-     * Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response. This endpoint requires the <code>pos_read</code> permission.
      */
     public CompletableFuture<PayabliApiClientHttpResponse<QueryDeviceResponse>> listDevicesOrg(
             int orgId, ListDevicesOrgRequest request) {
@@ -1663,7 +1666,7 @@ public class AsyncRawQueryClient {
     }
 
     /**
-     * Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response. This endpoint requires the <code>pos_read</code> permission.
      */
     public CompletableFuture<PayabliApiClientHttpResponse<QueryDeviceResponse>> listDevicesOrg(
             int orgId, ListDevicesOrgRequest request, RequestOptions requestOptions) {
@@ -1728,6 +1731,292 @@ public class AsyncRawQueryClient {
                     if (response.isSuccessful()) {
                         future.complete(new PayabliApiClientHttpResponse<>(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, QueryDeviceResponse.class),
+                                response));
+                        return;
+                    }
+                    try {
+                        switch (response.code()) {
+                            case 400:
+                                future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 401:
+                                future.completeExceptionally(new UnauthorizedError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        response));
+                                return;
+                            case 500:
+                                future.completeExceptionally(new InternalServerError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 503:
+                                future.completeExceptionally(new ServiceUnavailableError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        response));
+                                return;
+                        }
+                    } catch (JsonProcessingException ignored) {
+                        // unable to map error response, throwing generic error
+                    }
+                    Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+                    future.completeExceptionally(new PayabliApiClientApiException(
+                            "Error with status code " + response.code(), response.code(), errorBody, response));
+                    return;
+                } catch (JsonProcessingException e) {
+                    future.completeExceptionally(
+                            new PayabliApiClientException("Failed to deserialize response: " + e.getMessage(), e));
+                } catch (IOException e) {
+                    future.completeExceptionally(
+                            new PayabliApiClientException("Network error executing HTTP request", e));
+                }
+            }
+
+            @Override
+            public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                future.completeExceptionally(new PayabliApiClientException("Network error executing HTTP request", e));
+            }
+        });
+        return future;
+    }
+
+    /**
+     * Returns a list of device orders for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * <p>This endpoint requires the <code>deviceorder_read</code> permission.</p>
+     */
+    public CompletableFuture<PayabliApiClientHttpResponse<QueryDeviceOrderResponse>> listDeviceOrders(String entry) {
+        return listDeviceOrders(entry, ListDeviceOrdersRequest.builder().build());
+    }
+
+    /**
+     * Returns a list of device orders for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * <p>This endpoint requires the <code>deviceorder_read</code> permission.</p>
+     */
+    public CompletableFuture<PayabliApiClientHttpResponse<QueryDeviceOrderResponse>> listDeviceOrders(
+            String entry, RequestOptions requestOptions) {
+        return listDeviceOrders(entry, ListDeviceOrdersRequest.builder().build(), requestOptions);
+    }
+
+    /**
+     * Returns a list of device orders for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * <p>This endpoint requires the <code>deviceorder_read</code> permission.</p>
+     */
+    public CompletableFuture<PayabliApiClientHttpResponse<QueryDeviceOrderResponse>> listDeviceOrders(
+            String entry, ListDeviceOrdersRequest request) {
+        return listDeviceOrders(entry, request, null);
+    }
+
+    /**
+     * Returns a list of device orders for a single paypoint. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * <p>This endpoint requires the <code>deviceorder_read</code> permission.</p>
+     */
+    public CompletableFuture<PayabliApiClientHttpResponse<QueryDeviceOrderResponse>> listDeviceOrders(
+            String entry, ListDeviceOrdersRequest request, RequestOptions requestOptions) {
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("Query/deviceOrders")
+                .addPathSegment(entry);
+        if (request.getExportFormat().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "exportFormat", request.getExportFormat().get(), false);
+        }
+        if (request.getFromRecord().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "fromRecord", request.getFromRecord().get(), false);
+        }
+        if (request.getLimitRecord().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "limitRecord", request.getLimitRecord().get(), false);
+        }
+        if (request.getParameters().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "parameters", request.getParameters().get(), false);
+        }
+        if (request.getSortBy().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "sortBy", request.getSortBy().get(), false);
+        }
+        if (requestOptions != null) {
+            requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                httpUrl.addQueryParameter(_key, _value);
+            });
+        }
+        Map<String, String> _headers = new HashMap<>(clientOptions.headers(requestOptions));
+        _headers.putAll(clientOptions.getAuthHeaders(EndpointMetadata.of(
+                EndpointMetadata.requirement(EndpointMetadata.scheme("BearerAuth")),
+                EndpointMetadata.requirement(EndpointMetadata.scheme("APIKeyAuth")))));
+        Request.Builder _requestBuilder = new Request.Builder()
+                .url(httpUrl.build())
+                .method("GET", null)
+                .headers(Headers.of(_headers))
+                .addHeader("Accept", "application/json");
+        Request okhttpRequest = _requestBuilder.build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
+        CompletableFuture<PayabliApiClientHttpResponse<QueryDeviceOrderResponse>> future = new CompletableFuture<>();
+        client.newCall(okhttpRequest).enqueue(new Callback() {
+            @Override
+            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                try (ResponseBody responseBody = response.body()) {
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                    if (response.isSuccessful()) {
+                        future.complete(new PayabliApiClientHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, QueryDeviceOrderResponse.class),
+                                response));
+                        return;
+                    }
+                    try {
+                        switch (response.code()) {
+                            case 400:
+                                future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 401:
+                                future.completeExceptionally(new UnauthorizedError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        response));
+                                return;
+                            case 500:
+                                future.completeExceptionally(new InternalServerError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 503:
+                                future.completeExceptionally(new ServiceUnavailableError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        response));
+                                return;
+                        }
+                    } catch (JsonProcessingException ignored) {
+                        // unable to map error response, throwing generic error
+                    }
+                    Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+                    future.completeExceptionally(new PayabliApiClientApiException(
+                            "Error with status code " + response.code(), response.code(), errorBody, response));
+                    return;
+                } catch (JsonProcessingException e) {
+                    future.completeExceptionally(
+                            new PayabliApiClientException("Failed to deserialize response: " + e.getMessage(), e));
+                } catch (IOException e) {
+                    future.completeExceptionally(
+                            new PayabliApiClientException("Network error executing HTTP request", e));
+                }
+            }
+
+            @Override
+            public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                future.completeExceptionally(new PayabliApiClientException("Network error executing HTTP request", e));
+            }
+        });
+        return future;
+    }
+
+    /**
+     * Returns a list of device orders for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * <p>This endpoint requires the <code>deviceorder_read</code> permission.</p>
+     */
+    public CompletableFuture<PayabliApiClientHttpResponse<QueryDeviceOrderResponse>> listDeviceOrdersOrg(int orgId) {
+        return listDeviceOrdersOrg(orgId, ListDeviceOrdersOrgRequest.builder().build());
+    }
+
+    /**
+     * Returns a list of device orders for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * <p>This endpoint requires the <code>deviceorder_read</code> permission.</p>
+     */
+    public CompletableFuture<PayabliApiClientHttpResponse<QueryDeviceOrderResponse>> listDeviceOrdersOrg(
+            int orgId, RequestOptions requestOptions) {
+        return listDeviceOrdersOrg(orgId, ListDeviceOrdersOrgRequest.builder().build(), requestOptions);
+    }
+
+    /**
+     * Returns a list of device orders for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * <p>This endpoint requires the <code>deviceorder_read</code> permission.</p>
+     */
+    public CompletableFuture<PayabliApiClientHttpResponse<QueryDeviceOrderResponse>> listDeviceOrdersOrg(
+            int orgId, ListDeviceOrdersOrgRequest request) {
+        return listDeviceOrdersOrg(orgId, request, null);
+    }
+
+    /**
+     * Returns a list of device orders for a single organization. Use filters to limit results. Include the <code>exportFormat</code> query parameter to return the results as a file instead of a JSON response.
+     * <p>This endpoint requires the <code>deviceorder_read</code> permission.</p>
+     */
+    public CompletableFuture<PayabliApiClientHttpResponse<QueryDeviceOrderResponse>> listDeviceOrdersOrg(
+            int orgId, ListDeviceOrdersOrgRequest request, RequestOptions requestOptions) {
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("Query/deviceOrders/org")
+                .addPathSegment(Integer.toString(orgId));
+        if (request.getExportFormat().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "exportFormat", request.getExportFormat().get(), false);
+        }
+        if (request.getFromRecord().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "fromRecord", request.getFromRecord().get(), false);
+        }
+        if (request.getLimitRecord().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "limitRecord", request.getLimitRecord().get(), false);
+        }
+        if (request.getParameters().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "parameters", request.getParameters().get(), false);
+        }
+        if (request.getSortBy().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "sortBy", request.getSortBy().get(), false);
+        }
+        if (requestOptions != null) {
+            requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                httpUrl.addQueryParameter(_key, _value);
+            });
+        }
+        Map<String, String> _headers = new HashMap<>(clientOptions.headers(requestOptions));
+        _headers.putAll(clientOptions.getAuthHeaders(EndpointMetadata.of(
+                EndpointMetadata.requirement(EndpointMetadata.scheme("BearerAuth")),
+                EndpointMetadata.requirement(EndpointMetadata.scheme("APIKeyAuth")))));
+        Request.Builder _requestBuilder = new Request.Builder()
+                .url(httpUrl.build())
+                .method("GET", null)
+                .headers(Headers.of(_headers))
+                .addHeader("Accept", "application/json");
+        Request okhttpRequest = _requestBuilder.build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
+        CompletableFuture<PayabliApiClientHttpResponse<QueryDeviceOrderResponse>> future = new CompletableFuture<>();
+        client.newCall(okhttpRequest).enqueue(new Callback() {
+            @Override
+            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                try (ResponseBody responseBody = response.body()) {
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                    if (response.isSuccessful()) {
+                        future.complete(new PayabliApiClientHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, QueryDeviceOrderResponse.class),
                                 response));
                         return;
                     }

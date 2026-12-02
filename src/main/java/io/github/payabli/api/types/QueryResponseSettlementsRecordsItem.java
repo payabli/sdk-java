@@ -200,8 +200,14 @@ public final class QueryResponseSettlementsRecordsItem {
         return customer;
     }
 
-    @JsonProperty("DepositDate")
+    /**
+     * @return The date the transaction's funds were deposited. For a payment that was held and then released, this is the deposit date of the batch it's funded in, not its original batch. The payment's <code>BatchNumber</code> doesn't change. While a payment is held, <code>DepositDate</code> is <code>null</code>. See <a href="/guides/pay-in-batches-funding-overview#held-and-released-payments">Held and released payments</a>.
+     */
+    @JsonIgnore
     public Optional<OffsetDateTime> getDepositDate() {
+        if (depositDate == null) {
+            return Optional.empty();
+        }
         return depositDate;
     }
 
@@ -401,6 +407,12 @@ public final class QueryResponseSettlementsRecordsItem {
     @JsonProperty("Type")
     public Optional<String> getType() {
         return type;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("DepositDate")
+    private Optional<OffsetDateTime> _getDepositDate() {
+        return depositDate;
     }
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
@@ -682,6 +694,9 @@ public final class QueryResponseSettlementsRecordsItem {
             return this;
         }
 
+        /**
+         * <p>The date the transaction's funds were deposited. For a payment that was held and then released, this is the deposit date of the batch it's funded in, not its original batch. The payment's <code>BatchNumber</code> doesn't change. While a payment is held, <code>DepositDate</code> is <code>null</code>. See <a href="/guides/pay-in-batches-funding-overview#held-and-released-payments">Held and released payments</a>.</p>
+         */
         @JsonSetter(value = "DepositDate", nulls = Nulls.SKIP)
         public Builder depositDate(Optional<OffsetDateTime> depositDate) {
             this.depositDate = depositDate;
@@ -690,6 +705,17 @@ public final class QueryResponseSettlementsRecordsItem {
 
         public Builder depositDate(OffsetDateTime depositDate) {
             this.depositDate = Optional.ofNullable(depositDate);
+            return this;
+        }
+
+        public Builder depositDate(Nullable<OffsetDateTime> depositDate) {
+            if (depositDate.isNull()) {
+                this.depositDate = null;
+            } else if (depositDate.isEmpty()) {
+                this.depositDate = Optional.empty();
+            } else {
+                this.depositDate = Optional.of(depositDate.get());
+            }
             return this;
         }
 

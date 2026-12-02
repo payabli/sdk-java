@@ -75,7 +75,7 @@ public final class BatchDetailResponseRecord {
 
     private final int batchStatus;
 
-    private final OffsetDateTime depositDate;
+    private final Optional<OffsetDateTime> depositDate;
 
     private final OffsetDateTime expectedDepositDate;
 
@@ -164,7 +164,7 @@ public final class BatchDetailResponseRecord {
             OffsetDateTime settlementDate,
             int paymentSettlementStatus,
             int batchStatus,
-            OffsetDateTime depositDate,
+            Optional<OffsetDateTime> depositDate,
             OffsetDateTime expectedDepositDate,
             String maskedAccount,
             OffsetDateTime createdAt,
@@ -386,8 +386,14 @@ public final class BatchDetailResponseRecord {
         return batchStatus;
     }
 
-    @JsonProperty("DepositDate")
-    public OffsetDateTime getDepositDate() {
+    /**
+     * @return The date the transaction's funds were deposited. For a payment that was held and then released, this is the deposit date of the batch it's funded in, not its original batch. The payment's <code>BatchNumber</code> doesn't change. While a payment is held, <code>DepositDate</code> is <code>null</code>. See <a href="/guides/pay-in-batches-funding-overview#held-and-released-payments">Held and released payments</a>.
+     */
+    @JsonIgnore
+    public Optional<OffsetDateTime> getDepositDate() {
+        if (depositDate == null) {
+            return Optional.empty();
+        }
         return depositDate;
     }
 
@@ -572,6 +578,12 @@ public final class BatchDetailResponseRecord {
     @JsonProperty("Customer")
     private Optional<QueryTransactionPayorData> _getCustomer() {
         return customer;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("DepositDate")
+    private Optional<OffsetDateTime> _getDepositDate() {
+        return depositDate;
     }
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
@@ -805,11 +817,7 @@ public final class BatchDetailResponseRecord {
     }
 
     public interface BatchStatusStage {
-        DepositDateStage batchStatus(int batchStatus);
-    }
-
-    public interface DepositDateStage {
-        ExpectedDepositDateStage depositDate(@NotNull OffsetDateTime depositDate);
+        ExpectedDepositDateStage batchStatus(int batchStatus);
     }
 
     public interface ExpectedDepositDateStage {
@@ -939,6 +947,15 @@ public final class BatchDetailResponseRecord {
 
         _FinalStage customer(Nullable<QueryTransactionPayorData> customer);
 
+        /**
+         * <p>The date the transaction's funds were deposited. For a payment that was held and then released, this is the deposit date of the batch it's funded in, not its original batch. The payment's <code>BatchNumber</code> doesn't change. While a payment is held, <code>DepositDate</code> is <code>null</code>. See <a href="/guides/pay-in-batches-funding-overview#held-and-released-payments">Held and released payments</a>.</p>
+         */
+        _FinalStage depositDate(Optional<OffsetDateTime> depositDate);
+
+        _FinalStage depositDate(OffsetDateTime depositDate);
+
+        _FinalStage depositDate(Nullable<OffsetDateTime> depositDate);
+
         _FinalStage responseData(Optional<QueryResponseData> responseData);
 
         _FinalStage responseData(QueryResponseData responseData);
@@ -999,7 +1016,6 @@ public final class BatchDetailResponseRecord {
                     SettlementDateStage,
                     PaymentSettlementStatusStage,
                     BatchStatusStage,
-                    DepositDateStage,
                     ExpectedDepositDateStage,
                     MaskedAccountStage,
                     CreatedAtStage,
@@ -1062,8 +1078,6 @@ public final class BatchDetailResponseRecord {
 
         private int batchStatus;
 
-        private OffsetDateTime depositDate;
-
         private OffsetDateTime expectedDepositDate;
 
         private String maskedAccount;
@@ -1123,6 +1137,8 @@ public final class BatchDetailResponseRecord {
         private Optional<String> deviceId = Optional.empty();
 
         private Optional<QueryResponseData> responseData = Optional.empty();
+
+        private Optional<OffsetDateTime> depositDate = Optional.empty();
 
         private Optional<QueryTransactionPayorData> customer = Optional.empty();
 
@@ -1327,15 +1343,8 @@ public final class BatchDetailResponseRecord {
 
         @java.lang.Override
         @JsonSetter("BatchStatus")
-        public DepositDateStage batchStatus(int batchStatus) {
+        public ExpectedDepositDateStage batchStatus(int batchStatus) {
             this.batchStatus = batchStatus;
-            return this;
-        }
-
-        @java.lang.Override
-        @JsonSetter("DepositDate")
-        public ExpectedDepositDateStage depositDate(@NotNull OffsetDateTime depositDate) {
-            this.depositDate = Objects.requireNonNull(depositDate, "depositDate must not be null");
             return this;
         }
 
@@ -1647,6 +1656,42 @@ public final class BatchDetailResponseRecord {
         @JsonSetter(value = "ResponseData", nulls = Nulls.SKIP)
         public _FinalStage responseData(Optional<QueryResponseData> responseData) {
             this.responseData = responseData;
+            return this;
+        }
+
+        /**
+         * <p>The date the transaction's funds were deposited. For a payment that was held and then released, this is the deposit date of the batch it's funded in, not its original batch. The payment's <code>BatchNumber</code> doesn't change. While a payment is held, <code>DepositDate</code> is <code>null</code>. See <a href="/guides/pay-in-batches-funding-overview#held-and-released-payments">Held and released payments</a>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage depositDate(Nullable<OffsetDateTime> depositDate) {
+            if (depositDate.isNull()) {
+                this.depositDate = null;
+            } else if (depositDate.isEmpty()) {
+                this.depositDate = Optional.empty();
+            } else {
+                this.depositDate = Optional.of(depositDate.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>The date the transaction's funds were deposited. For a payment that was held and then released, this is the deposit date of the batch it's funded in, not its original batch. The payment's <code>BatchNumber</code> doesn't change. While a payment is held, <code>DepositDate</code> is <code>null</code>. See <a href="/guides/pay-in-batches-funding-overview#held-and-released-payments">Held and released payments</a>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage depositDate(OffsetDateTime depositDate) {
+            this.depositDate = Optional.ofNullable(depositDate);
+            return this;
+        }
+
+        /**
+         * <p>The date the transaction's funds were deposited. For a payment that was held and then released, this is the deposit date of the batch it's funded in, not its original batch. The payment's <code>BatchNumber</code> doesn't change. While a payment is held, <code>DepositDate</code> is <code>null</code>. See <a href="/guides/pay-in-batches-funding-overview#held-and-released-payments">Held and released payments</a>.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "DepositDate", nulls = Nulls.SKIP)
+        public _FinalStage depositDate(Optional<OffsetDateTime> depositDate) {
+            this.depositDate = depositDate;
             return this;
         }
 

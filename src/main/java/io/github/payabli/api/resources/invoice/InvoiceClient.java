@@ -250,6 +250,11 @@ public class InvoiceClient {
 
     /**
      * Sends an invoice from an entrypoint via email.
+     * <p>Requires a token with the <code>invoices_update</code> permission. A token
+     * without it gets <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>An invoice can be sent up to 5 times in 24 hours, counted from the
+     * first send. Only sends that go out count toward the limit. Further
+     * sends return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public SendInvoiceResponse sendInvoice(int idInvoice) {
         return this.rawClient.sendInvoice(idInvoice).body();
@@ -257,6 +262,11 @@ public class InvoiceClient {
 
     /**
      * Sends an invoice from an entrypoint via email.
+     * <p>Requires a token with the <code>invoices_update</code> permission. A token
+     * without it gets <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>An invoice can be sent up to 5 times in 24 hours, counted from the
+     * first send. Only sends that go out count toward the limit. Further
+     * sends return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public SendInvoiceResponse sendInvoice(int idInvoice, RequestOptions requestOptions) {
         return this.rawClient.sendInvoice(idInvoice, requestOptions).body();
@@ -264,6 +274,11 @@ public class InvoiceClient {
 
     /**
      * Sends an invoice from an entrypoint via email.
+     * <p>Requires a token with the <code>invoices_update</code> permission. A token
+     * without it gets <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>An invoice can be sent up to 5 times in 24 hours, counted from the
+     * first send. Only sends that go out count toward the limit. Further
+     * sends return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public SendInvoiceResponse sendInvoice(int idInvoice, SendInvoiceRequest request) {
         return this.rawClient.sendInvoice(idInvoice, request).body();
@@ -271,6 +286,11 @@ public class InvoiceClient {
 
     /**
      * Sends an invoice from an entrypoint via email.
+     * <p>Requires a token with the <code>invoices_update</code> permission. A token
+     * without it gets <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>An invoice can be sent up to 5 times in 24 hours, counted from the
+     * first send. Only sends that go out count toward the limit. Further
+     * sends return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public SendInvoiceResponse sendInvoice(int idInvoice, SendInvoiceRequest request, RequestOptions requestOptions) {
         return this.rawClient.sendInvoice(idInvoice, request, requestOptions).body();

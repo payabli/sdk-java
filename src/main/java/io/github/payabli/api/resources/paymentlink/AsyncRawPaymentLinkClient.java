@@ -15,8 +15,10 @@ import io.github.payabli.api.core.QueryStringMapper;
 import io.github.payabli.api.core.RequestOptions;
 import io.github.payabli.api.core.RetryInterceptor;
 import io.github.payabli.api.errors.BadRequestError;
+import io.github.payabli.api.errors.ForbiddenError;
 import io.github.payabli.api.errors.InternalServerError;
 import io.github.payabli.api.errors.ServiceUnavailableError;
+import io.github.payabli.api.errors.TooManyRequestsError;
 import io.github.payabli.api.errors.UnauthorizedError;
 import io.github.payabli.api.resources.paymentlink.requests.PatchOutPaymentLinkRequest;
 import io.github.payabli.api.resources.paymentlink.requests.PayLinkDataBill;
@@ -534,6 +536,14 @@ public class AsyncRawPaymentLinkClient {
 
     /**
      * Send a payment link to the specified email addresses or phone numbers.
+     * <p>Requires a token with the <code>paymentlink_create</code> or
+     * <code>vendorpaymentlink_create</code> permission. A token without either one,
+     * including a public token or a payment link temporary token, gets
+     * <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>A payment link can be sent up to 5 times in 24 hours, counted from
+     * the first send. Sends through the send and push endpoints share this
+     * limit, and only sends that go out count toward it. Further sends
+     * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> pushPayLinkFromId(
             String payLinkId, PushPayLinkRequest request) {
@@ -542,6 +552,14 @@ public class AsyncRawPaymentLinkClient {
 
     /**
      * Send a payment link to the specified email addresses or phone numbers.
+     * <p>Requires a token with the <code>paymentlink_create</code> or
+     * <code>vendorpaymentlink_create</code> permission. A token without either one,
+     * including a public token or a payment link temporary token, gets
+     * <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>A payment link can be sent up to 5 times in 24 hours, counted from
+     * the first send. Sends through the send and push endpoints share this
+     * limit, and only sends that go out count toward it. Further sends
+     * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> pushPayLinkFromId(
             String payLinkId, PushPayLinkRequest request, RequestOptions requestOptions) {
@@ -608,6 +626,16 @@ public class AsyncRawPaymentLinkClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        response));
+                                return;
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
                                         response));
                                 return;
@@ -776,6 +804,14 @@ public class AsyncRawPaymentLinkClient {
 
     /**
      * Sends a payment link to the specified email addresses.
+     * <p>Requires a token with the <code>paymentlink_create</code> or
+     * <code>vendorpaymentlink_create</code> permission. A token without either one,
+     * including a public token or a payment link temporary token, gets
+     * <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>A payment link can be sent up to 5 times in 24 hours, counted from
+     * the first send. Sends through the send and push endpoints share this
+     * limit, and only sends that go out count toward it. Further sends
+     * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> sendPayLinkFromId(
             String payLinkId) {
@@ -784,6 +820,14 @@ public class AsyncRawPaymentLinkClient {
 
     /**
      * Sends a payment link to the specified email addresses.
+     * <p>Requires a token with the <code>paymentlink_create</code> or
+     * <code>vendorpaymentlink_create</code> permission. A token without either one,
+     * including a public token or a payment link temporary token, gets
+     * <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>A payment link can be sent up to 5 times in 24 hours, counted from
+     * the first send. Sends through the send and push endpoints share this
+     * limit, and only sends that go out count toward it. Further sends
+     * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> sendPayLinkFromId(
             String payLinkId, RequestOptions requestOptions) {
@@ -792,6 +836,14 @@ public class AsyncRawPaymentLinkClient {
 
     /**
      * Sends a payment link to the specified email addresses.
+     * <p>Requires a token with the <code>paymentlink_create</code> or
+     * <code>vendorpaymentlink_create</code> permission. A token without either one,
+     * including a public token or a payment link temporary token, gets
+     * <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>A payment link can be sent up to 5 times in 24 hours, counted from
+     * the first send. Sends through the send and push endpoints share this
+     * limit, and only sends that go out count toward it. Further sends
+     * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> sendPayLinkFromId(
             String payLinkId, SendPayLinkFromIdRequest request) {
@@ -800,6 +852,14 @@ public class AsyncRawPaymentLinkClient {
 
     /**
      * Sends a payment link to the specified email addresses.
+     * <p>Requires a token with the <code>paymentlink_create</code> or
+     * <code>vendorpaymentlink_create</code> permission. A token without either one,
+     * including a public token or a payment link temporary token, gets
+     * <code>403 Forbidden</code> with an empty response body.</p>
+     * <p>A payment link can be sent up to 5 times in 24 hours, counted from
+     * the first send. Sends through the send and push endpoints share this
+     * limit, and only sends that go out count toward it. Further sends
+     * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> sendPayLinkFromId(
             String payLinkId, SendPayLinkFromIdRequest request, RequestOptions requestOptions) {
@@ -866,6 +926,16 @@ public class AsyncRawPaymentLinkClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        response));
+                                return;
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
                                         response));
                                 return;

@@ -17,6 +17,7 @@ import io.github.payabli.api.resources.checkcapture.AsyncCheckCaptureClient;
 import io.github.payabli.api.resources.cloud.AsyncCloudClient;
 import io.github.payabli.api.resources.customer.AsyncCustomerClient;
 import io.github.payabli.api.resources.device.AsyncDeviceClient;
+import io.github.payabli.api.resources.deviceorder.AsyncDeviceOrderClient;
 import io.github.payabli.api.resources.export.AsyncExportClient;
 import io.github.payabli.api.resources.funding.AsyncFundingClient;
 import io.github.payabli.api.resources.ghostcard.AsyncGhostCardClient;
@@ -90,6 +91,8 @@ public class AsyncPayabliApiClient {
 
     protected final Supplier<AsyncTaptopayClient> taptopayClient;
 
+    protected final Supplier<AsyncDeviceOrderClient> deviceOrderClient;
+
     protected final Supplier<AsyncCloudClient> cloudClient;
 
     protected final Supplier<AsyncLineItemClient> lineItemClient;
@@ -162,6 +165,7 @@ public class AsyncPayabliApiClient {
         this.notificationlogsClient = Suppliers.memoize(() -> new AsyncNotificationlogsClient(clientOptions));
         this.deviceClient = Suppliers.memoize(() -> new AsyncDeviceClient(clientOptions));
         this.taptopayClient = Suppliers.memoize(() -> new AsyncTaptopayClient(clientOptions));
+        this.deviceOrderClient = Suppliers.memoize(() -> new AsyncDeviceOrderClient(clientOptions));
         this.cloudClient = Suppliers.memoize(() -> new AsyncCloudClient(clientOptions));
         this.lineItemClient = Suppliers.memoize(() -> new AsyncLineItemClient(clientOptions));
         this.businessesClient = Suppliers.memoize(() -> new AsyncBusinessesClient(clientOptions));
@@ -260,6 +264,10 @@ public class AsyncPayabliApiClient {
 
     public AsyncTaptopayClient taptopay() {
         return this.taptopayClient.get();
+    }
+
+    public AsyncDeviceOrderClient deviceOrder() {
+        return this.deviceOrderClient.get();
     }
 
     public AsyncCloudClient cloud() {
