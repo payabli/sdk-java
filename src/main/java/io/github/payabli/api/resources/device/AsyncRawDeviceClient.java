@@ -21,7 +21,6 @@ import io.github.payabli.api.errors.UnauthorizedError;
 import io.github.payabli.api.resources.device.requests.DeviceStatusRequest;
 import io.github.payabli.api.types.DeviceChallengeResponse;
 import io.github.payabli.api.types.DeviceLifecycleResponse;
-import io.github.payabli.api.types.PayabliErrorBody;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
@@ -121,7 +120,7 @@ public class AsyncRawDeviceClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -249,7 +248,7 @@ public class AsyncRawDeviceClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 404:
@@ -391,7 +390,7 @@ public class AsyncRawDeviceClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 404:
@@ -523,7 +522,7 @@ public class AsyncRawDeviceClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 404:

@@ -23,7 +23,6 @@ import io.github.payabli.api.resources.paymentmethods.requests.CreatePaymentMeth
 import io.github.payabli.api.resources.paymentmethods.requests.ListPaymentMethodsPaymentMethodsRequest;
 import io.github.payabli.api.resources.paymentmethods.requests.UpdatePaymentMethodRequest;
 import io.github.payabli.api.types.ListPaymentMethodsEnvelope;
-import io.github.payabli.api.types.PayabliErrorBody;
 import io.github.payabli.api.types.PaymentMethodDeactivatedEnvelope;
 import io.github.payabli.api.types.PaymentMethodDetailEnvelope;
 import io.github.payabli.api.types.PaymentMethodUpdatedEnvelope;
@@ -149,8 +148,7 @@ public class RawPaymentMethodsClient {
                 switch (response.code()) {
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -236,8 +234,7 @@ public class RawPaymentMethodsClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 409:
                         throw new ConflictError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -313,8 +310,7 @@ public class RawPaymentMethodsClient {
                 switch (response.code()) {
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 404:
                         throw new NotFoundError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -393,8 +389,7 @@ public class RawPaymentMethodsClient {
                 switch (response.code()) {
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 404:
                         throw new NotFoundError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -512,8 +507,7 @@ public class RawPaymentMethodsClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 404:
                         throw new NotFoundError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);

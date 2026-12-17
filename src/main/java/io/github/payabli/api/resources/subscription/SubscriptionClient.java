@@ -30,14 +30,14 @@ public class SubscriptionClient {
     }
 
     /**
-     * Retrieves a single subscription's details.
+     * Retrieves a single subscription's details. With a public API token or a temporary token, personal fields return <code>null</code>. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public SubscriptionQueryRecords getSubscription(int subId) {
         return this.rawClient.getSubscription(subId).body();
     }
 
     /**
-     * Retrieves a single subscription's details.
+     * Retrieves a single subscription's details. With a public API token or a temporary token, personal fields return <code>null</code>. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public SubscriptionQueryRecords getSubscription(int subId, RequestOptions requestOptions) {
         return this.rawClient.getSubscription(subId, requestOptions).body();
@@ -45,6 +45,7 @@ public class SubscriptionClient {
 
     /**
      * Updates a subscription's details.
+     * <p>Any update that doesn't send <code>setPause: true</code> resumes a paused subscription. When you resume a subscription without <code>scheduleDetails</code> and its <code>NextDate</code> is today or earlier, Payabli moves <code>NextDate</code> forward by whole cycles until it's after today (UTC), and doesn't charge the skipped cycles. See <a href="/guides/pay-in-developer-subscriptions-manage#resume-a-subscription">Resume a subscription</a> for details.</p>
      */
     public UpdateSubscriptionResponse updateSubscription(int subId) {
         return this.rawClient.updateSubscription(subId).body();
@@ -52,6 +53,7 @@ public class SubscriptionClient {
 
     /**
      * Updates a subscription's details.
+     * <p>Any update that doesn't send <code>setPause: true</code> resumes a paused subscription. When you resume a subscription without <code>scheduleDetails</code> and its <code>NextDate</code> is today or earlier, Payabli moves <code>NextDate</code> forward by whole cycles until it's after today (UTC), and doesn't charge the skipped cycles. See <a href="/guides/pay-in-developer-subscriptions-manage#resume-a-subscription">Resume a subscription</a> for details.</p>
      */
     public UpdateSubscriptionResponse updateSubscription(int subId, RequestOptions requestOptions) {
         return this.rawClient.updateSubscription(subId, requestOptions).body();
@@ -59,6 +61,7 @@ public class SubscriptionClient {
 
     /**
      * Updates a subscription's details.
+     * <p>Any update that doesn't send <code>setPause: true</code> resumes a paused subscription. When you resume a subscription without <code>scheduleDetails</code> and its <code>NextDate</code> is today or earlier, Payabli moves <code>NextDate</code> forward by whole cycles until it's after today (UTC), and doesn't charge the skipped cycles. See <a href="/guides/pay-in-developer-subscriptions-manage#resume-a-subscription">Resume a subscription</a> for details.</p>
      */
     public UpdateSubscriptionResponse updateSubscription(int subId, RequestUpdateSchedule request) {
         return this.rawClient.updateSubscription(subId, request).body();
@@ -66,6 +69,7 @@ public class SubscriptionClient {
 
     /**
      * Updates a subscription's details.
+     * <p>Any update that doesn't send <code>setPause: true</code> resumes a paused subscription. When you resume a subscription without <code>scheduleDetails</code> and its <code>NextDate</code> is today or earlier, Payabli moves <code>NextDate</code> forward by whole cycles until it's after today (UTC), and doesn't charge the skipped cycles. See <a href="/guides/pay-in-developer-subscriptions-manage#resume-a-subscription">Resume a subscription</a> for details.</p>
      */
     public UpdateSubscriptionResponse updateSubscription(
             int subId, RequestUpdateSchedule request, RequestOptions requestOptions) {

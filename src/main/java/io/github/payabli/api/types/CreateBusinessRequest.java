@@ -55,7 +55,7 @@ public final class CreateBusinessRequest {
 
     private final Optional<List<CreateBusinessRequestOperatingSeasonsItem>> operatingSeasons;
 
-    private final Optional<List<BusinessAddressCreate>> addressDetails;
+    private final Optional<LegalAddress> legalAddress;
 
     private final Optional<List<BusinessPaymentMethod>> paymentMethods;
 
@@ -98,7 +98,7 @@ public final class CreateBusinessRequest {
             Optional<List<String>> phone,
             Optional<List<String>> emails,
             Optional<List<CreateBusinessRequestOperatingSeasonsItem>> operatingSeasons,
-            Optional<List<BusinessAddressCreate>> addressDetails,
+            Optional<LegalAddress> legalAddress,
             Optional<List<BusinessPaymentMethod>> paymentMethods,
             Optional<Map<String, Object>> customData,
             Optional<Boolean> isForeignOwned,
@@ -127,7 +127,7 @@ public final class CreateBusinessRequest {
         this.phone = phone;
         this.emails = emails;
         this.operatingSeasons = operatingSeasons;
-        this.addressDetails = addressDetails;
+        this.legalAddress = legalAddress;
         this.paymentMethods = paymentMethods;
         this.customData = customData;
         this.isForeignOwned = isForeignOwned;
@@ -271,11 +271,13 @@ public final class CreateBusinessRequest {
     }
 
     /**
-     * @return The business's addresses.
+     * @return The business's legal address. A request that sends <code>addressDetails</code>
+     * instead returns <code>400</code>. An explicit <code>&quot;addressDetails&quot;: null</code> is
+     * accepted.
      */
-    @JsonProperty("addressDetails")
-    public Optional<List<BusinessAddressCreate>> getAddressDetails() {
-        return addressDetails;
+    @JsonProperty("legalAddress")
+    public Optional<LegalAddress> getLegalAddress() {
+        return legalAddress;
     }
 
     /**
@@ -390,7 +392,7 @@ public final class CreateBusinessRequest {
                 && phone.equals(other.phone)
                 && emails.equals(other.emails)
                 && operatingSeasons.equals(other.operatingSeasons)
-                && addressDetails.equals(other.addressDetails)
+                && legalAddress.equals(other.legalAddress)
                 && paymentMethods.equals(other.paymentMethods)
                 && customData.equals(other.customData)
                 && isForeignOwned.equals(other.isForeignOwned)
@@ -423,7 +425,7 @@ public final class CreateBusinessRequest {
                 this.phone,
                 this.emails,
                 this.operatingSeasons,
-                this.addressDetails,
+                this.legalAddress,
                 this.paymentMethods,
                 this.customData,
                 this.isForeignOwned,
@@ -568,11 +570,13 @@ public final class CreateBusinessRequest {
         _FinalStage operatingSeasons(List<CreateBusinessRequestOperatingSeasonsItem> operatingSeasons);
 
         /**
-         * <p>The business's addresses.</p>
+         * <p>The business's legal address. A request that sends <code>addressDetails</code>
+         * instead returns <code>400</code>. An explicit <code>&quot;addressDetails&quot;: null</code> is
+         * accepted.</p>
          */
-        _FinalStage addressDetails(Optional<List<BusinessAddressCreate>> addressDetails);
+        _FinalStage legalAddress(Optional<LegalAddress> legalAddress);
 
-        _FinalStage addressDetails(List<BusinessAddressCreate> addressDetails);
+        _FinalStage legalAddress(LegalAddress legalAddress);
 
         /**
          * <p>The bank accounts and cards attached to the business.</p>
@@ -674,7 +678,7 @@ public final class CreateBusinessRequest {
 
         private Optional<List<BusinessPaymentMethod>> paymentMethods = Optional.empty();
 
-        private Optional<List<BusinessAddressCreate>> addressDetails = Optional.empty();
+        private Optional<LegalAddress> legalAddress = Optional.empty();
 
         private Optional<List<CreateBusinessRequestOperatingSeasonsItem>> operatingSeasons = Optional.empty();
 
@@ -729,7 +733,7 @@ public final class CreateBusinessRequest {
             phone(other.getPhone());
             emails(other.getEmails());
             operatingSeasons(other.getOperatingSeasons());
-            addressDetails(other.getAddressDetails());
+            legalAddress(other.getLegalAddress());
             paymentMethods(other.getPaymentMethods());
             customData(other.getCustomData());
             isForeignOwned(other.getIsForeignOwned());
@@ -966,22 +970,26 @@ public final class CreateBusinessRequest {
         }
 
         /**
-         * <p>The business's addresses.</p>
+         * <p>The business's legal address. A request that sends <code>addressDetails</code>
+         * instead returns <code>400</code>. An explicit <code>&quot;addressDetails&quot;: null</code> is
+         * accepted.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage addressDetails(List<BusinessAddressCreate> addressDetails) {
-            this.addressDetails = Optional.ofNullable(addressDetails);
+        public _FinalStage legalAddress(LegalAddress legalAddress) {
+            this.legalAddress = Optional.ofNullable(legalAddress);
             return this;
         }
 
         /**
-         * <p>The business's addresses.</p>
+         * <p>The business's legal address. A request that sends <code>addressDetails</code>
+         * instead returns <code>400</code>. An explicit <code>&quot;addressDetails&quot;: null</code> is
+         * accepted.</p>
          */
         @java.lang.Override
-        @JsonSetter(value = "addressDetails", nulls = Nulls.SKIP)
-        public _FinalStage addressDetails(Optional<List<BusinessAddressCreate>> addressDetails) {
-            this.addressDetails = addressDetails;
+        @JsonSetter(value = "legalAddress", nulls = Nulls.SKIP)
+        public _FinalStage legalAddress(Optional<LegalAddress> legalAddress) {
+            this.legalAddress = legalAddress;
             return this;
         }
 
@@ -1305,7 +1313,7 @@ public final class CreateBusinessRequest {
                     phone,
                     emails,
                     operatingSeasons,
-                    addressDetails,
+                    legalAddress,
                     paymentMethods,
                     customData,
                     isForeignOwned,

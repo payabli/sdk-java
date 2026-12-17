@@ -494,6 +494,9 @@ public final class VendorQueryRecord {
         return createdDate;
     }
 
+    /**
+     * @return Date and time the vendor record was last updated. This includes enrichment runs that write data to the vendor, which set <code>LastUpdated</code> to the same time as <code>EnrichedAt</code>. Enrichment runs with <code>applyEnrichmentData</code> set to <code>false</code> don't change it.
+     */
     @JsonProperty("LastUpdated")
     public OffsetDateTime getLastUpdated() {
         return lastUpdated;
@@ -1148,6 +1151,9 @@ public final class VendorQueryRecord {
     }
 
     public interface LastUpdatedStage {
+        /**
+         * <p>Date and time the vendor record was last updated. This includes enrichment runs that write data to the vendor, which set <code>LastUpdated</code> to the same time as <code>EnrichedAt</code>. Enrichment runs with <code>applyEnrichmentData</code> set to <code>false</code> don't change it.</p>
+         */
         InternalReferenceIdStage lastUpdated(@NotNull OffsetDateTime lastUpdated);
     }
 
@@ -1737,6 +1743,10 @@ public final class VendorQueryRecord {
             return this;
         }
 
+        /**
+         * <p>Date and time the vendor record was last updated. This includes enrichment runs that write data to the vendor, which set <code>LastUpdated</code> to the same time as <code>EnrichedAt</code>. Enrichment runs with <code>applyEnrichmentData</code> set to <code>false</code> don't change it.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
         @JsonSetter("LastUpdated")
         public InternalReferenceIdStage lastUpdated(@NotNull OffsetDateTime lastUpdated) {

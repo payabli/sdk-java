@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import io.github.payabli.api.core.ObjectMappers;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -41,6 +42,8 @@ public final class CreatePaypointAllFields implements IPaypointWritableFields {
 
     private final Optional<Map<String, Object>> customData;
 
+    private final Optional<List<PaypointAddressRequest>> addresses;
+
     private final Optional<String> businessReference;
 
     private final Optional<CreateBusinessRequest> business;
@@ -58,6 +61,7 @@ public final class CreatePaypointAllFields implements IPaypointWritableFields {
             Optional<String> timezone,
             Optional<String> externalId,
             Optional<Map<String, Object>> customData,
+            Optional<List<PaypointAddressRequest>> addresses,
             Optional<String> businessReference,
             Optional<CreateBusinessRequest> business,
             Map<String, Object> additionalProperties) {
@@ -71,6 +75,7 @@ public final class CreatePaypointAllFields implements IPaypointWritableFields {
         this.timezone = timezone;
         this.externalId = externalId;
         this.customData = customData;
+        this.addresses = addresses;
         this.businessReference = businessReference;
         this.business = business;
         this.additionalProperties = additionalProperties;
@@ -167,6 +172,19 @@ public final class CreatePaypointAllFields implements IPaypointWritableFields {
     }
 
     /**
+     * @return The location's own addresses, such as the <code>physical</code> address where it
+     * operates. Same shape and rules as
+     * <a href="/developers/api-reference/paypoints/replace-paypoint-addresses">Replace a paypoint's addresses</a>.
+     * A location without its own <code>physical</code> address uses the business's
+     * legal address.
+     */
+    @JsonProperty("addresses")
+    @java.lang.Override
+    public Optional<List<PaypointAddressRequest>> getAddresses() {
+        return addresses;
+    }
+
+    /**
      * @return The reference of an existing business the paypoint boards under.
      */
     @JsonProperty("businessReference")
@@ -204,6 +222,7 @@ public final class CreatePaypointAllFields implements IPaypointWritableFields {
                 && timezone.equals(other.timezone)
                 && externalId.equals(other.externalId)
                 && customData.equals(other.customData)
+                && addresses.equals(other.addresses)
                 && businessReference.equals(other.businessReference)
                 && business.equals(other.business);
     }
@@ -221,6 +240,7 @@ public final class CreatePaypointAllFields implements IPaypointWritableFields {
                 this.timezone,
                 this.externalId,
                 this.customData,
+                this.addresses,
                 this.businessReference,
                 this.business);
     }
@@ -314,6 +334,17 @@ public final class CreatePaypointAllFields implements IPaypointWritableFields {
         _FinalStage customData(Map<String, Object> customData);
 
         /**
+         * <p>The location's own addresses, such as the <code>physical</code> address where it
+         * operates. Same shape and rules as
+         * <a href="/developers/api-reference/paypoints/replace-paypoint-addresses">Replace a paypoint's addresses</a>.
+         * A location without its own <code>physical</code> address uses the business's
+         * legal address.</p>
+         */
+        _FinalStage addresses(Optional<List<PaypointAddressRequest>> addresses);
+
+        _FinalStage addresses(List<PaypointAddressRequest> addresses);
+
+        /**
          * <p>The reference of an existing business the paypoint boards under.</p>
          */
         _FinalStage businessReference(Optional<String> businessReference);
@@ -335,6 +366,8 @@ public final class CreatePaypointAllFields implements IPaypointWritableFields {
         private Optional<CreateBusinessRequest> business = Optional.empty();
 
         private Optional<String> businessReference = Optional.empty();
+
+        private Optional<List<PaypointAddressRequest>> addresses = Optional.empty();
 
         private Optional<Map<String, Object>> customData = Optional.empty();
 
@@ -371,6 +404,7 @@ public final class CreatePaypointAllFields implements IPaypointWritableFields {
             timezone(other.getTimezone());
             externalId(other.getExternalId());
             customData(other.getCustomData());
+            addresses(other.getAddresses());
             businessReference(other.getBusinessReference());
             business(other.getBusiness());
             return this;
@@ -424,6 +458,34 @@ public final class CreatePaypointAllFields implements IPaypointWritableFields {
         @JsonSetter(value = "businessReference", nulls = Nulls.SKIP)
         public _FinalStage businessReference(Optional<String> businessReference) {
             this.businessReference = businessReference;
+            return this;
+        }
+
+        /**
+         * <p>The location's own addresses, such as the <code>physical</code> address where it
+         * operates. Same shape and rules as
+         * <a href="/developers/api-reference/paypoints/replace-paypoint-addresses">Replace a paypoint's addresses</a>.
+         * A location without its own <code>physical</code> address uses the business's
+         * legal address.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage addresses(List<PaypointAddressRequest> addresses) {
+            this.addresses = Optional.ofNullable(addresses);
+            return this;
+        }
+
+        /**
+         * <p>The location's own addresses, such as the <code>physical</code> address where it
+         * operates. Same shape and rules as
+         * <a href="/developers/api-reference/paypoints/replace-paypoint-addresses">Replace a paypoint's addresses</a>.
+         * A location without its own <code>physical</code> address uses the business's
+         * legal address.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "addresses", nulls = Nulls.SKIP)
+        public _FinalStage addresses(Optional<List<PaypointAddressRequest>> addresses) {
+            this.addresses = addresses;
             return this;
         }
 
@@ -620,6 +682,7 @@ public final class CreatePaypointAllFields implements IPaypointWritableFields {
                     timezone,
                     externalId,
                     customData,
+                    addresses,
                     businessReference,
                     business,
                     additionalProperties);

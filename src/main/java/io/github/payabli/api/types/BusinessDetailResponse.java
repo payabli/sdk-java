@@ -60,7 +60,7 @@ public final class BusinessDetailResponse {
 
     private final Optional<List<BusinessDetailResponseOperatingSeasonsItem>> operatingSeasons;
 
-    private final Optional<List<BusinessAddress>> addressDetails;
+    private final Optional<BusinessAddressResponse> legalAddress;
 
     private final Optional<List<BusinessPaymentMethod>> paymentMethods;
 
@@ -114,7 +114,7 @@ public final class BusinessDetailResponse {
             Optional<List<String>> phone,
             Optional<List<String>> emails,
             Optional<List<BusinessDetailResponseOperatingSeasonsItem>> operatingSeasons,
-            Optional<List<BusinessAddress>> addressDetails,
+            Optional<BusinessAddressResponse> legalAddress,
             Optional<List<BusinessPaymentMethod>> paymentMethods,
             Optional<Map<String, Object>> customData,
             Optional<Boolean> isForeignOwned,
@@ -149,7 +149,7 @@ public final class BusinessDetailResponse {
         this.phone = phone;
         this.emails = emails;
         this.operatingSeasons = operatingSeasons;
-        this.addressDetails = addressDetails;
+        this.legalAddress = legalAddress;
         this.paymentMethods = paymentMethods;
         this.customData = customData;
         this.isForeignOwned = isForeignOwned;
@@ -354,14 +354,14 @@ public final class BusinessDetailResponse {
     }
 
     /**
-     * @return The business's addresses.
+     * @return The business's legal address. <code>null</code> when the business doesn't have one.
      */
     @JsonIgnore
-    public Optional<List<BusinessAddress>> getAddressDetails() {
-        if (addressDetails == null) {
+    public Optional<BusinessAddressResponse> getLegalAddress() {
+        if (legalAddress == null) {
             return Optional.empty();
         }
-        return addressDetails;
+        return legalAddress;
     }
 
     /**
@@ -642,9 +642,9 @@ public final class BusinessDetailResponse {
     }
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
-    @JsonProperty("addressDetails")
-    private Optional<List<BusinessAddress>> _getAddressDetails() {
-        return addressDetails;
+    @JsonProperty("legalAddress")
+    private Optional<BusinessAddressResponse> _getLegalAddress() {
+        return legalAddress;
     }
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
@@ -748,7 +748,7 @@ public final class BusinessDetailResponse {
                 && phone.equals(other.phone)
                 && emails.equals(other.emails)
                 && operatingSeasons.equals(other.operatingSeasons)
-                && addressDetails.equals(other.addressDetails)
+                && legalAddress.equals(other.legalAddress)
                 && paymentMethods.equals(other.paymentMethods)
                 && customData.equals(other.customData)
                 && isForeignOwned.equals(other.isForeignOwned)
@@ -787,7 +787,7 @@ public final class BusinessDetailResponse {
                 this.phone,
                 this.emails,
                 this.operatingSeasons,
-                this.addressDetails,
+                this.legalAddress,
                 this.paymentMethods,
                 this.customData,
                 this.isForeignOwned,
@@ -1004,13 +1004,13 @@ public final class BusinessDetailResponse {
         _FinalStage operatingSeasons(Nullable<List<BusinessDetailResponseOperatingSeasonsItem>> operatingSeasons);
 
         /**
-         * <p>The business's addresses.</p>
+         * <p>The business's legal address. <code>null</code> when the business doesn't have one.</p>
          */
-        _FinalStage addressDetails(Optional<List<BusinessAddress>> addressDetails);
+        _FinalStage legalAddress(Optional<BusinessAddressResponse> legalAddress);
 
-        _FinalStage addressDetails(List<BusinessAddress> addressDetails);
+        _FinalStage legalAddress(BusinessAddressResponse legalAddress);
 
-        _FinalStage addressDetails(Nullable<List<BusinessAddress>> addressDetails);
+        _FinalStage legalAddress(Nullable<BusinessAddressResponse> legalAddress);
 
         /**
          * <p>The bank accounts and cards attached to the business.</p>
@@ -1180,7 +1180,7 @@ public final class BusinessDetailResponse {
 
         private Optional<List<BusinessPaymentMethod>> paymentMethods = Optional.empty();
 
-        private Optional<List<BusinessAddress>> addressDetails = Optional.empty();
+        private Optional<BusinessAddressResponse> legalAddress = Optional.empty();
 
         private Optional<List<BusinessDetailResponseOperatingSeasonsItem>> operatingSeasons = Optional.empty();
 
@@ -1238,7 +1238,7 @@ public final class BusinessDetailResponse {
             phone(other.getPhone());
             emails(other.getEmails());
             operatingSeasons(other.getOperatingSeasons());
-            addressDetails(other.getAddressDetails());
+            legalAddress(other.getLegalAddress());
             paymentMethods(other.getPaymentMethods());
             customData(other.getCustomData());
             isForeignOwned(other.getIsForeignOwned());
@@ -1797,38 +1797,38 @@ public final class BusinessDetailResponse {
         }
 
         /**
-         * <p>The business's addresses.</p>
+         * <p>The business's legal address. <code>null</code> when the business doesn't have one.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage addressDetails(Nullable<List<BusinessAddress>> addressDetails) {
-            if (addressDetails.isNull()) {
-                this.addressDetails = null;
-            } else if (addressDetails.isEmpty()) {
-                this.addressDetails = Optional.empty();
+        public _FinalStage legalAddress(Nullable<BusinessAddressResponse> legalAddress) {
+            if (legalAddress.isNull()) {
+                this.legalAddress = null;
+            } else if (legalAddress.isEmpty()) {
+                this.legalAddress = Optional.empty();
             } else {
-                this.addressDetails = Optional.of(addressDetails.get());
+                this.legalAddress = Optional.of(legalAddress.get());
             }
             return this;
         }
 
         /**
-         * <p>The business's addresses.</p>
+         * <p>The business's legal address. <code>null</code> when the business doesn't have one.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage addressDetails(List<BusinessAddress> addressDetails) {
-            this.addressDetails = Optional.ofNullable(addressDetails);
+        public _FinalStage legalAddress(BusinessAddressResponse legalAddress) {
+            this.legalAddress = Optional.ofNullable(legalAddress);
             return this;
         }
 
         /**
-         * <p>The business's addresses.</p>
+         * <p>The business's legal address. <code>null</code> when the business doesn't have one.</p>
          */
         @java.lang.Override
-        @JsonSetter(value = "addressDetails", nulls = Nulls.SKIP)
-        public _FinalStage addressDetails(Optional<List<BusinessAddress>> addressDetails) {
-            this.addressDetails = addressDetails;
+        @JsonSetter(value = "legalAddress", nulls = Nulls.SKIP)
+        public _FinalStage legalAddress(Optional<BusinessAddressResponse> legalAddress) {
+            this.legalAddress = legalAddress;
             return this;
         }
 
@@ -2430,7 +2430,7 @@ public final class BusinessDetailResponse {
                     phone,
                     emails,
                     operatingSeasons,
-                    addressDetails,
+                    legalAddress,
                     paymentMethods,
                     customData,
                     isForeignOwned,

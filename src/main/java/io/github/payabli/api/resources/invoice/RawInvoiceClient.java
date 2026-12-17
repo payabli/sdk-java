@@ -147,8 +147,7 @@ public class RawInvoiceClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -171,7 +170,7 @@ public class RawInvoiceClient {
     }
 
     /**
-     * Retrieves a file attached to an invoice.
+     * Retrieves a file attached to an invoice. A public API token or a temporary token gets HTTP <code>403 Forbidden</code> with no file. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public PayabliApiClientHttpResponse<FileContent> getAttachedFileFromInvoice(int idInvoice, String filename) {
         return getAttachedFileFromInvoice(
@@ -179,7 +178,7 @@ public class RawInvoiceClient {
     }
 
     /**
-     * Retrieves a file attached to an invoice.
+     * Retrieves a file attached to an invoice. A public API token or a temporary token gets HTTP <code>403 Forbidden</code> with no file. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public PayabliApiClientHttpResponse<FileContent> getAttachedFileFromInvoice(
             int idInvoice, String filename, RequestOptions requestOptions) {
@@ -188,7 +187,7 @@ public class RawInvoiceClient {
     }
 
     /**
-     * Retrieves a file attached to an invoice.
+     * Retrieves a file attached to an invoice. A public API token or a temporary token gets HTTP <code>403 Forbidden</code> with no file. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public PayabliApiClientHttpResponse<FileContent> getAttachedFileFromInvoice(
             int idInvoice, String filename, GetAttachedFileFromInvoiceRequest request) {
@@ -196,7 +195,7 @@ public class RawInvoiceClient {
     }
 
     /**
-     * Retrieves a file attached to an invoice.
+     * Retrieves a file attached to an invoice. A public API token or a temporary token gets HTTP <code>403 Forbidden</code> with no file. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public PayabliApiClientHttpResponse<FileContent> getAttachedFileFromInvoice(
             int idInvoice, String filename, GetAttachedFileFromInvoiceRequest request, RequestOptions requestOptions) {
@@ -251,8 +250,10 @@ public class RawInvoiceClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 403:
+                        throw new ForbiddenError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -335,8 +336,7 @@ public class RawInvoiceClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -359,14 +359,14 @@ public class RawInvoiceClient {
     }
 
     /**
-     * Retrieves a single invoice by ID.
+     * Retrieves a single invoice by ID. With a public API token or a temporary token, personal fields return <code>null</code>. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public PayabliApiClientHttpResponse<GetInvoiceRecord> getInvoice(int idInvoice) {
         return getInvoice(idInvoice, null);
     }
 
     /**
-     * Retrieves a single invoice by ID.
+     * Retrieves a single invoice by ID. With a public API token or a temporary token, personal fields return <code>null</code>. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public PayabliApiClientHttpResponse<GetInvoiceRecord> getInvoice(int idInvoice, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
@@ -415,8 +415,7 @@ public class RawInvoiceClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -529,8 +528,7 @@ public class RawInvoiceClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -611,8 +609,7 @@ public class RawInvoiceClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -692,8 +689,7 @@ public class RawInvoiceClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -808,8 +804,7 @@ public class RawInvoiceClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -925,8 +920,7 @@ public class RawInvoiceClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -1048,8 +1042,7 @@ public class RawInvoiceClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 403:
                         throw new ForbiddenError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -1138,8 +1131,7 @@ public class RawInvoiceClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);

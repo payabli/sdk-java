@@ -92,7 +92,7 @@ public final class PayoutRequest {
     }
 
     /**
-     * @return When <code>true</code>, Payabli updates the vendor's stored default payment method to the method used in this payout.
+     * @return When <code>true</code>, Payabli sets the vendor's preferred payment method (<code>PaymentMethod</code>) to the method used in this payout. It doesn't change the vendor's default stored method.
      */
     @JsonProperty("updateVendorPaymentMethod")
     public Optional<Boolean> getUpdateVendorPaymentMethod() {
@@ -198,7 +198,7 @@ public final class PayoutRequest {
         _FinalStage allowDuplicatedBills(Boolean allowDuplicatedBills);
 
         /**
-         * <p>When <code>true</code>, Payabli updates the vendor's stored default payment method to the method used in this payout.</p>
+         * <p>When <code>true</code>, Payabli sets the vendor's preferred payment method (<code>PaymentMethod</code>) to the method used in this payout. It doesn't change the vendor's default stored method.</p>
          */
         _FinalStage updateVendorPaymentMethod(Optional<Boolean> updateVendorPaymentMethod);
 
@@ -276,7 +276,7 @@ public final class PayoutRequest {
         }
 
         /**
-         * <p>When <code>true</code>, Payabli updates the vendor's stored default payment method to the method used in this payout.</p>
+         * <p>When <code>true</code>, Payabli sets the vendor's preferred payment method (<code>PaymentMethod</code>) to the method used in this payout. It doesn't change the vendor's default stored method.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -286,7 +286,7 @@ public final class PayoutRequest {
         }
 
         /**
-         * <p>When <code>true</code>, Payabli updates the vendor's stored default payment method to the method used in this payout.</p>
+         * <p>When <code>true</code>, Payabli sets the vendor's preferred payment method (<code>PaymentMethod</code>) to the method used in this payout. It doesn't change the vendor's default stored method.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "updateVendorPaymentMethod", nulls = Nulls.SKIP)

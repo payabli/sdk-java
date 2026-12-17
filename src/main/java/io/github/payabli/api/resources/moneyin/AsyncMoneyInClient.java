@@ -156,14 +156,14 @@ public class AsyncMoneyInClient {
     }
 
     /**
-     * Retrieve a processed transaction's details.
+     * Retrieve a processed transaction's details. With a public API token or a temporary token, personal fields return <code>null</code>. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public CompletableFuture<TransactionQueryRecordsCustomer> details(String transId) {
         return this.rawClient.details(transId).thenApply(response -> response.body());
     }
 
     /**
-     * Retrieve a processed transaction's details.
+     * Retrieve a processed transaction's details. With a public API token or a temporary token, personal fields return <code>null</code>. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public CompletableFuture<TransactionQueryRecordsCustomer> details(String transId, RequestOptions requestOptions) {
         return this.rawClient.details(transId, requestOptions).thenApply(response -> response.body());

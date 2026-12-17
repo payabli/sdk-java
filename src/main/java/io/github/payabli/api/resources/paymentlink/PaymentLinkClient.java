@@ -8,6 +8,7 @@ import io.github.payabli.api.core.RequestOptions;
 import io.github.payabli.api.resources.paymentlink.requests.PatchOutPaymentLinkRequest;
 import io.github.payabli.api.resources.paymentlink.requests.PayLinkDataBill;
 import io.github.payabli.api.resources.paymentlink.requests.PayLinkDataInvoice;
+import io.github.payabli.api.resources.paymentlink.requests.PayLinkDataMultipleBills;
 import io.github.payabli.api.resources.paymentlink.requests.PayLinkDataOut;
 import io.github.payabli.api.resources.paymentlink.requests.PayLinkUpdateData;
 import io.github.payabli.api.resources.paymentlink.requests.RefreshPayLinkFromIdRequest;
@@ -55,6 +56,7 @@ public class PaymentLinkClient {
 
     /**
      * Generates a payment link for a bill from the bill ID. The vendor receives a secure page where they can select their preferred payment method (ACH, virtual card, or check) and complete the payment.
+     * <p>You can't generate a payment link for a recurring bill (<code>mode</code> is <code>1</code>), because its autopay pays it. The request returns <code>400</code>.</p>
      */
     public PayabliApiResponsePaymentLinks addPayLinkFromBill(int billId, PaymentPageRequestBodyOut body) {
         return this.rawClient.addPayLinkFromBill(billId, body).body();
@@ -62,6 +64,7 @@ public class PaymentLinkClient {
 
     /**
      * Generates a payment link for a bill from the bill ID. The vendor receives a secure page where they can select their preferred payment method (ACH, virtual card, or check) and complete the payment.
+     * <p>You can't generate a payment link for a recurring bill (<code>mode</code> is <code>1</code>), because its autopay pays it. The request returns <code>400</code>.</p>
      */
     public PayabliApiResponsePaymentLinks addPayLinkFromBill(
             int billId, PaymentPageRequestBodyOut body, RequestOptions requestOptions) {
@@ -70,6 +73,7 @@ public class PaymentLinkClient {
 
     /**
      * Generates a payment link for a bill from the bill ID. The vendor receives a secure page where they can select their preferred payment method (ACH, virtual card, or check) and complete the payment.
+     * <p>You can't generate a payment link for a recurring bill (<code>mode</code> is <code>1</code>), because its autopay pays it. The request returns <code>400</code>.</p>
      */
     public PayabliApiResponsePaymentLinks addPayLinkFromBill(int billId, PayLinkDataBill request) {
         return this.rawClient.addPayLinkFromBill(billId, request).body();
@@ -77,6 +81,7 @@ public class PaymentLinkClient {
 
     /**
      * Generates a payment link for a bill from the bill ID. The vendor receives a secure page where they can select their preferred payment method (ACH, virtual card, or check) and complete the payment.
+     * <p>You can't generate a payment link for a recurring bill (<code>mode</code> is <code>1</code>), because its autopay pays it. The request returns <code>400</code>.</p>
      */
     public PayabliApiResponsePaymentLinks addPayLinkFromBill(
             int billId, PayLinkDataBill request, RequestOptions requestOptions) {
@@ -86,14 +91,24 @@ public class PaymentLinkClient {
     }
 
     /**
-     * Deletes a payment link by ID.
+     * Deletes a payment link by ID. Deleting is permanent.
+     * <p>For a vendor payment link, deleting it also removes the link from its
+     * bill, if the bill is still active or approved, so you can create a new
+     * payment link for that bill. Sending <code>status: Deleted</code> to
+     * <code>PATCH /PaymentLink/out/{paylinkId}</code> does the same thing. To stop a
+     * vendor payment link but keep it on the bill, cancel it instead.</p>
      */
     public PayabliApiResponsePaymentLinks deletePayLinkFromId(String payLinkId) {
         return this.rawClient.deletePayLinkFromId(payLinkId).body();
     }
 
     /**
-     * Deletes a payment link by ID.
+     * Deletes a payment link by ID. Deleting is permanent.
+     * <p>For a vendor payment link, deleting it also removes the link from its
+     * bill, if the bill is still active or approved, so you can create a new
+     * payment link for that bill. Sending <code>status: Deleted</code> to
+     * <code>PATCH /PaymentLink/out/{paylinkId}</code> does the same thing. To stop a
+     * vendor payment link but keep it on the bill, cancel it instead.</p>
      */
     public PayabliApiResponsePaymentLinks deletePayLinkFromId(String payLinkId, RequestOptions requestOptions) {
         return this.rawClient.deletePayLinkFromId(payLinkId, requestOptions).body();
@@ -187,6 +202,18 @@ public class PaymentLinkClient {
      * the first send. Sends through the send and push endpoints share this
      * limit, and only sends that go out count toward it. Further sends
      * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
+     * <p>For a vendor payment link:</p>
+     * <ul>
+     * <li>Payabli doesn't resend a link automatically. The link is emailed
+     * only when you create it with <code>mail2</code> or call this endpoint.
+     * <code>POST /PaymentLink/push/{payLinkId}</code> doesn't accept vendor payment
+     * links.</li>
+     * <li>You can't send an expired link. The request fails with <code>Payment link is expired</code>. Reactivate the link with a new <code>expirationDate</code>
+     * through <code>PATCH /PaymentLink/out/{paylinkId}</code>, then send it.</li>
+     * <li>If the link has no expiration date, sending it sets the link to
+     * expire 30 days after the send. Sending
+     * doesn't change an expiration date that's still in the future.</li>
+     * </ul>
      */
     public PayabliApiResponsePaymentLinks sendPayLinkFromId(String payLinkId) {
         return this.rawClient.sendPayLinkFromId(payLinkId).body();
@@ -202,6 +229,18 @@ public class PaymentLinkClient {
      * the first send. Sends through the send and push endpoints share this
      * limit, and only sends that go out count toward it. Further sends
      * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
+     * <p>For a vendor payment link:</p>
+     * <ul>
+     * <li>Payabli doesn't resend a link automatically. The link is emailed
+     * only when you create it with <code>mail2</code> or call this endpoint.
+     * <code>POST /PaymentLink/push/{payLinkId}</code> doesn't accept vendor payment
+     * links.</li>
+     * <li>You can't send an expired link. The request fails with <code>Payment link is expired</code>. Reactivate the link with a new <code>expirationDate</code>
+     * through <code>PATCH /PaymentLink/out/{paylinkId}</code>, then send it.</li>
+     * <li>If the link has no expiration date, sending it sets the link to
+     * expire 30 days after the send. Sending
+     * doesn't change an expiration date that's still in the future.</li>
+     * </ul>
      */
     public PayabliApiResponsePaymentLinks sendPayLinkFromId(String payLinkId, RequestOptions requestOptions) {
         return this.rawClient.sendPayLinkFromId(payLinkId, requestOptions).body();
@@ -217,6 +256,18 @@ public class PaymentLinkClient {
      * the first send. Sends through the send and push endpoints share this
      * limit, and only sends that go out count toward it. Further sends
      * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
+     * <p>For a vendor payment link:</p>
+     * <ul>
+     * <li>Payabli doesn't resend a link automatically. The link is emailed
+     * only when you create it with <code>mail2</code> or call this endpoint.
+     * <code>POST /PaymentLink/push/{payLinkId}</code> doesn't accept vendor payment
+     * links.</li>
+     * <li>You can't send an expired link. The request fails with <code>Payment link is expired</code>. Reactivate the link with a new <code>expirationDate</code>
+     * through <code>PATCH /PaymentLink/out/{paylinkId}</code>, then send it.</li>
+     * <li>If the link has no expiration date, sending it sets the link to
+     * expire 30 days after the send. Sending
+     * doesn't change an expiration date that's still in the future.</li>
+     * </ul>
      */
     public PayabliApiResponsePaymentLinks sendPayLinkFromId(String payLinkId, SendPayLinkFromIdRequest request) {
         return this.rawClient.sendPayLinkFromId(payLinkId, request).body();
@@ -232,6 +283,18 @@ public class PaymentLinkClient {
      * the first send. Sends through the send and push endpoints share this
      * limit, and only sends that go out count toward it. Further sends
      * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
+     * <p>For a vendor payment link:</p>
+     * <ul>
+     * <li>Payabli doesn't resend a link automatically. The link is emailed
+     * only when you create it with <code>mail2</code> or call this endpoint.
+     * <code>POST /PaymentLink/push/{payLinkId}</code> doesn't accept vendor payment
+     * links.</li>
+     * <li>You can't send an expired link. The request fails with <code>Payment link is expired</code>. Reactivate the link with a new <code>expirationDate</code>
+     * through <code>PATCH /PaymentLink/out/{paylinkId}</code>, then send it.</li>
+     * <li>If the link has no expiration date, sending it sets the link to
+     * expire 30 days after the send. Sending
+     * doesn't change an expiration date that's still in the future.</li>
+     * </ul>
      */
     public PayabliApiResponsePaymentLinks sendPayLinkFromId(
             String payLinkId, SendPayLinkFromIdRequest request, RequestOptions requestOptions) {
@@ -273,6 +336,7 @@ public class PaymentLinkClient {
 
     /**
      * Generates a vendor payment link for a specific bill lot number. This allows you to pay all bills with the same lot number for a vendor with a single payment link.
+     * <p>The link leaves out recurring bills (<code>mode</code> is <code>1</code>), because their autopays pay them.</p>
      */
     public PayabliApiResponsePaymentLinks addPayLinkFromBillLotNumber(String lotNumber, PayLinkDataOut request) {
         return this.rawClient.addPayLinkFromBillLotNumber(lotNumber, request).body();
@@ -280,6 +344,7 @@ public class PaymentLinkClient {
 
     /**
      * Generates a vendor payment link for a specific bill lot number. This allows you to pay all bills with the same lot number for a vendor with a single payment link.
+     * <p>The link leaves out recurring bills (<code>mode</code> is <code>1</code>), because their autopays pay them.</p>
      */
     public PayabliApiResponsePaymentLinks addPayLinkFromBillLotNumber(
             String lotNumber, PayLinkDataOut request, RequestOptions requestOptions) {
@@ -289,28 +354,111 @@ public class PaymentLinkClient {
     }
 
     /**
-     * Partially updates a Pay Out payment link's content, expiration date, and/or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link. Updating the expiration date of an expired link reactivates it to Active status.
+     * Generates one vendor payment link that pays 2 to 50 bills from the
+     * same vendor in one paypoint. The link amount is the sum of the bills'
+     * net amounts, and the vendor page lists the bills by due date.
+     * <p>Every bill must be Active or Approved, have a net amount above 0, and
+     * not already be covered by another active vendor link. Recurring bills
+     * can't be part of a vendor link, and the vendor must be active. A bill
+     * whose earlier vendor link has the Expired status can be included.</p>
+     * <p>The request stops at the first rule a bill fails and returns HTTP
+     * <code>400</code>. Fewer than 2 or more than 50 distinct bill IDs, a recurring
+     * bill, and bills from different vendors return response code <code>0</code>. A
+     * bill that doesn't exist in the paypoint or isn't Active or Approved
+     * returns <code>3410</code>, an inactive vendor returns <code>3409</code>, and a bill already
+     * on another active link returns <code>3413</code>. The reason is in
+     * <code>responseData.explanation</code>.</p>
+     * <p>Payabli checks the bills again each time the link is opened or sent.
+     * If a bill was deleted or changed its status, amount, or vendor, moved
+     * to another vendor link, or became a recurring bill, both fail with
+     * response code <code>3411</code>. Undoing the change makes the link work again.
+     * Otherwise, delete the link and generate a new one.</p>
+     */
+    public PayabliApiResponsePaymentLinks addPayLinkFromBills(PayLinkDataMultipleBills request) {
+        return this.rawClient.addPayLinkFromBills(request).body();
+    }
+
+    /**
+     * Generates one vendor payment link that pays 2 to 50 bills from the
+     * same vendor in one paypoint. The link amount is the sum of the bills'
+     * net amounts, and the vendor page lists the bills by due date.
+     * <p>Every bill must be Active or Approved, have a net amount above 0, and
+     * not already be covered by another active vendor link. Recurring bills
+     * can't be part of a vendor link, and the vendor must be active. A bill
+     * whose earlier vendor link has the Expired status can be included.</p>
+     * <p>The request stops at the first rule a bill fails and returns HTTP
+     * <code>400</code>. Fewer than 2 or more than 50 distinct bill IDs, a recurring
+     * bill, and bills from different vendors return response code <code>0</code>. A
+     * bill that doesn't exist in the paypoint or isn't Active or Approved
+     * returns <code>3410</code>, an inactive vendor returns <code>3409</code>, and a bill already
+     * on another active link returns <code>3413</code>. The reason is in
+     * <code>responseData.explanation</code>.</p>
+     * <p>Payabli checks the bills again each time the link is opened or sent.
+     * If a bill was deleted or changed its status, amount, or vendor, moved
+     * to another vendor link, or became a recurring bill, both fail with
+     * response code <code>3411</code>. Undoing the change makes the link work again.
+     * Otherwise, delete the link and generate a new one.</p>
+     */
+    public PayabliApiResponsePaymentLinks addPayLinkFromBills(
+            PayLinkDataMultipleBills request, RequestOptions requestOptions) {
+        return this.rawClient.addPayLinkFromBills(request, requestOptions).body();
+    }
+
+    /**
+     * Partially updates one or more of a Pay Out payment link's content, expiration date, or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link.
+     * <p>A link can only move between statuses as follows:</p>
+     * <ul>
+     * <li><code>Active</code> can change to <code>Expired</code>, <code>Canceled</code>, or <code>Deleted</code>.</li>
+     * <li><code>Expired</code> can change to <code>Active</code>, by sending a new <code>expirationDate</code>, or to <code>Deleted</code>.</li>
+     * <li><code>Canceled</code> can only change to <code>Deleted</code>. Canceling is permanent, and the link stays tied to its bill.</li>
+     * <li><code>Deleted</code> is final. Deleting removes the link from its bill, if the bill is still active or approved, the same as <code>DELETE /PaymentLink/{payLinkId}</code>.</li>
+     * </ul>
+     * <p>Sending a new <code>expirationDate</code> for an expired link reactivates it to <code>Active</code>, so you don't need to send <code>status</code>. Reactivation fails if the bill already has another active payment link.</p>
      */
     public PayabliApiResponsePaymentLinks patchOutPaymentLink(String paylinkId) {
         return this.rawClient.patchOutPaymentLink(paylinkId).body();
     }
 
     /**
-     * Partially updates a Pay Out payment link's content, expiration date, and/or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link. Updating the expiration date of an expired link reactivates it to Active status.
+     * Partially updates one or more of a Pay Out payment link's content, expiration date, or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link.
+     * <p>A link can only move between statuses as follows:</p>
+     * <ul>
+     * <li><code>Active</code> can change to <code>Expired</code>, <code>Canceled</code>, or <code>Deleted</code>.</li>
+     * <li><code>Expired</code> can change to <code>Active</code>, by sending a new <code>expirationDate</code>, or to <code>Deleted</code>.</li>
+     * <li><code>Canceled</code> can only change to <code>Deleted</code>. Canceling is permanent, and the link stays tied to its bill.</li>
+     * <li><code>Deleted</code> is final. Deleting removes the link from its bill, if the bill is still active or approved, the same as <code>DELETE /PaymentLink/{payLinkId}</code>.</li>
+     * </ul>
+     * <p>Sending a new <code>expirationDate</code> for an expired link reactivates it to <code>Active</code>, so you don't need to send <code>status</code>. Reactivation fails if the bill already has another active payment link.</p>
      */
     public PayabliApiResponsePaymentLinks patchOutPaymentLink(String paylinkId, RequestOptions requestOptions) {
         return this.rawClient.patchOutPaymentLink(paylinkId, requestOptions).body();
     }
 
     /**
-     * Partially updates a Pay Out payment link's content, expiration date, and/or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link. Updating the expiration date of an expired link reactivates it to Active status.
+     * Partially updates one or more of a Pay Out payment link's content, expiration date, or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link.
+     * <p>A link can only move between statuses as follows:</p>
+     * <ul>
+     * <li><code>Active</code> can change to <code>Expired</code>, <code>Canceled</code>, or <code>Deleted</code>.</li>
+     * <li><code>Expired</code> can change to <code>Active</code>, by sending a new <code>expirationDate</code>, or to <code>Deleted</code>.</li>
+     * <li><code>Canceled</code> can only change to <code>Deleted</code>. Canceling is permanent, and the link stays tied to its bill.</li>
+     * <li><code>Deleted</code> is final. Deleting removes the link from its bill, if the bill is still active or approved, the same as <code>DELETE /PaymentLink/{payLinkId}</code>.</li>
+     * </ul>
+     * <p>Sending a new <code>expirationDate</code> for an expired link reactivates it to <code>Active</code>, so you don't need to send <code>status</code>. Reactivation fails if the bill already has another active payment link.</p>
      */
     public PayabliApiResponsePaymentLinks patchOutPaymentLink(String paylinkId, PatchOutPaymentLinkRequest request) {
         return this.rawClient.patchOutPaymentLink(paylinkId, request).body();
     }
 
     /**
-     * Partially updates a Pay Out payment link's content, expiration date, and/or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link. Updating the expiration date of an expired link reactivates it to Active status.
+     * Partially updates one or more of a Pay Out payment link's content, expiration date, or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link.
+     * <p>A link can only move between statuses as follows:</p>
+     * <ul>
+     * <li><code>Active</code> can change to <code>Expired</code>, <code>Canceled</code>, or <code>Deleted</code>.</li>
+     * <li><code>Expired</code> can change to <code>Active</code>, by sending a new <code>expirationDate</code>, or to <code>Deleted</code>.</li>
+     * <li><code>Canceled</code> can only change to <code>Deleted</code>. Canceling is permanent, and the link stays tied to its bill.</li>
+     * <li><code>Deleted</code> is final. Deleting removes the link from its bill, if the bill is still active or approved, the same as <code>DELETE /PaymentLink/{payLinkId}</code>.</li>
+     * </ul>
+     * <p>Sending a new <code>expirationDate</code> for an expired link reactivates it to <code>Active</code>, so you don't need to send <code>status</code>. Reactivation fails if the bill already has another active payment link.</p>
      */
     public PayabliApiResponsePaymentLinks patchOutPaymentLink(
             String paylinkId, PatchOutPaymentLinkRequest request, RequestOptions requestOptions) {

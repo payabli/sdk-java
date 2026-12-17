@@ -315,6 +315,9 @@ public final class AssociatedVendor {
         return billingData;
     }
 
+    /**
+     * @return The vendor's preferred payment method. It doesn't decide how a payout is sent, which comes from <code>paymentMethod.method</code> in the payout request. It's separate from the vendor's default stored method.
+     */
     @JsonProperty("PaymentMethod")
     public Optional<String> getPaymentMethod() {
         return paymentMethod;
@@ -918,6 +921,9 @@ public final class AssociatedVendor {
             return this;
         }
 
+        /**
+         * <p>The vendor's preferred payment method. It doesn't decide how a payout is sent, which comes from <code>paymentMethod.method</code> in the payout request. It's separate from the vendor's default stored method.</p>
+         */
         @JsonSetter(value = "PaymentMethod", nulls = Nulls.SKIP)
         public Builder paymentMethod(Optional<String> paymentMethod) {
             this.paymentMethod = paymentMethod;

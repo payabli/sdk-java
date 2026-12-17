@@ -23,6 +23,7 @@ import io.github.payabli.api.errors.UnauthorizedError;
 import io.github.payabli.api.resources.paymentlink.requests.PatchOutPaymentLinkRequest;
 import io.github.payabli.api.resources.paymentlink.requests.PayLinkDataBill;
 import io.github.payabli.api.resources.paymentlink.requests.PayLinkDataInvoice;
+import io.github.payabli.api.resources.paymentlink.requests.PayLinkDataMultipleBills;
 import io.github.payabli.api.resources.paymentlink.requests.PayLinkDataOut;
 import io.github.payabli.api.resources.paymentlink.requests.PayLinkUpdateData;
 import io.github.payabli.api.resources.paymentlink.requests.RefreshPayLinkFromIdRequest;
@@ -144,7 +145,7 @@ public class AsyncRawPaymentLinkClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -184,6 +185,7 @@ public class AsyncRawPaymentLinkClient {
 
     /**
      * Generates a payment link for a bill from the bill ID. The vendor receives a secure page where they can select their preferred payment method (ACH, virtual card, or check) and complete the payment.
+     * <p>You can't generate a payment link for a recurring bill (<code>mode</code> is <code>1</code>), because its autopay pays it. The request returns <code>400</code>.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> addPayLinkFromBill(
             int billId, PaymentPageRequestBodyOut body) {
@@ -192,6 +194,7 @@ public class AsyncRawPaymentLinkClient {
 
     /**
      * Generates a payment link for a bill from the bill ID. The vendor receives a secure page where they can select their preferred payment method (ACH, virtual card, or check) and complete the payment.
+     * <p>You can't generate a payment link for a recurring bill (<code>mode</code> is <code>1</code>), because its autopay pays it. The request returns <code>400</code>.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> addPayLinkFromBill(
             int billId, PaymentPageRequestBodyOut body, RequestOptions requestOptions) {
@@ -200,6 +203,7 @@ public class AsyncRawPaymentLinkClient {
 
     /**
      * Generates a payment link for a bill from the bill ID. The vendor receives a secure page where they can select their preferred payment method (ACH, virtual card, or check) and complete the payment.
+     * <p>You can't generate a payment link for a recurring bill (<code>mode</code> is <code>1</code>), because its autopay pays it. The request returns <code>400</code>.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> addPayLinkFromBill(
             int billId, PayLinkDataBill request) {
@@ -208,6 +212,7 @@ public class AsyncRawPaymentLinkClient {
 
     /**
      * Generates a payment link for a bill from the bill ID. The vendor receives a secure page where they can select their preferred payment method (ACH, virtual card, or check) and complete the payment.
+     * <p>You can't generate a payment link for a recurring bill (<code>mode</code> is <code>1</code>), because its autopay pays it. The request returns <code>400</code>.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> addPayLinkFromBill(
             int billId, PayLinkDataBill request, RequestOptions requestOptions) {
@@ -222,6 +227,10 @@ public class AsyncRawPaymentLinkClient {
         if (request.getMail2().isPresent()) {
             QueryStringMapper.addQueryParameter(
                     httpUrl, "mail2", request.getMail2().get(), false);
+        }
+        if (request.getExpirationDate().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "expirationDate", request.getExpirationDate().get(), false);
         }
         if (requestOptions != null) {
             requestOptions.getQueryParameters().forEach((_key, _value) -> {
@@ -286,7 +295,7 @@ public class AsyncRawPaymentLinkClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -325,7 +334,12 @@ public class AsyncRawPaymentLinkClient {
     }
 
     /**
-     * Deletes a payment link by ID.
+     * Deletes a payment link by ID. Deleting is permanent.
+     * <p>For a vendor payment link, deleting it also removes the link from its
+     * bill, if the bill is still active or approved, so you can create a new
+     * payment link for that bill. Sending <code>status: Deleted</code> to
+     * <code>PATCH /PaymentLink/out/{paylinkId}</code> does the same thing. To stop a
+     * vendor payment link but keep it on the bill, cancel it instead.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> deletePayLinkFromId(
             String payLinkId) {
@@ -333,7 +347,12 @@ public class AsyncRawPaymentLinkClient {
     }
 
     /**
-     * Deletes a payment link by ID.
+     * Deletes a payment link by ID. Deleting is permanent.
+     * <p>For a vendor payment link, deleting it also removes the link from its
+     * bill, if the bill is still active or approved, so you can create a new
+     * payment link for that bill. Sending <code>status: Deleted</code> to
+     * <code>PATCH /PaymentLink/out/{paylinkId}</code> does the same thing. To stop a
+     * vendor payment link but keep it on the bill, cancel it instead.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> deletePayLinkFromId(
             String payLinkId, RequestOptions requestOptions) {
@@ -392,7 +411,7 @@ public class AsyncRawPaymentLinkClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -496,7 +515,7 @@ public class AsyncRawPaymentLinkClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -626,7 +645,7 @@ public class AsyncRawPaymentLinkClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 403:
@@ -764,7 +783,7 @@ public class AsyncRawPaymentLinkClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -812,6 +831,18 @@ public class AsyncRawPaymentLinkClient {
      * the first send. Sends through the send and push endpoints share this
      * limit, and only sends that go out count toward it. Further sends
      * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
+     * <p>For a vendor payment link:</p>
+     * <ul>
+     * <li>Payabli doesn't resend a link automatically. The link is emailed
+     * only when you create it with <code>mail2</code> or call this endpoint.
+     * <code>POST /PaymentLink/push/{payLinkId}</code> doesn't accept vendor payment
+     * links.</li>
+     * <li>You can't send an expired link. The request fails with <code>Payment link is expired</code>. Reactivate the link with a new <code>expirationDate</code>
+     * through <code>PATCH /PaymentLink/out/{paylinkId}</code>, then send it.</li>
+     * <li>If the link has no expiration date, sending it sets the link to
+     * expire 30 days after the send. Sending
+     * doesn't change an expiration date that's still in the future.</li>
+     * </ul>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> sendPayLinkFromId(
             String payLinkId) {
@@ -828,6 +859,18 @@ public class AsyncRawPaymentLinkClient {
      * the first send. Sends through the send and push endpoints share this
      * limit, and only sends that go out count toward it. Further sends
      * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
+     * <p>For a vendor payment link:</p>
+     * <ul>
+     * <li>Payabli doesn't resend a link automatically. The link is emailed
+     * only when you create it with <code>mail2</code> or call this endpoint.
+     * <code>POST /PaymentLink/push/{payLinkId}</code> doesn't accept vendor payment
+     * links.</li>
+     * <li>You can't send an expired link. The request fails with <code>Payment link is expired</code>. Reactivate the link with a new <code>expirationDate</code>
+     * through <code>PATCH /PaymentLink/out/{paylinkId}</code>, then send it.</li>
+     * <li>If the link has no expiration date, sending it sets the link to
+     * expire 30 days after the send. Sending
+     * doesn't change an expiration date that's still in the future.</li>
+     * </ul>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> sendPayLinkFromId(
             String payLinkId, RequestOptions requestOptions) {
@@ -844,6 +887,18 @@ public class AsyncRawPaymentLinkClient {
      * the first send. Sends through the send and push endpoints share this
      * limit, and only sends that go out count toward it. Further sends
      * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
+     * <p>For a vendor payment link:</p>
+     * <ul>
+     * <li>Payabli doesn't resend a link automatically. The link is emailed
+     * only when you create it with <code>mail2</code> or call this endpoint.
+     * <code>POST /PaymentLink/push/{payLinkId}</code> doesn't accept vendor payment
+     * links.</li>
+     * <li>You can't send an expired link. The request fails with <code>Payment link is expired</code>. Reactivate the link with a new <code>expirationDate</code>
+     * through <code>PATCH /PaymentLink/out/{paylinkId}</code>, then send it.</li>
+     * <li>If the link has no expiration date, sending it sets the link to
+     * expire 30 days after the send. Sending
+     * doesn't change an expiration date that's still in the future.</li>
+     * </ul>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> sendPayLinkFromId(
             String payLinkId, SendPayLinkFromIdRequest request) {
@@ -860,6 +915,18 @@ public class AsyncRawPaymentLinkClient {
      * the first send. Sends through the send and push endpoints share this
      * limit, and only sends that go out count toward it. Further sends
      * return <code>429 Too Many Requests</code> until the 24-hour window ends.</p>
+     * <p>For a vendor payment link:</p>
+     * <ul>
+     * <li>Payabli doesn't resend a link automatically. The link is emailed
+     * only when you create it with <code>mail2</code> or call this endpoint.
+     * <code>POST /PaymentLink/push/{payLinkId}</code> doesn't accept vendor payment
+     * links.</li>
+     * <li>You can't send an expired link. The request fails with <code>Payment link is expired</code>. Reactivate the link with a new <code>expirationDate</code>
+     * through <code>PATCH /PaymentLink/out/{paylinkId}</code>, then send it.</li>
+     * <li>If the link has no expiration date, sending it sets the link to
+     * expire 30 days after the send. Sending
+     * doesn't change an expiration date that's still in the future.</li>
+     * </ul>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> sendPayLinkFromId(
             String payLinkId, SendPayLinkFromIdRequest request, RequestOptions requestOptions) {
@@ -926,7 +993,7 @@ public class AsyncRawPaymentLinkClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 403:
@@ -1066,7 +1133,7 @@ public class AsyncRawPaymentLinkClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -1106,6 +1173,7 @@ public class AsyncRawPaymentLinkClient {
 
     /**
      * Generates a vendor payment link for a specific bill lot number. This allows you to pay all bills with the same lot number for a vendor with a single payment link.
+     * <p>The link leaves out recurring bills (<code>mode</code> is <code>1</code>), because their autopays pay them.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> addPayLinkFromBillLotNumber(
             String lotNumber, PayLinkDataOut request) {
@@ -1114,6 +1182,7 @@ public class AsyncRawPaymentLinkClient {
 
     /**
      * Generates a vendor payment link for a specific bill lot number. This allows you to pay all bills with the same lot number for a vendor with a single payment link.
+     * <p>The link leaves out recurring bills (<code>mode</code> is <code>1</code>), because their autopays pay them.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> addPayLinkFromBillLotNumber(
             String lotNumber, PayLinkDataOut request, RequestOptions requestOptions) {
@@ -1130,6 +1199,10 @@ public class AsyncRawPaymentLinkClient {
         if (request.getAmountFixed().isPresent()) {
             QueryStringMapper.addQueryParameter(
                     httpUrl, "amountFixed", request.getAmountFixed().get(), false);
+        }
+        if (request.getExpirationDate().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "expirationDate", request.getExpirationDate().get(), false);
         }
         if (requestOptions != null) {
             requestOptions.getQueryParameters().forEach((_key, _value) -> {
@@ -1203,7 +1276,185 @@ public class AsyncRawPaymentLinkClient {
     }
 
     /**
-     * Partially updates a Pay Out payment link's content, expiration date, and/or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link. Updating the expiration date of an expired link reactivates it to Active status.
+     * Generates one vendor payment link that pays 2 to 50 bills from the
+     * same vendor in one paypoint. The link amount is the sum of the bills'
+     * net amounts, and the vendor page lists the bills by due date.
+     * <p>Every bill must be Active or Approved, have a net amount above 0, and
+     * not already be covered by another active vendor link. Recurring bills
+     * can't be part of a vendor link, and the vendor must be active. A bill
+     * whose earlier vendor link has the Expired status can be included.</p>
+     * <p>The request stops at the first rule a bill fails and returns HTTP
+     * <code>400</code>. Fewer than 2 or more than 50 distinct bill IDs, a recurring
+     * bill, and bills from different vendors return response code <code>0</code>. A
+     * bill that doesn't exist in the paypoint or isn't Active or Approved
+     * returns <code>3410</code>, an inactive vendor returns <code>3409</code>, and a bill already
+     * on another active link returns <code>3413</code>. The reason is in
+     * <code>responseData.explanation</code>.</p>
+     * <p>Payabli checks the bills again each time the link is opened or sent.
+     * If a bill was deleted or changed its status, amount, or vendor, moved
+     * to another vendor link, or became a recurring bill, both fail with
+     * response code <code>3411</code>. Undoing the change makes the link work again.
+     * Otherwise, delete the link and generate a new one.</p>
+     */
+    public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> addPayLinkFromBills(
+            PayLinkDataMultipleBills request) {
+        return addPayLinkFromBills(request, null);
+    }
+
+    /**
+     * Generates one vendor payment link that pays 2 to 50 bills from the
+     * same vendor in one paypoint. The link amount is the sum of the bills'
+     * net amounts, and the vendor page lists the bills by due date.
+     * <p>Every bill must be Active or Approved, have a net amount above 0, and
+     * not already be covered by another active vendor link. Recurring bills
+     * can't be part of a vendor link, and the vendor must be active. A bill
+     * whose earlier vendor link has the Expired status can be included.</p>
+     * <p>The request stops at the first rule a bill fails and returns HTTP
+     * <code>400</code>. Fewer than 2 or more than 50 distinct bill IDs, a recurring
+     * bill, and bills from different vendors return response code <code>0</code>. A
+     * bill that doesn't exist in the paypoint or isn't Active or Approved
+     * returns <code>3410</code>, an inactive vendor returns <code>3409</code>, and a bill already
+     * on another active link returns <code>3413</code>. The reason is in
+     * <code>responseData.explanation</code>.</p>
+     * <p>Payabli checks the bills again each time the link is opened or sent.
+     * If a bill was deleted or changed its status, amount, or vendor, moved
+     * to another vendor link, or became a recurring bill, both fail with
+     * response code <code>3411</code>. Undoing the change makes the link work again.
+     * Otherwise, delete the link and generate a new one.</p>
+     */
+    public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> addPayLinkFromBills(
+            PayLinkDataMultipleBills request, RequestOptions requestOptions) {
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("PaymentLink/bill/multiple");
+        QueryStringMapper.addQueryParameter(httpUrl, "entryPoint", request.getEntryPoint(), false);
+        if (request.getMail2().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "mail2", request.getMail2().get(), false);
+        }
+        if (request.getAmountFixed().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "amountFixed", request.getAmountFixed().get(), false);
+        }
+        if (request.getExpirationDate().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "expirationDate", request.getExpirationDate().get(), false);
+        }
+        if (request.getBillIds().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "billIds", request.getBillIds().get(), true);
+        }
+        if (requestOptions != null) {
+            requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                httpUrl.addQueryParameter(_key, _value);
+            });
+        }
+        RequestBody body;
+        try {
+            body = RequestBody.create(
+                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request.getBody()), MediaTypes.APPLICATION_JSON);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        Map<String, String> _headers = new HashMap<>(clientOptions.headers(requestOptions));
+        _headers.putAll(clientOptions.getAuthHeaders(EndpointMetadata.of(
+                EndpointMetadata.requirement(EndpointMetadata.scheme("BearerAuth")),
+                EndpointMetadata.requirement(EndpointMetadata.scheme("APIKeyAuth")))));
+        Request.Builder _requestBuilder = new Request.Builder()
+                .url(httpUrl.build())
+                .method("POST", body)
+                .headers(Headers.of(_headers))
+                .addHeader("Content-Type", "application/json")
+                .addHeader("Accept", "application/json");
+        if (request.getIdempotencyKey().isPresent()) {
+            _requestBuilder.addHeader(
+                    "idempotencyKey", request.getIdempotencyKey().get());
+        }
+        Request okhttpRequest = _requestBuilder.build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
+        CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> future =
+                new CompletableFuture<>();
+        client.newCall(okhttpRequest).enqueue(new Callback() {
+            @Override
+            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                try (ResponseBody responseBody = response.body()) {
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                    if (response.isSuccessful()) {
+                        future.complete(new PayabliApiClientHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBodyString, PayabliApiResponsePaymentLinks.class),
+                                response));
+                        return;
+                    }
+                    try {
+                        switch (response.code()) {
+                            case 400:
+                                future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 401:
+                                future.completeExceptionally(new UnauthorizedError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 500:
+                                future.completeExceptionally(new InternalServerError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 503:
+                                future.completeExceptionally(new ServiceUnavailableError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        response));
+                                return;
+                        }
+                    } catch (JsonProcessingException ignored) {
+                        // unable to map error response, throwing generic error
+                    }
+                    Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+                    future.completeExceptionally(new PayabliApiClientApiException(
+                            "Error with status code " + response.code(), response.code(), errorBody, response));
+                    return;
+                } catch (JsonProcessingException e) {
+                    future.completeExceptionally(
+                            new PayabliApiClientException("Failed to deserialize response: " + e.getMessage(), e));
+                } catch (IOException e) {
+                    future.completeExceptionally(
+                            new PayabliApiClientException("Network error executing HTTP request", e));
+                }
+            }
+
+            @Override
+            public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                future.completeExceptionally(new PayabliApiClientException("Network error executing HTTP request", e));
+            }
+        });
+        return future;
+    }
+
+    /**
+     * Partially updates one or more of a Pay Out payment link's content, expiration date, or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link.
+     * <p>A link can only move between statuses as follows:</p>
+     * <ul>
+     * <li><code>Active</code> can change to <code>Expired</code>, <code>Canceled</code>, or <code>Deleted</code>.</li>
+     * <li><code>Expired</code> can change to <code>Active</code>, by sending a new <code>expirationDate</code>, or to <code>Deleted</code>.</li>
+     * <li><code>Canceled</code> can only change to <code>Deleted</code>. Canceling is permanent, and the link stays tied to its bill.</li>
+     * <li><code>Deleted</code> is final. Deleting removes the link from its bill, if the bill is still active or approved, the same as <code>DELETE /PaymentLink/{payLinkId}</code>.</li>
+     * </ul>
+     * <p>Sending a new <code>expirationDate</code> for an expired link reactivates it to <code>Active</code>, so you don't need to send <code>status</code>. Reactivation fails if the bill already has another active payment link.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> patchOutPaymentLink(
             String paylinkId) {
@@ -1212,7 +1463,15 @@ public class AsyncRawPaymentLinkClient {
     }
 
     /**
-     * Partially updates a Pay Out payment link's content, expiration date, and/or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link. Updating the expiration date of an expired link reactivates it to Active status.
+     * Partially updates one or more of a Pay Out payment link's content, expiration date, or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link.
+     * <p>A link can only move between statuses as follows:</p>
+     * <ul>
+     * <li><code>Active</code> can change to <code>Expired</code>, <code>Canceled</code>, or <code>Deleted</code>.</li>
+     * <li><code>Expired</code> can change to <code>Active</code>, by sending a new <code>expirationDate</code>, or to <code>Deleted</code>.</li>
+     * <li><code>Canceled</code> can only change to <code>Deleted</code>. Canceling is permanent, and the link stays tied to its bill.</li>
+     * <li><code>Deleted</code> is final. Deleting removes the link from its bill, if the bill is still active or approved, the same as <code>DELETE /PaymentLink/{payLinkId}</code>.</li>
+     * </ul>
+     * <p>Sending a new <code>expirationDate</code> for an expired link reactivates it to <code>Active</code>, so you don't need to send <code>status</code>. Reactivation fails if the bill already has another active payment link.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> patchOutPaymentLink(
             String paylinkId, RequestOptions requestOptions) {
@@ -1221,7 +1480,15 @@ public class AsyncRawPaymentLinkClient {
     }
 
     /**
-     * Partially updates a Pay Out payment link's content, expiration date, and/or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link. Updating the expiration date of an expired link reactivates it to Active status.
+     * Partially updates one or more of a Pay Out payment link's content, expiration date, or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link.
+     * <p>A link can only move between statuses as follows:</p>
+     * <ul>
+     * <li><code>Active</code> can change to <code>Expired</code>, <code>Canceled</code>, or <code>Deleted</code>.</li>
+     * <li><code>Expired</code> can change to <code>Active</code>, by sending a new <code>expirationDate</code>, or to <code>Deleted</code>.</li>
+     * <li><code>Canceled</code> can only change to <code>Deleted</code>. Canceling is permanent, and the link stays tied to its bill.</li>
+     * <li><code>Deleted</code> is final. Deleting removes the link from its bill, if the bill is still active or approved, the same as <code>DELETE /PaymentLink/{payLinkId}</code>.</li>
+     * </ul>
+     * <p>Sending a new <code>expirationDate</code> for an expired link reactivates it to <code>Active</code>, so you don't need to send <code>status</code>. Reactivation fails if the bill already has another active payment link.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> patchOutPaymentLink(
             String paylinkId, PatchOutPaymentLinkRequest request) {
@@ -1229,7 +1496,15 @@ public class AsyncRawPaymentLinkClient {
     }
 
     /**
-     * Partially updates a Pay Out payment link's content, expiration date, and/or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link. Updating the expiration date of an expired link reactivates it to Active status.
+     * Partially updates one or more of a Pay Out payment link's content, expiration date, or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link.
+     * <p>A link can only move between statuses as follows:</p>
+     * <ul>
+     * <li><code>Active</code> can change to <code>Expired</code>, <code>Canceled</code>, or <code>Deleted</code>.</li>
+     * <li><code>Expired</code> can change to <code>Active</code>, by sending a new <code>expirationDate</code>, or to <code>Deleted</code>.</li>
+     * <li><code>Canceled</code> can only change to <code>Deleted</code>. Canceling is permanent, and the link stays tied to its bill.</li>
+     * <li><code>Deleted</code> is final. Deleting removes the link from its bill, if the bill is still active or approved, the same as <code>DELETE /PaymentLink/{payLinkId}</code>.</li>
+     * </ul>
+     * <p>Sending a new <code>expirationDate</code> for an expired link reactivates it to <code>Active</code>, so you don't need to send <code>status</code>. Reactivation fails if the bill already has another active payment link.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponsePaymentLinks>> patchOutPaymentLink(
             String paylinkId, PatchOutPaymentLinkRequest request, RequestOptions requestOptions) {
@@ -1296,7 +1571,7 @@ public class AsyncRawPaymentLinkClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -1428,7 +1703,7 @@ public class AsyncRawPaymentLinkClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:

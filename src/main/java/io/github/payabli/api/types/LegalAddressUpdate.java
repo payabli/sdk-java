@@ -18,10 +18,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
-@JsonDeserialize(builder = BusinessAddress.Builder.class)
-public final class BusinessAddress {
-    private final Optional<AddressType> type;
-
+@JsonDeserialize(builder = LegalAddressUpdate.Builder.class)
+public final class LegalAddressUpdate {
     private final Optional<BusinessAddressLocation> location;
 
     private final Optional<String> addressLine1;
@@ -42,8 +40,7 @@ public final class BusinessAddress {
 
     private final Map<String, Object> additionalProperties;
 
-    private BusinessAddress(
-            Optional<AddressType> type,
+    private LegalAddressUpdate(
             Optional<BusinessAddressLocation> location,
             Optional<String> addressLine1,
             Optional<String> addressLine2,
@@ -54,7 +51,6 @@ public final class BusinessAddress {
             Optional<String> floor,
             Optional<String> suiteApartNumber,
             Map<String, Object> additionalProperties) {
-        this.type = type;
         this.location = location;
         this.addressLine1 = addressLine1;
         this.addressLine2 = addressLine2;
@@ -68,15 +64,7 @@ public final class BusinessAddress {
     }
 
     /**
-     * @return The address role.
-     */
-    @JsonProperty("type")
-    public Optional<AddressType> getType() {
-        return type;
-    }
-
-    /**
-     * @return The physical use of the address. Defaults to <code>other</code>.
+     * @return The physical use of the address.
      */
     @JsonProperty("location")
     public Optional<BusinessAddressLocation> getLocation() {
@@ -124,7 +112,7 @@ public final class BusinessAddress {
     }
 
     /**
-     * @return The two-character ISO country code.
+     * @return The two-character ISO country code, such as <code>US</code>.
      */
     @JsonProperty("country")
     public Optional<String> getCountry() {
@@ -150,7 +138,7 @@ public final class BusinessAddress {
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
-        return other instanceof BusinessAddress && equalTo((BusinessAddress) other);
+        return other instanceof LegalAddressUpdate && equalTo((LegalAddressUpdate) other);
     }
 
     @JsonAnyGetter
@@ -158,9 +146,8 @@ public final class BusinessAddress {
         return this.additionalProperties;
     }
 
-    private boolean equalTo(BusinessAddress other) {
-        return type.equals(other.type)
-                && location.equals(other.location)
+    private boolean equalTo(LegalAddressUpdate other) {
+        return location.equals(other.location)
                 && addressLine1.equals(other.addressLine1)
                 && addressLine2.equals(other.addressLine2)
                 && cityLocality.equals(other.cityLocality)
@@ -174,7 +161,6 @@ public final class BusinessAddress {
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
-                this.type,
                 this.location,
                 this.addressLine1,
                 this.addressLine2,
@@ -197,8 +183,6 @@ public final class BusinessAddress {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder {
-        private Optional<AddressType> type = Optional.empty();
-
         private Optional<BusinessAddressLocation> location = Optional.empty();
 
         private Optional<String> addressLine1 = Optional.empty();
@@ -222,8 +206,7 @@ public final class BusinessAddress {
 
         private Builder() {}
 
-        public Builder from(BusinessAddress other) {
-            type(other.getType());
+        public Builder from(LegalAddressUpdate other) {
             location(other.getLocation());
             addressLine1(other.getAddressLine1());
             addressLine2(other.getAddressLine2());
@@ -237,21 +220,7 @@ public final class BusinessAddress {
         }
 
         /**
-         * <p>The address role.</p>
-         */
-        @JsonSetter(value = "type", nulls = Nulls.SKIP)
-        public Builder type(Optional<AddressType> type) {
-            this.type = type;
-            return this;
-        }
-
-        public Builder type(AddressType type) {
-            this.type = Optional.ofNullable(type);
-            return this;
-        }
-
-        /**
-         * <p>The physical use of the address. Defaults to <code>other</code>.</p>
+         * <p>The physical use of the address.</p>
          */
         @JsonSetter(value = "location", nulls = Nulls.SKIP)
         public Builder location(Optional<BusinessAddressLocation> location) {
@@ -335,7 +304,7 @@ public final class BusinessAddress {
         }
 
         /**
-         * <p>The two-character ISO country code.</p>
+         * <p>The two-character ISO country code, such as <code>US</code>.</p>
          */
         @JsonSetter(value = "country", nulls = Nulls.SKIP)
         public Builder country(Optional<String> country) {
@@ -376,9 +345,8 @@ public final class BusinessAddress {
             return this;
         }
 
-        public BusinessAddress build() {
-            return new BusinessAddress(
-                    type,
+        public LegalAddressUpdate build() {
+            return new LegalAddressUpdate(
                     location,
                     addressLine1,
                     addressLine2,

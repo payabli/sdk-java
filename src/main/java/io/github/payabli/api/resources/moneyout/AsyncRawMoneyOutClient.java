@@ -127,6 +127,13 @@ public class AsyncRawMoneyOutClient {
             QueryStringMapper.addQueryParameter(
                     httpUrl, "sameDayACH", request.getSameDayAch().get(), false);
         }
+        if (request.getUpdateVendorPaymentMethod().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl,
+                    "updateVendorPaymentMethod",
+                    request.getUpdateVendorPaymentMethod().get(),
+                    false);
+        }
         if (requestOptions != null) {
             requestOptions.getQueryParameters().forEach((_key, _value) -> {
                 httpUrl.addQueryParameter(_key, _value);
@@ -189,7 +196,7 @@ public class AsyncRawMoneyOutClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 422:
@@ -304,7 +311,7 @@ public class AsyncRawMoneyOutClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -407,7 +414,7 @@ public class AsyncRawMoneyOutClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -510,7 +517,7 @@ public class AsyncRawMoneyOutClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -647,7 +654,7 @@ public class AsyncRawMoneyOutClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -782,7 +789,7 @@ public class AsyncRawMoneyOutClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 409:
@@ -963,7 +970,7 @@ public class AsyncRawMoneyOutClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 409:
@@ -1076,7 +1083,7 @@ public class AsyncRawMoneyOutClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -1179,7 +1186,7 @@ public class AsyncRawMoneyOutClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -1296,7 +1303,7 @@ public class AsyncRawMoneyOutClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -1407,7 +1414,7 @@ public class AsyncRawMoneyOutClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -1513,7 +1520,7 @@ public class AsyncRawMoneyOutClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -1561,7 +1568,7 @@ public class AsyncRawMoneyOutClient {
      * <h3>Allowed status values</h3>
      * <p>| Value | Status | Description |
      * |-------|--------|-------------|
-     * | <code>0</code> | Cancelled/Voided | Cancels the check transaction. Reverts associated bills to their previous state (Approved or Active), creates &quot;Cancelled&quot; events, and sends a <code>payout_transaction_voidedcancelled</code> notification if the notification is enabled. |
+     * | <code>0</code> | Cancelled/Voided | Cancels the check transaction. Reverts associated bills to their previous state (Approved or Active), creates a &quot;Cancelled&quot; event, or a &quot;Cancelled - stop payment&quot; event when Payabli places a stop payment on the check, and sends a <code>payout_transaction_voidedcancelled</code> notification if the notification is enabled. |
      * | <code>5</code> | Paid | Marks the check transaction as paid. Updates associated bills to &quot;Paid&quot; status, creates &quot;Paid&quot; events, and sends a <code>payout_transaction_paid</code> notification if the notification is enabled. |</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponse00Responsedatanonobject>>
@@ -1579,7 +1586,7 @@ public class AsyncRawMoneyOutClient {
      * <h3>Allowed status values</h3>
      * <p>| Value | Status | Description |
      * |-------|--------|-------------|
-     * | <code>0</code> | Cancelled/Voided | Cancels the check transaction. Reverts associated bills to their previous state (Approved or Active), creates &quot;Cancelled&quot; events, and sends a <code>payout_transaction_voidedcancelled</code> notification if the notification is enabled. |
+     * | <code>0</code> | Cancelled/Voided | Cancels the check transaction. Reverts associated bills to their previous state (Approved or Active), creates a &quot;Cancelled&quot; event, or a &quot;Cancelled - stop payment&quot; event when Payabli places a stop payment on the check, and sends a <code>payout_transaction_voidedcancelled</code> notification if the notification is enabled. |
      * | <code>5</code> | Paid | Marks the check transaction as paid. Updates associated bills to &quot;Paid&quot; status, creates &quot;Paid&quot; events, and sends a <code>payout_transaction_paid</code> notification if the notification is enabled. |</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PayabliApiResponse00Responsedatanonobject>>
@@ -1641,7 +1648,7 @@ public class AsyncRawMoneyOutClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -1750,7 +1757,7 @@ public class AsyncRawMoneyOutClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 403:
@@ -1795,7 +1802,7 @@ public class AsyncRawMoneyOutClient {
 
     /**
      * Reissues a payout transaction with a new payment method. This creates a new transaction linked to the original and marks the original transaction as reissued.
-     * <p>The original transaction must be in <strong>Processing</strong> or <strong>Processed</strong> status. An ACH payout with a <strong>Returned</strong> status can also be reissued. The payment method in the request body is used directly. The endpoint doesn't fall back to vendor-managed payment methods.</p>
+     * <p>Whether the original transaction can be reissued depends on its payment method: an ACH payout only after it's <strong>Returned</strong>, a check only when <strong>Processed</strong>, and a virtual card only when <strong>Processing</strong> or <strong>Processed</strong> and the vendor hasn't used the card. Wire and RTP payouts can't be reissued. Check that the payout's <code>allowedActions</code> includes <code>reissue</code> before calling this endpoint. The payment method in the request body is used directly. The endpoint doesn't fall back to vendor-managed payment methods.</p>
      * <p>The new transaction goes through the standard authorize-and-capture flow automatically. Both the original and new transactions are linked through their event histories for audit purposes.</p>
      * <p>The reissue request doesn't accept a service fee. Payabli always charges the fee configured in the paypoint's ACH payout pricing, even when the pricing allows fee overrides. The new transaction keeps the original payout's total amount. The vendor receives that amount minus the configured fee.</p>
      */
@@ -1806,7 +1813,7 @@ public class AsyncRawMoneyOutClient {
 
     /**
      * Reissues a payout transaction with a new payment method. This creates a new transaction linked to the original and marks the original transaction as reissued.
-     * <p>The original transaction must be in <strong>Processing</strong> or <strong>Processed</strong> status. An ACH payout with a <strong>Returned</strong> status can also be reissued. The payment method in the request body is used directly. The endpoint doesn't fall back to vendor-managed payment methods.</p>
+     * <p>Whether the original transaction can be reissued depends on its payment method: an ACH payout only after it's <strong>Returned</strong>, a check only when <strong>Processed</strong>, and a virtual card only when <strong>Processing</strong> or <strong>Processed</strong> and the vendor hasn't used the card. Wire and RTP payouts can't be reissued. Check that the payout's <code>allowedActions</code> includes <code>reissue</code> before calling this endpoint. The payment method in the request body is used directly. The endpoint doesn't fall back to vendor-managed payment methods.</p>
      * <p>The new transaction goes through the standard authorize-and-capture flow automatically. Both the original and new transactions are linked through their event histories for audit purposes.</p>
      * <p>The reissue request doesn't accept a service fee. Payabli always charges the fee configured in the paypoint's ACH payout pricing, even when the pricing allows fee overrides. The new transaction keeps the original payout's total amount. The vendor receives that amount minus the configured fee.</p>
      */
@@ -1877,7 +1884,7 @@ public class AsyncRawMoneyOutClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 403:

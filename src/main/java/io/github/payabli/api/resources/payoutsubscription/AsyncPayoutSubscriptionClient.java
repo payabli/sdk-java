@@ -46,14 +46,14 @@ public class AsyncPayoutSubscriptionClient {
     }
 
     /**
-     * Retrieves a single payout subscription's details. See <a href="/guides/pay-out-developer-payout-subscriptions-manage">Manage payout subscriptions</a> for more information.
+     * Retrieves a single payout subscription's details. See <a href="/guides/pay-out-developer-payout-subscriptions-manage">Manage payout subscriptions</a> for more information. With a public API token or a temporary token, personal fields return <code>null</code>. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public CompletableFuture<GetPayoutSubscriptionResponse> getPayoutSubscription(long id) {
         return this.rawClient.getPayoutSubscription(id).thenApply(response -> response.body());
     }
 
     /**
-     * Retrieves a single payout subscription's details. See <a href="/guides/pay-out-developer-payout-subscriptions-manage">Manage payout subscriptions</a> for more information.
+     * Retrieves a single payout subscription's details. See <a href="/guides/pay-out-developer-payout-subscriptions-manage">Manage payout subscriptions</a> for more information. With a public API token or a temporary token, personal fields return <code>null</code>. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public CompletableFuture<GetPayoutSubscriptionResponse> getPayoutSubscription(
             long id, RequestOptions requestOptions) {

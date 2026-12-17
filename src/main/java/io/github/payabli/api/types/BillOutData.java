@@ -186,8 +186,9 @@ public final class BillOutData {
     }
 
     /**
-     * @return End date for scheduled bills. Applied only in <code>Mode</code> = 1. Accepted
-     * formats: YYYY-MM-DD, MM/DD/YYYY.
+     * @return End date for recurring bills. Applied only when <code>mode</code> is <code>1</code>. When
+     * it's not sent, the end date is 20 years after the day the bill is
+     * created. Accepted formats: YYYY-MM-DD, MM/DD/YYYY.
      */
     @JsonProperty("endDate")
     public Optional<String> getEndDate() {
@@ -208,7 +209,9 @@ public final class BillOutData {
     }
 
     /**
-     * @return Bill mode: value <code>0</code> for one-time bills, <code>1</code> for scheduled bills.
+     * @return Bill mode: value <code>0</code> for one-time bills, <code>1</code> for recurring bills. A
+     * recurring bill is paid by an autopay that Payabli creates with the
+     * bill. See <a href="/guides/pay-out-autopays-overview#recurring-bills">Recurring bills</a>.
      */
     @JsonProperty("mode")
     public Optional<Integer> getMode() {
@@ -534,8 +537,9 @@ public final class BillOutData {
         }
 
         /**
-         * <p>End date for scheduled bills. Applied only in <code>Mode</code> = 1. Accepted
-         * formats: YYYY-MM-DD, MM/DD/YYYY.</p>
+         * <p>End date for recurring bills. Applied only when <code>mode</code> is <code>1</code>. When
+         * it's not sent, the end date is 20 years after the day the bill is
+         * created. Accepted formats: YYYY-MM-DD, MM/DD/YYYY.</p>
          */
         @JsonSetter(value = "endDate", nulls = Nulls.SKIP)
         public Builder endDate(Optional<String> endDate) {
@@ -574,7 +578,9 @@ public final class BillOutData {
         }
 
         /**
-         * <p>Bill mode: value <code>0</code> for one-time bills, <code>1</code> for scheduled bills.</p>
+         * <p>Bill mode: value <code>0</code> for one-time bills, <code>1</code> for recurring bills. A
+         * recurring bill is paid by an autopay that Payabli creates with the
+         * bill. See <a href="/guides/pay-out-autopays-overview#recurring-bills">Recurring bills</a>.</p>
          */
         @JsonSetter(value = "mode", nulls = Nulls.SKIP)
         public Builder mode(Optional<Integer> mode) {

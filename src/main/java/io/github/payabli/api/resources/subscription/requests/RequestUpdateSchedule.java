@@ -76,6 +76,10 @@ public final class RequestUpdateSchedule {
         return scheduleDetails;
     }
 
+    /**
+     * @return Send <code>true</code> to pause the subscription. No payments are processed while it's paused.
+     * <p>Any update that doesn't send <code>setPause: true</code> resumes a paused subscription, including an update that only changes the payment method. When you resume a subscription without <code>scheduleDetails</code> and its <code>NextDate</code> is today or earlier, Payabli moves <code>NextDate</code> forward by whole cycles until it's after today (UTC). The skipped cycles aren't charged. Each one reduces <code>LeftCycles</code>, and <code>EndDate</code> doesn't change. If no cycle is left before <code>EndDate</code>, the request fails with <code>400 Bad Request</code> and the subscription stays paused. The <code>responseData.explanation</code> is <code>Subscription has no remaining cycles. Send scheduleDetails with a new schedule to resume it.</code></p>
+     */
     @JsonProperty("setPause")
     public Optional<Boolean> getSetPause() {
         return setPause;
@@ -195,6 +199,10 @@ public final class RequestUpdateSchedule {
             return this;
         }
 
+        /**
+         * <p>Send <code>true</code> to pause the subscription. No payments are processed while it's paused.</p>
+         * <p>Any update that doesn't send <code>setPause: true</code> resumes a paused subscription, including an update that only changes the payment method. When you resume a subscription without <code>scheduleDetails</code> and its <code>NextDate</code> is today or earlier, Payabli moves <code>NextDate</code> forward by whole cycles until it's after today (UTC). The skipped cycles aren't charged. Each one reduces <code>LeftCycles</code>, and <code>EndDate</code> doesn't change. If no cycle is left before <code>EndDate</code>, the request fails with <code>400 Bad Request</code> and the subscription stays paused. The <code>responseData.explanation</code> is <code>Subscription has no remaining cycles. Send scheduleDetails with a new schedule to resume it.</code></p>
+         */
         @JsonSetter(value = "setPause", nulls = Nulls.SKIP)
         public Builder setPause(Optional<Boolean> setPause) {
             this.setPause = setPause;

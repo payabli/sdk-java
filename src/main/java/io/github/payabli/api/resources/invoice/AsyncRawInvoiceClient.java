@@ -159,7 +159,7 @@ public class AsyncRawInvoiceClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -198,7 +198,7 @@ public class AsyncRawInvoiceClient {
     }
 
     /**
-     * Retrieves a file attached to an invoice.
+     * Retrieves a file attached to an invoice. A public API token or a temporary token gets HTTP <code>403 Forbidden</code> with no file. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public CompletableFuture<PayabliApiClientHttpResponse<FileContent>> getAttachedFileFromInvoice(
             int idInvoice, String filename) {
@@ -207,7 +207,7 @@ public class AsyncRawInvoiceClient {
     }
 
     /**
-     * Retrieves a file attached to an invoice.
+     * Retrieves a file attached to an invoice. A public API token or a temporary token gets HTTP <code>403 Forbidden</code> with no file. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public CompletableFuture<PayabliApiClientHttpResponse<FileContent>> getAttachedFileFromInvoice(
             int idInvoice, String filename, RequestOptions requestOptions) {
@@ -216,7 +216,7 @@ public class AsyncRawInvoiceClient {
     }
 
     /**
-     * Retrieves a file attached to an invoice.
+     * Retrieves a file attached to an invoice. A public API token or a temporary token gets HTTP <code>403 Forbidden</code> with no file. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public CompletableFuture<PayabliApiClientHttpResponse<FileContent>> getAttachedFileFromInvoice(
             int idInvoice, String filename, GetAttachedFileFromInvoiceRequest request) {
@@ -224,7 +224,7 @@ public class AsyncRawInvoiceClient {
     }
 
     /**
-     * Retrieves a file attached to an invoice.
+     * Retrieves a file attached to an invoice. A public API token or a temporary token gets HTTP <code>403 Forbidden</code> with no file. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public CompletableFuture<PayabliApiClientHttpResponse<FileContent>> getAttachedFileFromInvoice(
             int idInvoice, String filename, GetAttachedFileFromInvoiceRequest request, RequestOptions requestOptions) {
@@ -285,7 +285,12 @@ public class AsyncRawInvoiceClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -391,7 +396,7 @@ public class AsyncRawInvoiceClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -430,14 +435,14 @@ public class AsyncRawInvoiceClient {
     }
 
     /**
-     * Retrieves a single invoice by ID.
+     * Retrieves a single invoice by ID. With a public API token or a temporary token, personal fields return <code>null</code>. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public CompletableFuture<PayabliApiClientHttpResponse<GetInvoiceRecord>> getInvoice(int idInvoice) {
         return getInvoice(idInvoice, null);
     }
 
     /**
-     * Retrieves a single invoice by ID.
+     * Retrieves a single invoice by ID. With a public API token or a temporary token, personal fields return <code>null</code>. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public CompletableFuture<PayabliApiClientHttpResponse<GetInvoiceRecord>> getInvoice(
             int idInvoice, RequestOptions requestOptions) {
@@ -494,7 +499,7 @@ public class AsyncRawInvoiceClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -630,7 +635,7 @@ public class AsyncRawInvoiceClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -734,7 +739,7 @@ public class AsyncRawInvoiceClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -837,7 +842,7 @@ public class AsyncRawInvoiceClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -976,7 +981,7 @@ public class AsyncRawInvoiceClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -1115,7 +1120,7 @@ public class AsyncRawInvoiceClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -1262,7 +1267,7 @@ public class AsyncRawInvoiceClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 403:
@@ -1376,7 +1381,7 @@ public class AsyncRawInvoiceClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:

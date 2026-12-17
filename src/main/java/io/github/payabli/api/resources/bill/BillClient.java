@@ -82,28 +82,60 @@ public class BillClient {
     }
 
     /**
-     * Updates a bill by ID.
+     * Updates a bill by ID. Only unpaid bills with an Active status can be updated.
+     * <p>When the bill is a recurring bill (<code>mode</code> is <code>1</code>), changing its total amount (<code>totalAmount</code>), due date, frequency, or end date also updates its autopay. Changing only <code>netAmount</code> doesn't change the autopay's amount. A paused autopay stays paused. Other changes, such as comments, don't affect the autopay. A schedule change needs a due date after today and an end date after the due date, or the request returns error <code>3211</code>. An end date that isn't after today returns error <code>3408</code>.</p>
+     * <p>Changing <code>mode</code> has these effects:</p>
+     * <ul>
+     * <li>Setting <code>mode</code> to <code>1</code> creates the bill's autopay and removes the bill's own vendor links. If the bill is part of a vendor link that covers other payable bills, the request returns <code>400</code>. Delete that vendor link first.</li>
+     * <li>Setting <code>mode</code> to <code>0</code> deletes the bill's autopay. Canceling the bill by setting <code>status</code> to <code>-99</code> also deletes it.</li>
+     * </ul>
+     * <p>You can't change the vendor of a recurring bill. Sending a different vendor returns <code>400</code>. To pay a different vendor, delete the bill and create a new one.</p>
+     * <p>If the autopay can't be updated, the request returns an error and the bill isn't saved. See <a href="/guides/pay-out-autopays-overview#recurring-bills">Recurring bills</a>.</p>
      */
     public EditBillResponse editBill(int idBill) {
         return this.rawClient.editBill(idBill).body();
     }
 
     /**
-     * Updates a bill by ID.
+     * Updates a bill by ID. Only unpaid bills with an Active status can be updated.
+     * <p>When the bill is a recurring bill (<code>mode</code> is <code>1</code>), changing its total amount (<code>totalAmount</code>), due date, frequency, or end date also updates its autopay. Changing only <code>netAmount</code> doesn't change the autopay's amount. A paused autopay stays paused. Other changes, such as comments, don't affect the autopay. A schedule change needs a due date after today and an end date after the due date, or the request returns error <code>3211</code>. An end date that isn't after today returns error <code>3408</code>.</p>
+     * <p>Changing <code>mode</code> has these effects:</p>
+     * <ul>
+     * <li>Setting <code>mode</code> to <code>1</code> creates the bill's autopay and removes the bill's own vendor links. If the bill is part of a vendor link that covers other payable bills, the request returns <code>400</code>. Delete that vendor link first.</li>
+     * <li>Setting <code>mode</code> to <code>0</code> deletes the bill's autopay. Canceling the bill by setting <code>status</code> to <code>-99</code> also deletes it.</li>
+     * </ul>
+     * <p>You can't change the vendor of a recurring bill. Sending a different vendor returns <code>400</code>. To pay a different vendor, delete the bill and create a new one.</p>
+     * <p>If the autopay can't be updated, the request returns an error and the bill isn't saved. See <a href="/guides/pay-out-autopays-overview#recurring-bills">Recurring bills</a>.</p>
      */
     public EditBillResponse editBill(int idBill, RequestOptions requestOptions) {
         return this.rawClient.editBill(idBill, requestOptions).body();
     }
 
     /**
-     * Updates a bill by ID.
+     * Updates a bill by ID. Only unpaid bills with an Active status can be updated.
+     * <p>When the bill is a recurring bill (<code>mode</code> is <code>1</code>), changing its total amount (<code>totalAmount</code>), due date, frequency, or end date also updates its autopay. Changing only <code>netAmount</code> doesn't change the autopay's amount. A paused autopay stays paused. Other changes, such as comments, don't affect the autopay. A schedule change needs a due date after today and an end date after the due date, or the request returns error <code>3211</code>. An end date that isn't after today returns error <code>3408</code>.</p>
+     * <p>Changing <code>mode</code> has these effects:</p>
+     * <ul>
+     * <li>Setting <code>mode</code> to <code>1</code> creates the bill's autopay and removes the bill's own vendor links. If the bill is part of a vendor link that covers other payable bills, the request returns <code>400</code>. Delete that vendor link first.</li>
+     * <li>Setting <code>mode</code> to <code>0</code> deletes the bill's autopay. Canceling the bill by setting <code>status</code> to <code>-99</code> also deletes it.</li>
+     * </ul>
+     * <p>You can't change the vendor of a recurring bill. Sending a different vendor returns <code>400</code>. To pay a different vendor, delete the bill and create a new one.</p>
+     * <p>If the autopay can't be updated, the request returns an error and the bill isn't saved. See <a href="/guides/pay-out-autopays-overview#recurring-bills">Recurring bills</a>.</p>
      */
     public EditBillResponse editBill(int idBill, BillOutData request) {
         return this.rawClient.editBill(idBill, request).body();
     }
 
     /**
-     * Updates a bill by ID.
+     * Updates a bill by ID. Only unpaid bills with an Active status can be updated.
+     * <p>When the bill is a recurring bill (<code>mode</code> is <code>1</code>), changing its total amount (<code>totalAmount</code>), due date, frequency, or end date also updates its autopay. Changing only <code>netAmount</code> doesn't change the autopay's amount. A paused autopay stays paused. Other changes, such as comments, don't affect the autopay. A schedule change needs a due date after today and an end date after the due date, or the request returns error <code>3211</code>. An end date that isn't after today returns error <code>3408</code>.</p>
+     * <p>Changing <code>mode</code> has these effects:</p>
+     * <ul>
+     * <li>Setting <code>mode</code> to <code>1</code> creates the bill's autopay and removes the bill's own vendor links. If the bill is part of a vendor link that covers other payable bills, the request returns <code>400</code>. Delete that vendor link first.</li>
+     * <li>Setting <code>mode</code> to <code>0</code> deletes the bill's autopay. Canceling the bill by setting <code>status</code> to <code>-99</code> also deletes it.</li>
+     * </ul>
+     * <p>You can't change the vendor of a recurring bill. Sending a different vendor returns <code>400</code>. To pay a different vendor, delete the bill and create a new one.</p>
+     * <p>If the autopay can't be updated, the request returns an error and the bill isn't saved. See <a href="/guides/pay-out-autopays-overview#recurring-bills">Recurring bills</a>.</p>
      */
     public EditBillResponse editBill(int idBill, BillOutData request, RequestOptions requestOptions) {
         return this.rawClient.editBill(idBill, request, requestOptions).body();
@@ -111,6 +143,7 @@ public class BillClient {
 
     /**
      * Deletes a bill by ID.
+     * <p>When the bill is a recurring bill (<code>mode</code> is <code>1</code>), Payabli deletes its autopay first. If the autopay can't be deleted, the bill isn't deleted either.</p>
      */
     public BillResponse deleteBill(int idBill) {
         return this.rawClient.deleteBill(idBill).body();
@@ -118,6 +151,7 @@ public class BillClient {
 
     /**
      * Deletes a bill by ID.
+     * <p>When the bill is a recurring bill (<code>mode</code> is <code>1</code>), Payabli deletes its autopay first. If the autopay can't be deleted, the bill isn't deleted either.</p>
      */
     public BillResponse deleteBill(int idBill, RequestOptions requestOptions) {
         return this.rawClient.deleteBill(idBill, requestOptions).body();

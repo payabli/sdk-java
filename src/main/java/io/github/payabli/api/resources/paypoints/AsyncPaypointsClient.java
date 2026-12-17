@@ -6,9 +6,11 @@ package io.github.payabli.api.resources.paypoints;
 import io.github.payabli.api.core.ClientOptions;
 import io.github.payabli.api.core.RequestOptions;
 import io.github.payabli.api.resources.paypoints.requests.ListPaypointsPaypointsRequest;
+import io.github.payabli.api.resources.paypoints.requests.ReplacePaypointAddressesRequest;
 import io.github.payabli.api.resources.paypoints.requests.UpdatePaypointRequest;
 import io.github.payabli.api.resources.paypoints.types.CreatePaypointPaypointsRequest;
 import io.github.payabli.api.types.ListPaypointsEnvelope;
+import io.github.payabli.api.types.PaypointAddressSetEnvelope;
 import io.github.payabli.api.types.PaypointCreatedEnvelope;
 import io.github.payabli.api.types.PaypointDetailEnvelope;
 import io.github.payabli.api.types.PaypointUpdatedEnvelope;
@@ -64,6 +66,9 @@ public class AsyncPaypointsClient {
      * Creates a paypoint. New paypoints start in <code>pending</code>. Provide exactly
      * one of <code>businessReference</code> (an existing business) or <code>business</code> (to
      * create the business inline).
+     * <p>To give the location its own addresses, such as the <code>physical</code>
+     * address where it operates, send <code>addresses</code>. A location without its
+     * own <code>physical</code> address uses the business's legal address.</p>
      */
     public CompletableFuture<PaypointCreatedEnvelope> createPaypoint(CreatePaypointPaypointsRequest request) {
         return this.rawClient.createPaypoint(request).thenApply(response -> response.body());
@@ -73,6 +78,9 @@ public class AsyncPaypointsClient {
      * Creates a paypoint. New paypoints start in <code>pending</code>. Provide exactly
      * one of <code>businessReference</code> (an existing business) or <code>business</code> (to
      * create the business inline).
+     * <p>To give the location its own addresses, such as the <code>physical</code>
+     * address where it operates, send <code>addresses</code>. A location without its
+     * own <code>physical</code> address uses the business's legal address.</p>
      */
     public CompletableFuture<PaypointCreatedEnvelope> createPaypoint(
             CreatePaypointPaypointsRequest request, RequestOptions requestOptions) {
@@ -124,6 +132,88 @@ public class AsyncPaypointsClient {
             String paypointReference, UpdatePaypointRequest request, RequestOptions requestOptions) {
         return this.rawClient
                 .updatePaypoint(paypointReference, request, requestOptions)
+                .thenApply(response -> response.body());
+    }
+
+    /**
+     * Returns a location's own addresses and the address Payabli uses for
+     * the location. <code>locationAddress</code> is the location's own complete
+     * <code>physical</code> address, or else the business's complete legal address.
+     * <code>locationSource</code> says which one it is.
+     */
+    public CompletableFuture<PaypointAddressSetEnvelope> getPaypointAddresses(String paypointReference) {
+        return this.rawClient.getPaypointAddresses(paypointReference).thenApply(response -> response.body());
+    }
+
+    /**
+     * Returns a location's own addresses and the address Payabli uses for
+     * the location. <code>locationAddress</code> is the location's own complete
+     * <code>physical</code> address, or else the business's complete legal address.
+     * <code>locationSource</code> says which one it is.
+     */
+    public CompletableFuture<PaypointAddressSetEnvelope> getPaypointAddresses(
+            String paypointReference, RequestOptions requestOptions) {
+        return this.rawClient
+                .getPaypointAddresses(paypointReference, requestOptions)
+                .thenApply(response -> response.body());
+    }
+
+    /**
+     * Replaces all of a location's own addresses with the <code>addresses</code> you
+     * send. Send an empty array to remove them all. Sending the same set
+     * again changes nothing.
+     * <p>A location can have from 0 to 5 addresses, with at most one of each
+     * type, and each address must be complete. A location can't have a
+     * <code>legal</code> address, because the legal address belongs to the business.</p>
+     * <p>Changing the location's <code>physical</code> address changes the address
+     * Payabli uses for the location, including on printed checks and for
+     * payouts. If the location's business is deactivated, the request
+     * returns <code>409</code>.</p>
+     */
+    public CompletableFuture<PaypointAddressSetEnvelope> replacePaypointAddresses(
+            String paypointReference, ReplacePaypointAddressesRequest request) {
+        return this.rawClient
+                .replacePaypointAddresses(paypointReference, request)
+                .thenApply(response -> response.body());
+    }
+
+    /**
+     * Replaces all of a location's own addresses with the <code>addresses</code> you
+     * send. Send an empty array to remove them all. Sending the same set
+     * again changes nothing.
+     * <p>A location can have from 0 to 5 addresses, with at most one of each
+     * type, and each address must be complete. A location can't have a
+     * <code>legal</code> address, because the legal address belongs to the business.</p>
+     * <p>Changing the location's <code>physical</code> address changes the address
+     * Payabli uses for the location, including on printed checks and for
+     * payouts. If the location's business is deactivated, the request
+     * returns <code>409</code>.</p>
+     */
+    public CompletableFuture<PaypointAddressSetEnvelope> replacePaypointAddresses(
+            String paypointReference, ReplacePaypointAddressesRequest request, RequestOptions requestOptions) {
+        return this.rawClient
+                .replacePaypointAddresses(paypointReference, request, requestOptions)
+                .thenApply(response -> response.body());
+    }
+
+    /**
+     * Removes all of a location's own addresses. The location then uses the
+     * business's legal address. If the location's business is deactivated,
+     * the request returns <code>409</code>.
+     */
+    public CompletableFuture<PaypointAddressSetEnvelope> deletePaypointAddresses(String paypointReference) {
+        return this.rawClient.deletePaypointAddresses(paypointReference).thenApply(response -> response.body());
+    }
+
+    /**
+     * Removes all of a location's own addresses. The location then uses the
+     * business's legal address. If the location's business is deactivated,
+     * the request returns <code>409</code>.
+     */
+    public CompletableFuture<PaypointAddressSetEnvelope> deletePaypointAddresses(
+            String paypointReference, RequestOptions requestOptions) {
+        return this.rawClient
+                .deletePaypointAddresses(paypointReference, requestOptions)
                 .thenApply(response -> response.body());
     }
 }

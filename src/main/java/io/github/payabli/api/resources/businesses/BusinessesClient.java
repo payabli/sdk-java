@@ -5,15 +5,11 @@ package io.github.payabli.api.resources.businesses;
 
 import io.github.payabli.api.core.ClientOptions;
 import io.github.payabli.api.core.RequestOptions;
-import io.github.payabli.api.resources.businesses.requests.CreateBusinessAddressRequest;
 import io.github.payabli.api.resources.businesses.requests.DeactivateBusinessRequest;
 import io.github.payabli.api.resources.businesses.requests.LinkBusinessPersonRequest;
 import io.github.payabli.api.resources.businesses.requests.ListBusinessesBusinessesRequest;
-import io.github.payabli.api.resources.businesses.requests.UpdateBusinessAddressRequest;
 import io.github.payabli.api.resources.businesses.requests.UpdateBusinessPersonRequest;
 import io.github.payabli.api.resources.businesses.requests.UpdateBusinessRequest;
-import io.github.payabli.api.types.BusinessAddressDeletedEnvelope;
-import io.github.payabli.api.types.BusinessAddressEnvelope;
 import io.github.payabli.api.types.BusinessAddressListEnvelope;
 import io.github.payabli.api.types.BusinessCreatedEnvelope;
 import io.github.payabli.api.types.BusinessDeactivatedEnvelope;
@@ -142,28 +138,36 @@ public class BusinessesClient {
     }
 
     /**
-     * Applies a partial update to a business. Send only the fields you want to change.
+     * Applies a partial update to a business. Send only the fields you want
+     * to change. To change the business's legal address, send
+     * <code>legalAddress</code> with the parts you want to change.
      */
     public BusinessUpdatedEnvelope updateBusiness(String businessReference) {
         return this.rawClient.updateBusiness(businessReference).body();
     }
 
     /**
-     * Applies a partial update to a business. Send only the fields you want to change.
+     * Applies a partial update to a business. Send only the fields you want
+     * to change. To change the business's legal address, send
+     * <code>legalAddress</code> with the parts you want to change.
      */
     public BusinessUpdatedEnvelope updateBusiness(String businessReference, RequestOptions requestOptions) {
         return this.rawClient.updateBusiness(businessReference, requestOptions).body();
     }
 
     /**
-     * Applies a partial update to a business. Send only the fields you want to change.
+     * Applies a partial update to a business. Send only the fields you want
+     * to change. To change the business's legal address, send
+     * <code>legalAddress</code> with the parts you want to change.
      */
     public BusinessUpdatedEnvelope updateBusiness(String businessReference, UpdateBusinessRequest request) {
         return this.rawClient.updateBusiness(businessReference, request).body();
     }
 
     /**
-     * Applies a partial update to a business. Send only the fields you want to change.
+     * Applies a partial update to a business. Send only the fields you want
+     * to change. To change the business's legal address, send
+     * <code>legalAddress</code> with the parts you want to change.
      */
     public BusinessUpdatedEnvelope updateBusiness(
             String businessReference, UpdateBusinessRequest request, RequestOptions requestOptions) {
@@ -189,117 +193,30 @@ public class BusinessesClient {
     }
 
     /**
-     * Lists the addresses on a business. Each address is identified by its <code>businessAddressReference</code>.
+     * Returns the business's legal address and the addresses that belong to
+     * each of its locations (paypoints). Only locations that have their own
+     * addresses are listed, oldest first. The response isn't paged.
+     * <p>To change the legal address, use
+     * <a href="/developers/api-reference/businesses/update-a-business">Update a business</a>
+     * with <code>legalAddress</code>. To manage one location's addresses, use
+     * <a href="/developers/api-reference/paypoints/replace-paypoint-addresses">Replace a paypoint's addresses</a>.</p>
      */
     public BusinessAddressListEnvelope listBusinessAddresses(String businessReference) {
         return this.rawClient.listBusinessAddresses(businessReference).body();
     }
 
     /**
-     * Lists the addresses on a business. Each address is identified by its <code>businessAddressReference</code>.
+     * Returns the business's legal address and the addresses that belong to
+     * each of its locations (paypoints). Only locations that have their own
+     * addresses are listed, oldest first. The response isn't paged.
+     * <p>To change the legal address, use
+     * <a href="/developers/api-reference/businesses/update-a-business">Update a business</a>
+     * with <code>legalAddress</code>. To manage one location's addresses, use
+     * <a href="/developers/api-reference/paypoints/replace-paypoint-addresses">Replace a paypoint's addresses</a>.</p>
      */
     public BusinessAddressListEnvelope listBusinessAddresses(String businessReference, RequestOptions requestOptions) {
         return this.rawClient
                 .listBusinessAddresses(businessReference, requestOptions)
-                .body();
-    }
-
-    /**
-     * Adds an address to a business. Returns the new address and its <code>businessAddressReference</code>.
-     */
-    public BusinessAddressEnvelope createBusinessAddress(
-            String businessReference, CreateBusinessAddressRequest request) {
-        return this.rawClient.createBusinessAddress(businessReference, request).body();
-    }
-
-    /**
-     * Adds an address to a business. Returns the new address and its <code>businessAddressReference</code>.
-     */
-    public BusinessAddressEnvelope createBusinessAddress(
-            String businessReference, CreateBusinessAddressRequest request, RequestOptions requestOptions) {
-        return this.rawClient
-                .createBusinessAddress(businessReference, request, requestOptions)
-                .body();
-    }
-
-    /**
-     * Retrieves a single business address by its <code>businessAddressReference</code>.
-     */
-    public BusinessAddressEnvelope getBusinessAddress(String businessReference, String businessAddressReference) {
-        return this.rawClient
-                .getBusinessAddress(businessReference, businessAddressReference)
-                .body();
-    }
-
-    /**
-     * Retrieves a single business address by its <code>businessAddressReference</code>.
-     */
-    public BusinessAddressEnvelope getBusinessAddress(
-            String businessReference, String businessAddressReference, RequestOptions requestOptions) {
-        return this.rawClient
-                .getBusinessAddress(businessReference, businessAddressReference, requestOptions)
-                .body();
-    }
-
-    /**
-     * Removes an address from a business.
-     */
-    public BusinessAddressDeletedEnvelope deleteBusinessAddress(
-            String businessReference, String businessAddressReference) {
-        return this.rawClient
-                .deleteBusinessAddress(businessReference, businessAddressReference)
-                .body();
-    }
-
-    /**
-     * Removes an address from a business.
-     */
-    public BusinessAddressDeletedEnvelope deleteBusinessAddress(
-            String businessReference, String businessAddressReference, RequestOptions requestOptions) {
-        return this.rawClient
-                .deleteBusinessAddress(businessReference, businessAddressReference, requestOptions)
-                .body();
-    }
-
-    /**
-     * Applies a partial update to a business address. Send only the fields you want to change; omitted fields are kept.
-     */
-    public BusinessAddressEnvelope updateBusinessAddress(String businessReference, String businessAddressReference) {
-        return this.rawClient
-                .updateBusinessAddress(businessReference, businessAddressReference)
-                .body();
-    }
-
-    /**
-     * Applies a partial update to a business address. Send only the fields you want to change; omitted fields are kept.
-     */
-    public BusinessAddressEnvelope updateBusinessAddress(
-            String businessReference, String businessAddressReference, RequestOptions requestOptions) {
-        return this.rawClient
-                .updateBusinessAddress(businessReference, businessAddressReference, requestOptions)
-                .body();
-    }
-
-    /**
-     * Applies a partial update to a business address. Send only the fields you want to change; omitted fields are kept.
-     */
-    public BusinessAddressEnvelope updateBusinessAddress(
-            String businessReference, String businessAddressReference, UpdateBusinessAddressRequest request) {
-        return this.rawClient
-                .updateBusinessAddress(businessReference, businessAddressReference, request)
-                .body();
-    }
-
-    /**
-     * Applies a partial update to a business address. Send only the fields you want to change; omitted fields are kept.
-     */
-    public BusinessAddressEnvelope updateBusinessAddress(
-            String businessReference,
-            String businessAddressReference,
-            UpdateBusinessAddressRequest request,
-            RequestOptions requestOptions) {
-        return this.rawClient
-                .updateBusinessAddress(businessReference, businessAddressReference, request, requestOptions)
                 .body();
     }
 

@@ -77,7 +77,7 @@ public final class AuthorizePaymentMethod {
     }
 
     /**
-     * @return Account holder name for ACH payments. Required when method is &quot;ach&quot; and not using <code>storedMethodId</code>.
+     * @return Account holder name for ACH payments. Required when you send a new bank account instead of <code>storedMethodId</code>. To pay an account the vendor already has, leave out the bank details. See <code>storedMethodId</code>.
      */
     @JsonProperty("achHolder")
     public Optional<String> getAchHolder() {
@@ -85,7 +85,7 @@ public final class AuthorizePaymentMethod {
     }
 
     /**
-     * @return Bank routing number for ACH payments. Required when method is &quot;ach&quot; and not using <code>storedMethodId</code>.
+     * @return Bank routing number for ACH payments. Required when you send a new bank account instead of <code>storedMethodId</code>. To pay an account the vendor already has, leave out the bank details. See <code>storedMethodId</code>.
      */
     @JsonProperty("achRouting")
     public Optional<String> getAchRouting() {
@@ -93,7 +93,7 @@ public final class AuthorizePaymentMethod {
     }
 
     /**
-     * @return Bank account number for ACH payments. Required when method is &quot;ach&quot; and not using <code>storedMethodId</code>.
+     * @return Bank account number for ACH payments. Required when you send a new bank account instead of <code>storedMethodId</code>. To pay an account the vendor already has, leave out the bank details. See <code>storedMethodId</code>.
      */
     @JsonProperty("achAccount")
     public Optional<String> getAchAccount() {
@@ -101,7 +101,7 @@ public final class AuthorizePaymentMethod {
     }
 
     /**
-     * @return Account type for ACH payments (&quot;checking&quot; or &quot;savings&quot;). Required when method is &quot;ach&quot; and not using <code>storedMethodId</code>.
+     * @return Account type for ACH payments (&quot;checking&quot; or &quot;savings&quot;). Required when you send a new bank account instead of <code>storedMethodId</code>. To pay an account the vendor already has, leave out the bank details. See <code>storedMethodId</code>.
      */
     @JsonProperty("achAccountType")
     public Optional<String> getAchAccountType() {
@@ -119,7 +119,7 @@ public final class AuthorizePaymentMethod {
     }
 
     /**
-     * @return ID of the stored ACH payment method. Only applicable when method is <code>ach</code>. Use this to reference a previously saved ACH method instead of providing bank details directly.
+     * @return ID of the stored ACH payment method. Only applicable when method is <code>ach</code>. Use this to pay a specific saved ACH method instead of providing bank details directly. If you leave out both <code>storedMethodId</code> and bank details, Payabli uses the vendor's existing ACH details: bank details still in the vendor's <code>billingData</code>, then the vendor's default stored method, then the ACH method stored last. The payout fails with <code>3731</code> only when the vendor has no ACH method.
      */
     @JsonProperty("storedMethodId")
     public Optional<String> getStoredMethodId() {
@@ -201,28 +201,28 @@ public final class AuthorizePaymentMethod {
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
         /**
-         * <p>Account holder name for ACH payments. Required when method is &quot;ach&quot; and not using <code>storedMethodId</code>.</p>
+         * <p>Account holder name for ACH payments. Required when you send a new bank account instead of <code>storedMethodId</code>. To pay an account the vendor already has, leave out the bank details. See <code>storedMethodId</code>.</p>
          */
         _FinalStage achHolder(Optional<String> achHolder);
 
         _FinalStage achHolder(String achHolder);
 
         /**
-         * <p>Bank routing number for ACH payments. Required when method is &quot;ach&quot; and not using <code>storedMethodId</code>.</p>
+         * <p>Bank routing number for ACH payments. Required when you send a new bank account instead of <code>storedMethodId</code>. To pay an account the vendor already has, leave out the bank details. See <code>storedMethodId</code>.</p>
          */
         _FinalStage achRouting(Optional<String> achRouting);
 
         _FinalStage achRouting(String achRouting);
 
         /**
-         * <p>Bank account number for ACH payments. Required when method is &quot;ach&quot; and not using <code>storedMethodId</code>.</p>
+         * <p>Bank account number for ACH payments. Required when you send a new bank account instead of <code>storedMethodId</code>. To pay an account the vendor already has, leave out the bank details. See <code>storedMethodId</code>.</p>
          */
         _FinalStage achAccount(Optional<String> achAccount);
 
         _FinalStage achAccount(String achAccount);
 
         /**
-         * <p>Account type for ACH payments (&quot;checking&quot; or &quot;savings&quot;). Required when method is &quot;ach&quot; and not using <code>storedMethodId</code>.</p>
+         * <p>Account type for ACH payments (&quot;checking&quot; or &quot;savings&quot;). Required when you send a new bank account instead of <code>storedMethodId</code>. To pay an account the vendor already has, leave out the bank details. See <code>storedMethodId</code>.</p>
          */
         _FinalStage achAccountType(Optional<String> achAccountType);
 
@@ -237,7 +237,7 @@ public final class AuthorizePaymentMethod {
         _FinalStage achHolderType(AchHolderType achHolderType);
 
         /**
-         * <p>ID of the stored ACH payment method. Only applicable when method is <code>ach</code>. Use this to reference a previously saved ACH method instead of providing bank details directly.</p>
+         * <p>ID of the stored ACH payment method. Only applicable when method is <code>ach</code>. Use this to pay a specific saved ACH method instead of providing bank details directly. If you leave out both <code>storedMethodId</code> and bank details, Payabli uses the vendor's existing ACH details: bank details still in the vendor's <code>billingData</code>, then the vendor's default stored method, then the ACH method stored last. The payout fails with <code>3731</code> only when the vendor has no ACH method.</p>
          */
         _FinalStage storedMethodId(Optional<String> storedMethodId);
 
@@ -332,7 +332,7 @@ public final class AuthorizePaymentMethod {
         }
 
         /**
-         * <p>ID of the stored ACH payment method. Only applicable when method is <code>ach</code>. Use this to reference a previously saved ACH method instead of providing bank details directly.</p>
+         * <p>ID of the stored ACH payment method. Only applicable when method is <code>ach</code>. Use this to pay a specific saved ACH method instead of providing bank details directly. If you leave out both <code>storedMethodId</code> and bank details, Payabli uses the vendor's existing ACH details: bank details still in the vendor's <code>billingData</code>, then the vendor's default stored method, then the ACH method stored last. The payout fails with <code>3731</code> only when the vendor has no ACH method.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -342,7 +342,7 @@ public final class AuthorizePaymentMethod {
         }
 
         /**
-         * <p>ID of the stored ACH payment method. Only applicable when method is <code>ach</code>. Use this to reference a previously saved ACH method instead of providing bank details directly.</p>
+         * <p>ID of the stored ACH payment method. Only applicable when method is <code>ach</code>. Use this to pay a specific saved ACH method instead of providing bank details directly. If you leave out both <code>storedMethodId</code> and bank details, Payabli uses the vendor's existing ACH details: bank details still in the vendor's <code>billingData</code>, then the vendor's default stored method, then the ACH method stored last. The payout fails with <code>3731</code> only when the vendor has no ACH method.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "storedMethodId", nulls = Nulls.SKIP)
@@ -378,7 +378,7 @@ public final class AuthorizePaymentMethod {
         }
 
         /**
-         * <p>Account type for ACH payments (&quot;checking&quot; or &quot;savings&quot;). Required when method is &quot;ach&quot; and not using <code>storedMethodId</code>.</p>
+         * <p>Account type for ACH payments (&quot;checking&quot; or &quot;savings&quot;). Required when you send a new bank account instead of <code>storedMethodId</code>. To pay an account the vendor already has, leave out the bank details. See <code>storedMethodId</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -388,7 +388,7 @@ public final class AuthorizePaymentMethod {
         }
 
         /**
-         * <p>Account type for ACH payments (&quot;checking&quot; or &quot;savings&quot;). Required when method is &quot;ach&quot; and not using <code>storedMethodId</code>.</p>
+         * <p>Account type for ACH payments (&quot;checking&quot; or &quot;savings&quot;). Required when you send a new bank account instead of <code>storedMethodId</code>. To pay an account the vendor already has, leave out the bank details. See <code>storedMethodId</code>.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "achAccountType", nulls = Nulls.SKIP)
@@ -398,7 +398,7 @@ public final class AuthorizePaymentMethod {
         }
 
         /**
-         * <p>Bank account number for ACH payments. Required when method is &quot;ach&quot; and not using <code>storedMethodId</code>.</p>
+         * <p>Bank account number for ACH payments. Required when you send a new bank account instead of <code>storedMethodId</code>. To pay an account the vendor already has, leave out the bank details. See <code>storedMethodId</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -408,7 +408,7 @@ public final class AuthorizePaymentMethod {
         }
 
         /**
-         * <p>Bank account number for ACH payments. Required when method is &quot;ach&quot; and not using <code>storedMethodId</code>.</p>
+         * <p>Bank account number for ACH payments. Required when you send a new bank account instead of <code>storedMethodId</code>. To pay an account the vendor already has, leave out the bank details. See <code>storedMethodId</code>.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "achAccount", nulls = Nulls.SKIP)
@@ -418,7 +418,7 @@ public final class AuthorizePaymentMethod {
         }
 
         /**
-         * <p>Bank routing number for ACH payments. Required when method is &quot;ach&quot; and not using <code>storedMethodId</code>.</p>
+         * <p>Bank routing number for ACH payments. Required when you send a new bank account instead of <code>storedMethodId</code>. To pay an account the vendor already has, leave out the bank details. See <code>storedMethodId</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -428,7 +428,7 @@ public final class AuthorizePaymentMethod {
         }
 
         /**
-         * <p>Bank routing number for ACH payments. Required when method is &quot;ach&quot; and not using <code>storedMethodId</code>.</p>
+         * <p>Bank routing number for ACH payments. Required when you send a new bank account instead of <code>storedMethodId</code>. To pay an account the vendor already has, leave out the bank details. See <code>storedMethodId</code>.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "achRouting", nulls = Nulls.SKIP)
@@ -438,7 +438,7 @@ public final class AuthorizePaymentMethod {
         }
 
         /**
-         * <p>Account holder name for ACH payments. Required when method is &quot;ach&quot; and not using <code>storedMethodId</code>.</p>
+         * <p>Account holder name for ACH payments. Required when you send a new bank account instead of <code>storedMethodId</code>. To pay an account the vendor already has, leave out the bank details. See <code>storedMethodId</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -448,7 +448,7 @@ public final class AuthorizePaymentMethod {
         }
 
         /**
-         * <p>Account holder name for ACH payments. Required when method is &quot;ach&quot; and not using <code>storedMethodId</code>.</p>
+         * <p>Account holder name for ACH payments. Required when you send a new bank account instead of <code>storedMethodId</code>. To pay an account the vendor already has, leave out the bank details. See <code>storedMethodId</code>.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "achHolder", nulls = Nulls.SKIP)

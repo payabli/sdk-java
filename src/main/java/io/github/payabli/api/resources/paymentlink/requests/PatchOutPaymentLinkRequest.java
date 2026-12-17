@@ -50,7 +50,8 @@ public final class PatchOutPaymentLinkRequest {
     }
 
     /**
-     * @return New expiration date for the payment link. Must be a future date. If null and the link is expired, uses the default expiration from settings. Updating the expiration date reactivates an expired payment link to Active status.
+     * @return New expiration date for the payment link, in <code>YYYY-MM-DD</code> format. It must be after today (UTC), or the request fails with <code>Expiration date must be in the future.</code> The link expires at the start of that day, so a vendor can use it through the day before.
+     * <p>Sending a new date for an expired link reactivates it to <code>Active</code>. Reactivation fails if the bill already has another active payment link. If you leave this field out, the expiration date doesn't change.</p>
      */
     @JsonProperty("expirationDate")
     public Optional<String> getExpirationDate() {
@@ -131,7 +132,8 @@ public final class PatchOutPaymentLinkRequest {
         }
 
         /**
-         * <p>New expiration date for the payment link. Must be a future date. If null and the link is expired, uses the default expiration from settings. Updating the expiration date reactivates an expired payment link to Active status.</p>
+         * <p>New expiration date for the payment link, in <code>YYYY-MM-DD</code> format. It must be after today (UTC), or the request fails with <code>Expiration date must be in the future.</code> The link expires at the start of that day, so a vendor can use it through the day before.</p>
+         * <p>Sending a new date for an expired link reactivates it to <code>Active</code>. Reactivation fails if the bill already has another active payment link. If you leave this field out, the expiration date doesn't change.</p>
          */
         @JsonSetter(value = "expirationDate", nulls = Nulls.SKIP)
         public Builder expirationDate(Optional<String> expirationDate) {

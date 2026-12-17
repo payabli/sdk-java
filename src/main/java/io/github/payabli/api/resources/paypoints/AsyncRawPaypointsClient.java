@@ -15,14 +15,16 @@ import io.github.payabli.api.core.QueryStringMapper;
 import io.github.payabli.api.core.RequestOptions;
 import io.github.payabli.api.core.RetryInterceptor;
 import io.github.payabli.api.errors.BadRequestError;
+import io.github.payabli.api.errors.ConflictError;
 import io.github.payabli.api.errors.InternalServerError;
 import io.github.payabli.api.errors.NotFoundError;
 import io.github.payabli.api.errors.UnauthorizedError;
 import io.github.payabli.api.resources.paypoints.requests.ListPaypointsPaypointsRequest;
+import io.github.payabli.api.resources.paypoints.requests.ReplacePaypointAddressesRequest;
 import io.github.payabli.api.resources.paypoints.requests.UpdatePaypointRequest;
 import io.github.payabli.api.resources.paypoints.types.CreatePaypointPaypointsRequest;
 import io.github.payabli.api.types.ListPaypointsEnvelope;
-import io.github.payabli.api.types.PayabliErrorBody;
+import io.github.payabli.api.types.PaypointAddressSetEnvelope;
 import io.github.payabli.api.types.PaypointCreatedEnvelope;
 import io.github.payabli.api.types.PaypointDetailEnvelope;
 import io.github.payabli.api.types.PaypointUpdatedEnvelope;
@@ -147,7 +149,7 @@ public class AsyncRawPaypointsClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -184,6 +186,9 @@ public class AsyncRawPaypointsClient {
      * Creates a paypoint. New paypoints start in <code>pending</code>. Provide exactly
      * one of <code>businessReference</code> (an existing business) or <code>business</code> (to
      * create the business inline).
+     * <p>To give the location its own addresses, such as the <code>physical</code>
+     * address where it operates, send <code>addresses</code>. A location without its
+     * own <code>physical</code> address uses the business's legal address.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PaypointCreatedEnvelope>> createPaypoint(
             CreatePaypointPaypointsRequest request) {
@@ -194,6 +199,9 @@ public class AsyncRawPaypointsClient {
      * Creates a paypoint. New paypoints start in <code>pending</code>. Provide exactly
      * one of <code>businessReference</code> (an existing business) or <code>business</code> (to
      * create the business inline).
+     * <p>To give the location its own addresses, such as the <code>physical</code>
+     * address where it operates, send <code>addresses</code>. A location without its
+     * own <code>physical</code> address uses the business's legal address.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<PaypointCreatedEnvelope>> createPaypoint(
             CreatePaypointPaypointsRequest request, RequestOptions requestOptions) {
@@ -256,7 +264,7 @@ public class AsyncRawPaypointsClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -349,7 +357,7 @@ public class AsyncRawPaypointsClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 404:
@@ -476,11 +484,372 @@ public class AsyncRawPaypointsClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 404:
                                 future.completeExceptionally(new NotFoundError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 500:
+                                future.completeExceptionally(new InternalServerError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                        }
+                    } catch (JsonProcessingException ignored) {
+                        // unable to map error response, throwing generic error
+                    }
+                    Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+                    future.completeExceptionally(new PayabliApiClientApiException(
+                            "Error with status code " + response.code(), response.code(), errorBody, response));
+                    return;
+                } catch (JsonProcessingException e) {
+                    future.completeExceptionally(
+                            new PayabliApiClientException("Failed to deserialize response: " + e.getMessage(), e));
+                } catch (IOException e) {
+                    future.completeExceptionally(
+                            new PayabliApiClientException("Network error executing HTTP request", e));
+                }
+            }
+
+            @Override
+            public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                future.completeExceptionally(new PayabliApiClientException("Network error executing HTTP request", e));
+            }
+        });
+        return future;
+    }
+
+    /**
+     * Returns a location's own addresses and the address Payabli uses for
+     * the location. <code>locationAddress</code> is the location's own complete
+     * <code>physical</code> address, or else the business's complete legal address.
+     * <code>locationSource</code> says which one it is.
+     */
+    public CompletableFuture<PayabliApiClientHttpResponse<PaypointAddressSetEnvelope>> getPaypointAddresses(
+            String paypointReference) {
+        return getPaypointAddresses(paypointReference, null);
+    }
+
+    /**
+     * Returns a location's own addresses and the address Payabli uses for
+     * the location. <code>locationAddress</code> is the location's own complete
+     * <code>physical</code> address, or else the business's complete legal address.
+     * <code>locationSource</code> says which one it is.
+     */
+    public CompletableFuture<PayabliApiClientHttpResponse<PaypointAddressSetEnvelope>> getPaypointAddresses(
+            String paypointReference, RequestOptions requestOptions) {
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("v2/paypoints")
+                .addPathSegment(paypointReference)
+                .addPathSegments("addresses");
+        if (requestOptions != null) {
+            requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                httpUrl.addQueryParameter(_key, _value);
+            });
+        }
+        Map<String, String> _headers = new HashMap<>(clientOptions.headers(requestOptions));
+        _headers.putAll(clientOptions.getAuthHeaders(
+                EndpointMetadata.of(EndpointMetadata.requirement(EndpointMetadata.scheme("BearerAuth")))));
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl.build())
+                .method("GET", null)
+                .headers(Headers.of(_headers))
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
+        CompletableFuture<PayabliApiClientHttpResponse<PaypointAddressSetEnvelope>> future = new CompletableFuture<>();
+        client.newCall(okhttpRequest).enqueue(new Callback() {
+            @Override
+            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                try (ResponseBody responseBody = response.body()) {
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                    if (response.isSuccessful()) {
+                        future.complete(new PayabliApiClientHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBodyString, PaypointAddressSetEnvelope.class),
+                                response));
+                        return;
+                    }
+                    try {
+                        switch (response.code()) {
+                            case 400:
+                                future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 401:
+                                future.completeExceptionally(new UnauthorizedError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 404:
+                                future.completeExceptionally(new NotFoundError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 500:
+                                future.completeExceptionally(new InternalServerError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                        }
+                    } catch (JsonProcessingException ignored) {
+                        // unable to map error response, throwing generic error
+                    }
+                    Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+                    future.completeExceptionally(new PayabliApiClientApiException(
+                            "Error with status code " + response.code(), response.code(), errorBody, response));
+                    return;
+                } catch (JsonProcessingException e) {
+                    future.completeExceptionally(
+                            new PayabliApiClientException("Failed to deserialize response: " + e.getMessage(), e));
+                } catch (IOException e) {
+                    future.completeExceptionally(
+                            new PayabliApiClientException("Network error executing HTTP request", e));
+                }
+            }
+
+            @Override
+            public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                future.completeExceptionally(new PayabliApiClientException("Network error executing HTTP request", e));
+            }
+        });
+        return future;
+    }
+
+    /**
+     * Replaces all of a location's own addresses with the <code>addresses</code> you
+     * send. Send an empty array to remove them all. Sending the same set
+     * again changes nothing.
+     * <p>A location can have from 0 to 5 addresses, with at most one of each
+     * type, and each address must be complete. A location can't have a
+     * <code>legal</code> address, because the legal address belongs to the business.</p>
+     * <p>Changing the location's <code>physical</code> address changes the address
+     * Payabli uses for the location, including on printed checks and for
+     * payouts. If the location's business is deactivated, the request
+     * returns <code>409</code>.</p>
+     */
+    public CompletableFuture<PayabliApiClientHttpResponse<PaypointAddressSetEnvelope>> replacePaypointAddresses(
+            String paypointReference, ReplacePaypointAddressesRequest request) {
+        return replacePaypointAddresses(paypointReference, request, null);
+    }
+
+    /**
+     * Replaces all of a location's own addresses with the <code>addresses</code> you
+     * send. Send an empty array to remove them all. Sending the same set
+     * again changes nothing.
+     * <p>A location can have from 0 to 5 addresses, with at most one of each
+     * type, and each address must be complete. A location can't have a
+     * <code>legal</code> address, because the legal address belongs to the business.</p>
+     * <p>Changing the location's <code>physical</code> address changes the address
+     * Payabli uses for the location, including on printed checks and for
+     * payouts. If the location's business is deactivated, the request
+     * returns <code>409</code>.</p>
+     */
+    public CompletableFuture<PayabliApiClientHttpResponse<PaypointAddressSetEnvelope>> replacePaypointAddresses(
+            String paypointReference, ReplacePaypointAddressesRequest request, RequestOptions requestOptions) {
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("v2/paypoints")
+                .addPathSegment(paypointReference)
+                .addPathSegments("addresses");
+        if (requestOptions != null) {
+            requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                httpUrl.addQueryParameter(_key, _value);
+            });
+        }
+        RequestBody body;
+        try {
+            body = RequestBody.create(
+                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
+        } catch (JsonProcessingException e) {
+            throw new PayabliApiClientException("Failed to serialize request", e);
+        }
+        Map<String, String> _headers = new HashMap<>(clientOptions.headers(requestOptions));
+        _headers.putAll(clientOptions.getAuthHeaders(
+                EndpointMetadata.of(EndpointMetadata.requirement(EndpointMetadata.scheme("BearerAuth")))));
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl.build())
+                .method("PUT", body)
+                .headers(Headers.of(_headers))
+                .addHeader("Content-Type", "application/json")
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
+        CompletableFuture<PayabliApiClientHttpResponse<PaypointAddressSetEnvelope>> future = new CompletableFuture<>();
+        client.newCall(okhttpRequest).enqueue(new Callback() {
+            @Override
+            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                try (ResponseBody responseBody = response.body()) {
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                    if (response.isSuccessful()) {
+                        future.complete(new PayabliApiClientHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBodyString, PaypointAddressSetEnvelope.class),
+                                response));
+                        return;
+                    }
+                    try {
+                        switch (response.code()) {
+                            case 400:
+                                future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 401:
+                                future.completeExceptionally(new UnauthorizedError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 404:
+                                future.completeExceptionally(new NotFoundError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 409:
+                                future.completeExceptionally(new ConflictError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 500:
+                                future.completeExceptionally(new InternalServerError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                        }
+                    } catch (JsonProcessingException ignored) {
+                        // unable to map error response, throwing generic error
+                    }
+                    Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+                    future.completeExceptionally(new PayabliApiClientApiException(
+                            "Error with status code " + response.code(), response.code(), errorBody, response));
+                    return;
+                } catch (JsonProcessingException e) {
+                    future.completeExceptionally(
+                            new PayabliApiClientException("Failed to deserialize response: " + e.getMessage(), e));
+                } catch (IOException e) {
+                    future.completeExceptionally(
+                            new PayabliApiClientException("Network error executing HTTP request", e));
+                }
+            }
+
+            @Override
+            public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                future.completeExceptionally(new PayabliApiClientException("Network error executing HTTP request", e));
+            }
+        });
+        return future;
+    }
+
+    /**
+     * Removes all of a location's own addresses. The location then uses the
+     * business's legal address. If the location's business is deactivated,
+     * the request returns <code>409</code>.
+     */
+    public CompletableFuture<PayabliApiClientHttpResponse<PaypointAddressSetEnvelope>> deletePaypointAddresses(
+            String paypointReference) {
+        return deletePaypointAddresses(paypointReference, null);
+    }
+
+    /**
+     * Removes all of a location's own addresses. The location then uses the
+     * business's legal address. If the location's business is deactivated,
+     * the request returns <code>409</code>.
+     */
+    public CompletableFuture<PayabliApiClientHttpResponse<PaypointAddressSetEnvelope>> deletePaypointAddresses(
+            String paypointReference, RequestOptions requestOptions) {
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("v2/paypoints")
+                .addPathSegment(paypointReference)
+                .addPathSegments("addresses");
+        if (requestOptions != null) {
+            requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                httpUrl.addQueryParameter(_key, _value);
+            });
+        }
+        Map<String, String> _headers = new HashMap<>(clientOptions.headers(requestOptions));
+        _headers.putAll(clientOptions.getAuthHeaders(
+                EndpointMetadata.of(EndpointMetadata.requirement(EndpointMetadata.scheme("BearerAuth")))));
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl.build())
+                .method("DELETE", null)
+                .headers(Headers.of(_headers))
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
+        CompletableFuture<PayabliApiClientHttpResponse<PaypointAddressSetEnvelope>> future = new CompletableFuture<>();
+        client.newCall(okhttpRequest).enqueue(new Callback() {
+            @Override
+            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                try (ResponseBody responseBody = response.body()) {
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                    if (response.isSuccessful()) {
+                        future.complete(new PayabliApiClientHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBodyString, PaypointAddressSetEnvelope.class),
+                                response));
+                        return;
+                    }
+                    try {
+                        switch (response.code()) {
+                            case 400:
+                                future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 401:
+                                future.completeExceptionally(new UnauthorizedError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 404:
+                                future.completeExceptionally(new NotFoundError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 409:
+                                future.completeExceptionally(new ConflictError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;

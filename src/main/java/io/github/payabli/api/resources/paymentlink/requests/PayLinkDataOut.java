@@ -30,6 +30,8 @@ public final class PayLinkDataOut {
 
     private final Optional<String> amountFixed;
 
+    private final Optional<String> expirationDate;
+
     private final PaymentPageRequestBodyOut body;
 
     private final Map<String, Object> additionalProperties;
@@ -39,12 +41,14 @@ public final class PayLinkDataOut {
             String vendorNumber,
             Optional<String> mail2,
             Optional<String> amountFixed,
+            Optional<String> expirationDate,
             PaymentPageRequestBodyOut body,
             Map<String, Object> additionalProperties) {
         this.entryPoint = entryPoint;
         this.vendorNumber = vendorNumber;
         this.mail2 = mail2;
         this.amountFixed = amountFixed;
+        this.expirationDate = expirationDate;
         this.body = body;
         this.additionalProperties = additionalProperties;
     }
@@ -81,6 +85,21 @@ public final class PayLinkDataOut {
         return amountFixed;
     }
 
+    /**
+     * @return The date the payment link expires, in <code>YYYY-MM-DD</code> format. It must be
+     * after today (UTC), or the request fails with <code>Expiration date must be in the future.</code> The link expires at the start of that day, so a vendor can
+     * use it through the day before. To keep a link open through a given
+     * day, set <code>expirationDate</code> to the day after.
+     * <p>If you leave it out and Payabli emails the link, Payabli sets the
+     * link to expire 30 days after the send. If
+     * you leave it out and Payabli never emails the link, the link doesn't
+     * expire.</p>
+     */
+    @JsonProperty("expirationDate")
+    public Optional<String> getExpirationDate() {
+        return expirationDate;
+    }
+
     @JsonProperty("body")
     public PaymentPageRequestBodyOut getBody() {
         return body;
@@ -102,12 +121,14 @@ public final class PayLinkDataOut {
                 && vendorNumber.equals(other.vendorNumber)
                 && mail2.equals(other.mail2)
                 && amountFixed.equals(other.amountFixed)
+                && expirationDate.equals(other.expirationDate)
                 && body.equals(other.body);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.entryPoint, this.vendorNumber, this.mail2, this.amountFixed, this.body);
+        return Objects.hash(
+                this.entryPoint, this.vendorNumber, this.mail2, this.amountFixed, this.expirationDate, this.body);
     }
 
     @java.lang.Override
@@ -159,6 +180,20 @@ public final class PayLinkDataOut {
         _FinalStage amountFixed(Optional<String> amountFixed);
 
         _FinalStage amountFixed(String amountFixed);
+
+        /**
+         * <p>The date the payment link expires, in <code>YYYY-MM-DD</code> format. It must be
+         * after today (UTC), or the request fails with <code>Expiration date must be in the future.</code> The link expires at the start of that day, so a vendor can
+         * use it through the day before. To keep a link open through a given
+         * day, set <code>expirationDate</code> to the day after.</p>
+         * <p>If you leave it out and Payabli emails the link, Payabli sets the
+         * link to expire 30 days after the send. If
+         * you leave it out and Payabli never emails the link, the link doesn't
+         * expire.</p>
+         */
+        _FinalStage expirationDate(Optional<String> expirationDate);
+
+        _FinalStage expirationDate(String expirationDate);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -168,6 +203,8 @@ public final class PayLinkDataOut {
         private String vendorNumber;
 
         private PaymentPageRequestBodyOut body;
+
+        private Optional<String> expirationDate = Optional.empty();
 
         private Optional<String> amountFixed = Optional.empty();
 
@@ -184,6 +221,7 @@ public final class PayLinkDataOut {
             vendorNumber(other.getVendorNumber());
             mail2(other.getMail2());
             amountFixed(other.getAmountFixed());
+            expirationDate(other.getExpirationDate());
             body(other.getBody());
             return this;
         }
@@ -214,6 +252,40 @@ public final class PayLinkDataOut {
         @JsonSetter("body")
         public _FinalStage body(@NotNull PaymentPageRequestBodyOut body) {
             this.body = Objects.requireNonNull(body, "body must not be null");
+            return this;
+        }
+
+        /**
+         * <p>The date the payment link expires, in <code>YYYY-MM-DD</code> format. It must be
+         * after today (UTC), or the request fails with <code>Expiration date must be in the future.</code> The link expires at the start of that day, so a vendor can
+         * use it through the day before. To keep a link open through a given
+         * day, set <code>expirationDate</code> to the day after.</p>
+         * <p>If you leave it out and Payabli emails the link, Payabli sets the
+         * link to expire 30 days after the send. If
+         * you leave it out and Payabli never emails the link, the link doesn't
+         * expire.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage expirationDate(String expirationDate) {
+            this.expirationDate = Optional.ofNullable(expirationDate);
+            return this;
+        }
+
+        /**
+         * <p>The date the payment link expires, in <code>YYYY-MM-DD</code> format. It must be
+         * after today (UTC), or the request fails with <code>Expiration date must be in the future.</code> The link expires at the start of that day, so a vendor can
+         * use it through the day before. To keep a link open through a given
+         * day, set <code>expirationDate</code> to the day after.</p>
+         * <p>If you leave it out and Payabli emails the link, Payabli sets the
+         * link to expire 30 days after the send. If
+         * you leave it out and Payabli never emails the link, the link doesn't
+         * expire.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "expirationDate", nulls = Nulls.SKIP)
+        public _FinalStage expirationDate(Optional<String> expirationDate) {
+            this.expirationDate = expirationDate;
             return this;
         }
 
@@ -259,7 +331,8 @@ public final class PayLinkDataOut {
 
         @java.lang.Override
         public PayLinkDataOut build() {
-            return new PayLinkDataOut(entryPoint, vendorNumber, mail2, amountFixed, body, additionalProperties);
+            return new PayLinkDataOut(
+                    entryPoint, vendorNumber, mail2, amountFixed, expirationDate, body, additionalProperties);
         }
 
         @java.lang.Override

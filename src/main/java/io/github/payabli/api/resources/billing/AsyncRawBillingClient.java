@@ -23,7 +23,6 @@ import io.github.payabli.api.resources.billing.types.GetProfileBillingRequestEnt
 import io.github.payabli.api.resources.billing.types.GetProfileBillingRequestServiceGroup;
 import io.github.payabli.api.types.BillingProfileQueryResponse;
 import io.github.payabli.api.types.BillingProfileResponse;
-import io.github.payabli.api.types.PayabliErrorBody;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
@@ -163,7 +162,7 @@ public class AsyncRawBillingClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 403:
@@ -286,7 +285,7 @@ public class AsyncRawBillingClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 403:

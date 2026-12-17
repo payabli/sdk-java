@@ -23,7 +23,6 @@ import io.github.payabli.api.resources.paymentmethods.requests.CreatePaymentMeth
 import io.github.payabli.api.resources.paymentmethods.requests.ListPaymentMethodsPaymentMethodsRequest;
 import io.github.payabli.api.resources.paymentmethods.requests.UpdatePaymentMethodRequest;
 import io.github.payabli.api.types.ListPaymentMethodsEnvelope;
-import io.github.payabli.api.types.PayabliErrorBody;
 import io.github.payabli.api.types.PaymentMethodDeactivatedEnvelope;
 import io.github.payabli.api.types.PaymentMethodDetailEnvelope;
 import io.github.payabli.api.types.PaymentMethodUpdatedEnvelope;
@@ -159,7 +158,7 @@ public class AsyncRawPaymentMethodsClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -268,7 +267,7 @@ public class AsyncRawPaymentMethodsClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 409:
@@ -367,7 +366,7 @@ public class AsyncRawPaymentMethodsClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 404:
@@ -469,7 +468,7 @@ public class AsyncRawPaymentMethodsClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 404:
@@ -612,7 +611,7 @@ public class AsyncRawPaymentMethodsClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 404:

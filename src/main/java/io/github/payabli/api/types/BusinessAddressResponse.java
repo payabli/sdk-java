@@ -19,30 +19,27 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = BusinessAddressResponse.Builder.class)
 public final class BusinessAddressResponse {
-    private final BusinessAddressLinks links;
+    private final Optional<String> businessAddressReference;
 
-    private final String businessAddressReference;
+    private final Optional<AddressType> type;
 
-    private final AddressType type;
+    private final Optional<BusinessAddressLocation> location;
 
-    private final BusinessAddressLocation location;
-
-    private final String addressLine1;
+    private final Optional<String> addressLine1;
 
     private final Optional<String> addressLine2;
 
-    private final String cityLocality;
+    private final Optional<String> cityLocality;
 
-    private final String stateProvince;
+    private final Optional<String> stateProvince;
 
-    private final String postalCode;
+    private final Optional<String> postalCode;
 
-    private final String country;
+    private final Optional<String> country;
 
     private final Optional<String> floor;
 
@@ -51,20 +48,18 @@ public final class BusinessAddressResponse {
     private final Map<String, Object> additionalProperties;
 
     private BusinessAddressResponse(
-            BusinessAddressLinks links,
-            String businessAddressReference,
-            AddressType type,
-            BusinessAddressLocation location,
-            String addressLine1,
+            Optional<String> businessAddressReference,
+            Optional<AddressType> type,
+            Optional<BusinessAddressLocation> location,
+            Optional<String> addressLine1,
             Optional<String> addressLine2,
-            String cityLocality,
-            String stateProvince,
-            String postalCode,
-            String country,
+            Optional<String> cityLocality,
+            Optional<String> stateProvince,
+            Optional<String> postalCode,
+            Optional<String> country,
             Optional<String> floor,
             Optional<String> suiteApartNumber,
             Map<String, Object> additionalProperties) {
-        this.links = links;
         this.businessAddressReference = businessAddressReference;
         this.type = type;
         this.location = location;
@@ -80,18 +75,13 @@ public final class BusinessAddressResponse {
     }
 
     /**
-     * @return Hypermedia links for the business address resource.
+     * @return The reference of the business's address. <code>null</code> on a location's own address.
      */
-    @JsonProperty("_links")
-    public BusinessAddressLinks getLinks() {
-        return links;
-    }
-
-    /**
-     * @return The reference of the business-to-address link, used to read and manage the address. Valid only under its own business.
-     */
-    @JsonProperty("businessAddressReference")
-    public String getBusinessAddressReference() {
+    @JsonIgnore
+    public Optional<String> getBusinessAddressReference() {
+        if (businessAddressReference == null) {
+            return Optional.empty();
+        }
         return businessAddressReference;
     }
 
@@ -99,23 +89,29 @@ public final class BusinessAddressResponse {
      * @return The address role.
      */
     @JsonProperty("type")
-    public AddressType getType() {
+    public Optional<AddressType> getType() {
         return type;
     }
 
     /**
      * @return The physical use of the address.
      */
-    @JsonProperty("location")
-    public BusinessAddressLocation getLocation() {
+    @JsonIgnore
+    public Optional<BusinessAddressLocation> getLocation() {
+        if (location == null) {
+            return Optional.empty();
+        }
         return location;
     }
 
     /**
      * @return The first line of the street address.
      */
-    @JsonProperty("addressLine1")
-    public String getAddressLine1() {
+    @JsonIgnore
+    public Optional<String> getAddressLine1() {
+        if (addressLine1 == null) {
+            return Optional.empty();
+        }
         return addressLine1;
     }
 
@@ -133,32 +129,44 @@ public final class BusinessAddressResponse {
     /**
      * @return The city or locality.
      */
-    @JsonProperty("cityLocality")
-    public String getCityLocality() {
+    @JsonIgnore
+    public Optional<String> getCityLocality() {
+        if (cityLocality == null) {
+            return Optional.empty();
+        }
         return cityLocality;
     }
 
     /**
      * @return The state or province.
      */
-    @JsonProperty("stateProvince")
-    public String getStateProvince() {
+    @JsonIgnore
+    public Optional<String> getStateProvince() {
+        if (stateProvince == null) {
+            return Optional.empty();
+        }
         return stateProvince;
     }
 
     /**
      * @return The postal or ZIP code.
      */
-    @JsonProperty("postalCode")
-    public String getPostalCode() {
+    @JsonIgnore
+    public Optional<String> getPostalCode() {
+        if (postalCode == null) {
+            return Optional.empty();
+        }
         return postalCode;
     }
 
     /**
      * @return The two-character ISO country code.
      */
-    @JsonProperty("country")
-    public String getCountry() {
+    @JsonIgnore
+    public Optional<String> getCountry() {
+        if (country == null) {
+            return Optional.empty();
+        }
         return country;
     }
 
@@ -185,9 +193,51 @@ public final class BusinessAddressResponse {
     }
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("businessAddressReference")
+    private Optional<String> _getBusinessAddressReference() {
+        return businessAddressReference;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("location")
+    private Optional<BusinessAddressLocation> _getLocation() {
+        return location;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("addressLine1")
+    private Optional<String> _getAddressLine1() {
+        return addressLine1;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("addressLine2")
     private Optional<String> _getAddressLine2() {
         return addressLine2;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("cityLocality")
+    private Optional<String> _getCityLocality() {
+        return cityLocality;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("stateProvince")
+    private Optional<String> _getStateProvince() {
+        return stateProvince;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("postalCode")
+    private Optional<String> _getPostalCode() {
+        return postalCode;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("country")
+    private Optional<String> _getCountry() {
+        return country;
     }
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
@@ -214,8 +264,7 @@ public final class BusinessAddressResponse {
     }
 
     private boolean equalTo(BusinessAddressResponse other) {
-        return links.equals(other.links)
-                && businessAddressReference.equals(other.businessAddressReference)
+        return businessAddressReference.equals(other.businessAddressReference)
                 && type.equals(other.type)
                 && location.equals(other.location)
                 && addressLine1.equals(other.addressLine1)
@@ -231,7 +280,6 @@ public final class BusinessAddressResponse {
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
-                this.links,
                 this.businessAddressReference,
                 this.type,
                 this.location,
@@ -250,154 +298,40 @@ public final class BusinessAddressResponse {
         return ObjectMappers.stringify(this);
     }
 
-    public static LinksStage builder() {
+    public static Builder builder() {
         return new Builder();
     }
 
-    public interface LinksStage {
-        /**
-         * <p>Hypermedia links for the business address resource.</p>
-         */
-        BusinessAddressReferenceStage links(@NotNull BusinessAddressLinks links);
-
-        Builder from(BusinessAddressResponse other);
-    }
-
-    public interface BusinessAddressReferenceStage {
-        /**
-         * <p>The reference of the business-to-address link, used to read and manage the address. Valid only under its own business.</p>
-         */
-        TypeStage businessAddressReference(@NotNull String businessAddressReference);
-    }
-
-    public interface TypeStage {
-        /**
-         * <p>The address role.</p>
-         */
-        LocationStage type(@NotNull AddressType type);
-    }
-
-    public interface LocationStage {
-        /**
-         * <p>The physical use of the address.</p>
-         */
-        AddressLine1Stage location(@NotNull BusinessAddressLocation location);
-    }
-
-    public interface AddressLine1Stage {
-        /**
-         * <p>The first line of the street address.</p>
-         */
-        CityLocalityStage addressLine1(@NotNull String addressLine1);
-    }
-
-    public interface CityLocalityStage {
-        /**
-         * <p>The city or locality.</p>
-         */
-        StateProvinceStage cityLocality(@NotNull String cityLocality);
-    }
-
-    public interface StateProvinceStage {
-        /**
-         * <p>The state or province.</p>
-         */
-        PostalCodeStage stateProvince(@NotNull String stateProvince);
-    }
-
-    public interface PostalCodeStage {
-        /**
-         * <p>The postal or ZIP code.</p>
-         */
-        CountryStage postalCode(@NotNull String postalCode);
-    }
-
-    public interface CountryStage {
-        /**
-         * <p>The two-character ISO country code.</p>
-         */
-        _FinalStage country(@NotNull String country);
-    }
-
-    public interface _FinalStage {
-        BusinessAddressResponse build();
-
-        _FinalStage additionalProperty(String key, Object value);
-
-        _FinalStage additionalProperties(Map<String, Object> additionalProperties);
-
-        /**
-         * <p>The second line of the street address.</p>
-         */
-        _FinalStage addressLine2(Optional<String> addressLine2);
-
-        _FinalStage addressLine2(String addressLine2);
-
-        _FinalStage addressLine2(Nullable<String> addressLine2);
-
-        /**
-         * <p>The floor, if applicable.</p>
-         */
-        _FinalStage floor(Optional<String> floor);
-
-        _FinalStage floor(String floor);
-
-        _FinalStage floor(Nullable<String> floor);
-
-        /**
-         * <p>The suite or apartment number, if applicable.</p>
-         */
-        _FinalStage suiteApartNumber(Optional<String> suiteApartNumber);
-
-        _FinalStage suiteApartNumber(String suiteApartNumber);
-
-        _FinalStage suiteApartNumber(Nullable<String> suiteApartNumber);
-    }
-
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static final class Builder
-            implements LinksStage,
-                    BusinessAddressReferenceStage,
-                    TypeStage,
-                    LocationStage,
-                    AddressLine1Stage,
-                    CityLocalityStage,
-                    StateProvinceStage,
-                    PostalCodeStage,
-                    CountryStage,
-                    _FinalStage {
-        private BusinessAddressLinks links;
+    public static final class Builder {
+        private Optional<String> businessAddressReference = Optional.empty();
 
-        private String businessAddressReference;
+        private Optional<AddressType> type = Optional.empty();
 
-        private AddressType type;
+        private Optional<BusinessAddressLocation> location = Optional.empty();
 
-        private BusinessAddressLocation location;
+        private Optional<String> addressLine1 = Optional.empty();
 
-        private String addressLine1;
+        private Optional<String> addressLine2 = Optional.empty();
 
-        private String cityLocality;
+        private Optional<String> cityLocality = Optional.empty();
 
-        private String stateProvince;
+        private Optional<String> stateProvince = Optional.empty();
 
-        private String postalCode;
+        private Optional<String> postalCode = Optional.empty();
 
-        private String country;
-
-        private Optional<String> suiteApartNumber = Optional.empty();
+        private Optional<String> country = Optional.empty();
 
         private Optional<String> floor = Optional.empty();
 
-        private Optional<String> addressLine2 = Optional.empty();
+        private Optional<String> suiteApartNumber = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
 
-        @java.lang.Override
         public Builder from(BusinessAddressResponse other) {
-            links(other.getLinks());
             businessAddressReference(other.getBusinessAddressReference());
             type(other.getType());
             location(other.getLocation());
@@ -413,183 +347,109 @@ public final class BusinessAddressResponse {
         }
 
         /**
-         * <p>Hypermedia links for the business address resource.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
+         * <p>The reference of the business's address. <code>null</code> on a location's own address.</p>
          */
-        @java.lang.Override
-        @JsonSetter("_links")
-        public BusinessAddressReferenceStage links(@NotNull BusinessAddressLinks links) {
-            this.links = Objects.requireNonNull(links, "links must not be null");
+        @JsonSetter(value = "businessAddressReference", nulls = Nulls.SKIP)
+        public Builder businessAddressReference(Optional<String> businessAddressReference) {
+            this.businessAddressReference = businessAddressReference;
             return this;
         }
 
-        /**
-         * <p>The reference of the business-to-address link, used to read and manage the address. Valid only under its own business.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        @JsonSetter("businessAddressReference")
-        public TypeStage businessAddressReference(@NotNull String businessAddressReference) {
-            this.businessAddressReference =
-                    Objects.requireNonNull(businessAddressReference, "businessAddressReference must not be null");
+        public Builder businessAddressReference(String businessAddressReference) {
+            this.businessAddressReference = Optional.ofNullable(businessAddressReference);
+            return this;
+        }
+
+        public Builder businessAddressReference(Nullable<String> businessAddressReference) {
+            if (businessAddressReference.isNull()) {
+                this.businessAddressReference = null;
+            } else if (businessAddressReference.isEmpty()) {
+                this.businessAddressReference = Optional.empty();
+            } else {
+                this.businessAddressReference = Optional.of(businessAddressReference.get());
+            }
             return this;
         }
 
         /**
          * <p>The address role.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
          */
-        @java.lang.Override
-        @JsonSetter("type")
-        public LocationStage type(@NotNull AddressType type) {
-            this.type = Objects.requireNonNull(type, "type must not be null");
+        @JsonSetter(value = "type", nulls = Nulls.SKIP)
+        public Builder type(Optional<AddressType> type) {
+            this.type = type;
+            return this;
+        }
+
+        public Builder type(AddressType type) {
+            this.type = Optional.ofNullable(type);
             return this;
         }
 
         /**
          * <p>The physical use of the address.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
          */
-        @java.lang.Override
-        @JsonSetter("location")
-        public AddressLine1Stage location(@NotNull BusinessAddressLocation location) {
-            this.location = Objects.requireNonNull(location, "location must not be null");
+        @JsonSetter(value = "location", nulls = Nulls.SKIP)
+        public Builder location(Optional<BusinessAddressLocation> location) {
+            this.location = location;
+            return this;
+        }
+
+        public Builder location(BusinessAddressLocation location) {
+            this.location = Optional.ofNullable(location);
+            return this;
+        }
+
+        public Builder location(Nullable<BusinessAddressLocation> location) {
+            if (location.isNull()) {
+                this.location = null;
+            } else if (location.isEmpty()) {
+                this.location = Optional.empty();
+            } else {
+                this.location = Optional.of(location.get());
+            }
             return this;
         }
 
         /**
          * <p>The first line of the street address.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
          */
-        @java.lang.Override
-        @JsonSetter("addressLine1")
-        public CityLocalityStage addressLine1(@NotNull String addressLine1) {
-            this.addressLine1 = Objects.requireNonNull(addressLine1, "addressLine1 must not be null");
+        @JsonSetter(value = "addressLine1", nulls = Nulls.SKIP)
+        public Builder addressLine1(Optional<String> addressLine1) {
+            this.addressLine1 = addressLine1;
             return this;
         }
 
-        /**
-         * <p>The city or locality.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        @JsonSetter("cityLocality")
-        public StateProvinceStage cityLocality(@NotNull String cityLocality) {
-            this.cityLocality = Objects.requireNonNull(cityLocality, "cityLocality must not be null");
+        public Builder addressLine1(String addressLine1) {
+            this.addressLine1 = Optional.ofNullable(addressLine1);
             return this;
         }
 
-        /**
-         * <p>The state or province.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        @JsonSetter("stateProvince")
-        public PostalCodeStage stateProvince(@NotNull String stateProvince) {
-            this.stateProvince = Objects.requireNonNull(stateProvince, "stateProvince must not be null");
-            return this;
-        }
-
-        /**
-         * <p>The postal or ZIP code.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        @JsonSetter("postalCode")
-        public CountryStage postalCode(@NotNull String postalCode) {
-            this.postalCode = Objects.requireNonNull(postalCode, "postalCode must not be null");
-            return this;
-        }
-
-        /**
-         * <p>The two-character ISO country code.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        @JsonSetter("country")
-        public _FinalStage country(@NotNull String country) {
-            this.country = Objects.requireNonNull(country, "country must not be null");
-            return this;
-        }
-
-        /**
-         * <p>The suite or apartment number, if applicable.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage suiteApartNumber(Nullable<String> suiteApartNumber) {
-            if (suiteApartNumber.isNull()) {
-                this.suiteApartNumber = null;
-            } else if (suiteApartNumber.isEmpty()) {
-                this.suiteApartNumber = Optional.empty();
+        public Builder addressLine1(Nullable<String> addressLine1) {
+            if (addressLine1.isNull()) {
+                this.addressLine1 = null;
+            } else if (addressLine1.isEmpty()) {
+                this.addressLine1 = Optional.empty();
             } else {
-                this.suiteApartNumber = Optional.of(suiteApartNumber.get());
+                this.addressLine1 = Optional.of(addressLine1.get());
             }
-            return this;
-        }
-
-        /**
-         * <p>The suite or apartment number, if applicable.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage suiteApartNumber(String suiteApartNumber) {
-            this.suiteApartNumber = Optional.ofNullable(suiteApartNumber);
-            return this;
-        }
-
-        /**
-         * <p>The suite or apartment number, if applicable.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "suiteApartNumber", nulls = Nulls.SKIP)
-        public _FinalStage suiteApartNumber(Optional<String> suiteApartNumber) {
-            this.suiteApartNumber = suiteApartNumber;
-            return this;
-        }
-
-        /**
-         * <p>The floor, if applicable.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage floor(Nullable<String> floor) {
-            if (floor.isNull()) {
-                this.floor = null;
-            } else if (floor.isEmpty()) {
-                this.floor = Optional.empty();
-            } else {
-                this.floor = Optional.of(floor.get());
-            }
-            return this;
-        }
-
-        /**
-         * <p>The floor, if applicable.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage floor(String floor) {
-            this.floor = Optional.ofNullable(floor);
-            return this;
-        }
-
-        /**
-         * <p>The floor, if applicable.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "floor", nulls = Nulls.SKIP)
-        public _FinalStage floor(Optional<String> floor) {
-            this.floor = floor;
             return this;
         }
 
         /**
          * <p>The second line of the street address.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
          */
-        @java.lang.Override
-        public _FinalStage addressLine2(Nullable<String> addressLine2) {
+        @JsonSetter(value = "addressLine2", nulls = Nulls.SKIP)
+        public Builder addressLine2(Optional<String> addressLine2) {
+            this.addressLine2 = addressLine2;
+            return this;
+        }
+
+        public Builder addressLine2(String addressLine2) {
+            this.addressLine2 = Optional.ofNullable(addressLine2);
+            return this;
+        }
+
+        public Builder addressLine2(Nullable<String> addressLine2) {
             if (addressLine2.isNull()) {
                 this.addressLine2 = null;
             } else if (addressLine2.isEmpty()) {
@@ -601,29 +461,157 @@ public final class BusinessAddressResponse {
         }
 
         /**
-         * <p>The second line of the street address.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
+         * <p>The city or locality.</p>
          */
-        @java.lang.Override
-        public _FinalStage addressLine2(String addressLine2) {
-            this.addressLine2 = Optional.ofNullable(addressLine2);
+        @JsonSetter(value = "cityLocality", nulls = Nulls.SKIP)
+        public Builder cityLocality(Optional<String> cityLocality) {
+            this.cityLocality = cityLocality;
+            return this;
+        }
+
+        public Builder cityLocality(String cityLocality) {
+            this.cityLocality = Optional.ofNullable(cityLocality);
+            return this;
+        }
+
+        public Builder cityLocality(Nullable<String> cityLocality) {
+            if (cityLocality.isNull()) {
+                this.cityLocality = null;
+            } else if (cityLocality.isEmpty()) {
+                this.cityLocality = Optional.empty();
+            } else {
+                this.cityLocality = Optional.of(cityLocality.get());
+            }
             return this;
         }
 
         /**
-         * <p>The second line of the street address.</p>
+         * <p>The state or province.</p>
          */
-        @java.lang.Override
-        @JsonSetter(value = "addressLine2", nulls = Nulls.SKIP)
-        public _FinalStage addressLine2(Optional<String> addressLine2) {
-            this.addressLine2 = addressLine2;
+        @JsonSetter(value = "stateProvince", nulls = Nulls.SKIP)
+        public Builder stateProvince(Optional<String> stateProvince) {
+            this.stateProvince = stateProvince;
             return this;
         }
 
-        @java.lang.Override
+        public Builder stateProvince(String stateProvince) {
+            this.stateProvince = Optional.ofNullable(stateProvince);
+            return this;
+        }
+
+        public Builder stateProvince(Nullable<String> stateProvince) {
+            if (stateProvince.isNull()) {
+                this.stateProvince = null;
+            } else if (stateProvince.isEmpty()) {
+                this.stateProvince = Optional.empty();
+            } else {
+                this.stateProvince = Optional.of(stateProvince.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>The postal or ZIP code.</p>
+         */
+        @JsonSetter(value = "postalCode", nulls = Nulls.SKIP)
+        public Builder postalCode(Optional<String> postalCode) {
+            this.postalCode = postalCode;
+            return this;
+        }
+
+        public Builder postalCode(String postalCode) {
+            this.postalCode = Optional.ofNullable(postalCode);
+            return this;
+        }
+
+        public Builder postalCode(Nullable<String> postalCode) {
+            if (postalCode.isNull()) {
+                this.postalCode = null;
+            } else if (postalCode.isEmpty()) {
+                this.postalCode = Optional.empty();
+            } else {
+                this.postalCode = Optional.of(postalCode.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>The two-character ISO country code.</p>
+         */
+        @JsonSetter(value = "country", nulls = Nulls.SKIP)
+        public Builder country(Optional<String> country) {
+            this.country = country;
+            return this;
+        }
+
+        public Builder country(String country) {
+            this.country = Optional.ofNullable(country);
+            return this;
+        }
+
+        public Builder country(Nullable<String> country) {
+            if (country.isNull()) {
+                this.country = null;
+            } else if (country.isEmpty()) {
+                this.country = Optional.empty();
+            } else {
+                this.country = Optional.of(country.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>The floor, if applicable.</p>
+         */
+        @JsonSetter(value = "floor", nulls = Nulls.SKIP)
+        public Builder floor(Optional<String> floor) {
+            this.floor = floor;
+            return this;
+        }
+
+        public Builder floor(String floor) {
+            this.floor = Optional.ofNullable(floor);
+            return this;
+        }
+
+        public Builder floor(Nullable<String> floor) {
+            if (floor.isNull()) {
+                this.floor = null;
+            } else if (floor.isEmpty()) {
+                this.floor = Optional.empty();
+            } else {
+                this.floor = Optional.of(floor.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>The suite or apartment number, if applicable.</p>
+         */
+        @JsonSetter(value = "suiteApartNumber", nulls = Nulls.SKIP)
+        public Builder suiteApartNumber(Optional<String> suiteApartNumber) {
+            this.suiteApartNumber = suiteApartNumber;
+            return this;
+        }
+
+        public Builder suiteApartNumber(String suiteApartNumber) {
+            this.suiteApartNumber = Optional.ofNullable(suiteApartNumber);
+            return this;
+        }
+
+        public Builder suiteApartNumber(Nullable<String> suiteApartNumber) {
+            if (suiteApartNumber.isNull()) {
+                this.suiteApartNumber = null;
+            } else if (suiteApartNumber.isEmpty()) {
+                this.suiteApartNumber = Optional.empty();
+            } else {
+                this.suiteApartNumber = Optional.of(suiteApartNumber.get());
+            }
+            return this;
+        }
+
         public BusinessAddressResponse build() {
             return new BusinessAddressResponse(
-                    links,
                     businessAddressReference,
                     type,
                     location,
@@ -638,13 +626,11 @@ public final class BusinessAddressResponse {
                     additionalProperties);
         }
 
-        @java.lang.Override
         public Builder additionalProperty(String key, Object value) {
             this.additionalProperties.put(key, value);
             return this;
         }
 
-        @java.lang.Override
         public Builder additionalProperties(Map<String, Object> additionalProperties) {
             this.additionalProperties.putAll(additionalProperties);
             return this;

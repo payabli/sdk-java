@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import io.github.payabli.api.core.ObjectMappers;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -41,6 +42,8 @@ public final class CreatePaypointWithInlineBusiness implements IPaypointWritable
 
     private final Optional<Map<String, Object>> customData;
 
+    private final Optional<List<PaypointAddressRequest>> addresses;
+
     private final CreateBusinessRequest business;
 
     private final Map<String, Object> additionalProperties;
@@ -56,6 +59,7 @@ public final class CreatePaypointWithInlineBusiness implements IPaypointWritable
             Optional<String> timezone,
             Optional<String> externalId,
             Optional<Map<String, Object>> customData,
+            Optional<List<PaypointAddressRequest>> addresses,
             CreateBusinessRequest business,
             Map<String, Object> additionalProperties) {
         this.parentPaypointReference = parentPaypointReference;
@@ -68,6 +72,7 @@ public final class CreatePaypointWithInlineBusiness implements IPaypointWritable
         this.timezone = timezone;
         this.externalId = externalId;
         this.customData = customData;
+        this.addresses = addresses;
         this.business = business;
         this.additionalProperties = additionalProperties;
     }
@@ -163,6 +168,19 @@ public final class CreatePaypointWithInlineBusiness implements IPaypointWritable
     }
 
     /**
+     * @return The location's own addresses, such as the <code>physical</code> address where it
+     * operates. Same shape and rules as
+     * <a href="/developers/api-reference/paypoints/replace-paypoint-addresses">Replace a paypoint's addresses</a>.
+     * A location without its own <code>physical</code> address uses the business's
+     * legal address.
+     */
+    @JsonProperty("addresses")
+    @java.lang.Override
+    public Optional<List<PaypointAddressRequest>> getAddresses() {
+        return addresses;
+    }
+
+    /**
      * @return The business to create inline and back the paypoint with.
      */
     @JsonProperty("business")
@@ -192,6 +210,7 @@ public final class CreatePaypointWithInlineBusiness implements IPaypointWritable
                 && timezone.equals(other.timezone)
                 && externalId.equals(other.externalId)
                 && customData.equals(other.customData)
+                && addresses.equals(other.addresses)
                 && business.equals(other.business);
     }
 
@@ -208,6 +227,7 @@ public final class CreatePaypointWithInlineBusiness implements IPaypointWritable
                 this.timezone,
                 this.externalId,
                 this.customData,
+                this.addresses,
                 this.business);
     }
 
@@ -305,6 +325,17 @@ public final class CreatePaypointWithInlineBusiness implements IPaypointWritable
         _FinalStage customData(Optional<Map<String, Object>> customData);
 
         _FinalStage customData(Map<String, Object> customData);
+
+        /**
+         * <p>The location's own addresses, such as the <code>physical</code> address where it
+         * operates. Same shape and rules as
+         * <a href="/developers/api-reference/paypoints/replace-paypoint-addresses">Replace a paypoint's addresses</a>.
+         * A location without its own <code>physical</code> address uses the business's
+         * legal address.</p>
+         */
+        _FinalStage addresses(Optional<List<PaypointAddressRequest>> addresses);
+
+        _FinalStage addresses(List<PaypointAddressRequest> addresses);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -312,6 +343,8 @@ public final class CreatePaypointWithInlineBusiness implements IPaypointWritable
         private String doingBusinessAs;
 
         private CreateBusinessRequest business;
+
+        private Optional<List<PaypointAddressRequest>> addresses = Optional.empty();
 
         private Optional<Map<String, Object>> customData = Optional.empty();
 
@@ -348,6 +381,7 @@ public final class CreatePaypointWithInlineBusiness implements IPaypointWritable
             timezone(other.getTimezone());
             externalId(other.getExternalId());
             customData(other.getCustomData());
+            addresses(other.getAddresses());
             business(other.getBusiness());
             return this;
         }
@@ -371,6 +405,34 @@ public final class CreatePaypointWithInlineBusiness implements IPaypointWritable
         @JsonSetter("business")
         public _FinalStage business(@NotNull CreateBusinessRequest business) {
             this.business = Objects.requireNonNull(business, "business must not be null");
+            return this;
+        }
+
+        /**
+         * <p>The location's own addresses, such as the <code>physical</code> address where it
+         * operates. Same shape and rules as
+         * <a href="/developers/api-reference/paypoints/replace-paypoint-addresses">Replace a paypoint's addresses</a>.
+         * A location without its own <code>physical</code> address uses the business's
+         * legal address.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage addresses(List<PaypointAddressRequest> addresses) {
+            this.addresses = Optional.ofNullable(addresses);
+            return this;
+        }
+
+        /**
+         * <p>The location's own addresses, such as the <code>physical</code> address where it
+         * operates. Same shape and rules as
+         * <a href="/developers/api-reference/paypoints/replace-paypoint-addresses">Replace a paypoint's addresses</a>.
+         * A location without its own <code>physical</code> address uses the business's
+         * legal address.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "addresses", nulls = Nulls.SKIP)
+        public _FinalStage addresses(Optional<List<PaypointAddressRequest>> addresses) {
+            this.addresses = addresses;
             return this;
         }
 
@@ -567,6 +629,7 @@ public final class CreatePaypointWithInlineBusiness implements IPaypointWritable
                     timezone,
                     externalId,
                     customData,
+                    addresses,
                     business,
                     additionalProperties);
         }

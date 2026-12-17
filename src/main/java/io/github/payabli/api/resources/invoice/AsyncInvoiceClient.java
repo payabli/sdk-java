@@ -69,14 +69,14 @@ public class AsyncInvoiceClient {
     }
 
     /**
-     * Retrieves a file attached to an invoice.
+     * Retrieves a file attached to an invoice. A public API token or a temporary token gets HTTP <code>403 Forbidden</code> with no file. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public CompletableFuture<FileContent> getAttachedFileFromInvoice(int idInvoice, String filename) {
         return this.rawClient.getAttachedFileFromInvoice(idInvoice, filename).thenApply(response -> response.body());
     }
 
     /**
-     * Retrieves a file attached to an invoice.
+     * Retrieves a file attached to an invoice. A public API token or a temporary token gets HTTP <code>403 Forbidden</code> with no file. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public CompletableFuture<FileContent> getAttachedFileFromInvoice(
             int idInvoice, String filename, RequestOptions requestOptions) {
@@ -86,7 +86,7 @@ public class AsyncInvoiceClient {
     }
 
     /**
-     * Retrieves a file attached to an invoice.
+     * Retrieves a file attached to an invoice. A public API token or a temporary token gets HTTP <code>403 Forbidden</code> with no file. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public CompletableFuture<FileContent> getAttachedFileFromInvoice(
             int idInvoice, String filename, GetAttachedFileFromInvoiceRequest request) {
@@ -96,7 +96,7 @@ public class AsyncInvoiceClient {
     }
 
     /**
-     * Retrieves a file attached to an invoice.
+     * Retrieves a file attached to an invoice. A public API token or a temporary token gets HTTP <code>403 Forbidden</code> with no file. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public CompletableFuture<FileContent> getAttachedFileFromInvoice(
             int idInvoice, String filename, GetAttachedFileFromInvoiceRequest request, RequestOptions requestOptions) {
@@ -123,14 +123,14 @@ public class AsyncInvoiceClient {
     }
 
     /**
-     * Retrieves a single invoice by ID.
+     * Retrieves a single invoice by ID. With a public API token or a temporary token, personal fields return <code>null</code>. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public CompletableFuture<GetInvoiceRecord> getInvoice(int idInvoice) {
         return this.rawClient.getInvoice(idInvoice).thenApply(response -> response.body());
     }
 
     /**
-     * Retrieves a single invoice by ID.
+     * Retrieves a single invoice by ID. With a public API token or a temporary token, personal fields return <code>null</code>. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public CompletableFuture<GetInvoiceRecord> getInvoice(int idInvoice, RequestOptions requestOptions) {
         return this.rawClient.getInvoice(idInvoice, requestOptions).thenApply(response -> response.body());

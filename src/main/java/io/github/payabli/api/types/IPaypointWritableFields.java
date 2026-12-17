@@ -3,6 +3,7 @@
  */
 package io.github.payabli.api.types;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -26,4 +27,6 @@ public interface IPaypointWritableFields {
     Optional<String> getExternalId();
 
     Optional<Map<String, Object>> getCustomData();
+
+    Optional<List<PaypointAddressRequest>> getAddresses();
 }

@@ -31,6 +31,8 @@ public final class RequestOutAuthorize {
 
     private final Optional<Boolean> sameDayAch;
 
+    private final Optional<Boolean> updateVendorPaymentMethod;
+
     private final AuthorizePayoutBody body;
 
     private final Map<String, Object> additionalProperties;
@@ -40,12 +42,14 @@ public final class RequestOutAuthorize {
             Optional<Boolean> allowDuplicatedBills,
             Optional<Boolean> doNotCreateBills,
             Optional<Boolean> sameDayAch,
+            Optional<Boolean> updateVendorPaymentMethod,
             AuthorizePayoutBody body,
             Map<String, Object> additionalProperties) {
         this.idempotencyKey = idempotencyKey;
         this.allowDuplicatedBills = allowDuplicatedBills;
         this.doNotCreateBills = doNotCreateBills;
         this.sameDayAch = sameDayAch;
+        this.updateVendorPaymentMethod = updateVendorPaymentMethod;
         this.body = body;
         this.additionalProperties = additionalProperties;
     }
@@ -83,6 +87,14 @@ public final class RequestOutAuthorize {
         return sameDayAch;
     }
 
+    /**
+     * @return When <code>true</code>, Payabli sets the vendor's preferred payment method (<code>PaymentMethod</code>) to the method used in this payout. It doesn't change the vendor's default stored method.
+     */
+    @JsonProperty("updateVendorPaymentMethod")
+    public Optional<Boolean> getUpdateVendorPaymentMethod() {
+        return updateVendorPaymentMethod;
+    }
+
     @JsonProperty("body")
     public AuthorizePayoutBody getBody() {
         return body;
@@ -104,13 +116,19 @@ public final class RequestOutAuthorize {
                 && allowDuplicatedBills.equals(other.allowDuplicatedBills)
                 && doNotCreateBills.equals(other.doNotCreateBills)
                 && sameDayAch.equals(other.sameDayAch)
+                && updateVendorPaymentMethod.equals(other.updateVendorPaymentMethod)
                 && body.equals(other.body);
     }
 
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
-                this.idempotencyKey, this.allowDuplicatedBills, this.doNotCreateBills, this.sameDayAch, this.body);
+                this.idempotencyKey,
+                this.allowDuplicatedBills,
+                this.doNotCreateBills,
+                this.sameDayAch,
+                this.updateVendorPaymentMethod,
+                this.body);
     }
 
     @java.lang.Override
@@ -163,11 +181,20 @@ public final class RequestOutAuthorize {
         _FinalStage sameDayAch(Optional<Boolean> sameDayAch);
 
         _FinalStage sameDayAch(Boolean sameDayAch);
+
+        /**
+         * <p>When <code>true</code>, Payabli sets the vendor's preferred payment method (<code>PaymentMethod</code>) to the method used in this payout. It doesn't change the vendor's default stored method.</p>
+         */
+        _FinalStage updateVendorPaymentMethod(Optional<Boolean> updateVendorPaymentMethod);
+
+        _FinalStage updateVendorPaymentMethod(Boolean updateVendorPaymentMethod);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements BodyStage, _FinalStage {
         private AuthorizePayoutBody body;
+
+        private Optional<Boolean> updateVendorPaymentMethod = Optional.empty();
 
         private Optional<Boolean> sameDayAch = Optional.empty();
 
@@ -188,6 +215,7 @@ public final class RequestOutAuthorize {
             allowDuplicatedBills(other.getAllowDuplicatedBills());
             doNotCreateBills(other.getDoNotCreateBills());
             sameDayAch(other.getSameDayAch());
+            updateVendorPaymentMethod(other.getUpdateVendorPaymentMethod());
             body(other.getBody());
             return this;
         }
@@ -196,6 +224,26 @@ public final class RequestOutAuthorize {
         @JsonSetter("body")
         public _FinalStage body(@NotNull AuthorizePayoutBody body) {
             this.body = Objects.requireNonNull(body, "body must not be null");
+            return this;
+        }
+
+        /**
+         * <p>When <code>true</code>, Payabli sets the vendor's preferred payment method (<code>PaymentMethod</code>) to the method used in this payout. It doesn't change the vendor's default stored method.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updateVendorPaymentMethod(Boolean updateVendorPaymentMethod) {
+            this.updateVendorPaymentMethod = Optional.ofNullable(updateVendorPaymentMethod);
+            return this;
+        }
+
+        /**
+         * <p>When <code>true</code>, Payabli sets the vendor's preferred payment method (<code>PaymentMethod</code>) to the method used in this payout. It doesn't change the vendor's default stored method.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updateVendorPaymentMethod", nulls = Nulls.SKIP)
+        public _FinalStage updateVendorPaymentMethod(Optional<Boolean> updateVendorPaymentMethod) {
+            this.updateVendorPaymentMethod = updateVendorPaymentMethod;
             return this;
         }
 
@@ -283,7 +331,13 @@ public final class RequestOutAuthorize {
         @java.lang.Override
         public RequestOutAuthorize build() {
             return new RequestOutAuthorize(
-                    idempotencyKey, allowDuplicatedBills, doNotCreateBills, sameDayAch, body, additionalProperties);
+                    idempotencyKey,
+                    allowDuplicatedBills,
+                    doNotCreateBills,
+                    sameDayAch,
+                    updateVendorPaymentMethod,
+                    body,
+                    additionalProperties);
         }
 
         @java.lang.Override

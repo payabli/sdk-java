@@ -103,6 +103,7 @@ public final class ListPayoutSubscriptionsOrgRequest {
      * <li><code>orgName</code> (ne, eq, ct, nct, nin, in)</li>
      * <li><code>parentOrgId</code> (ne, eq, nin, in)</li>
      * <li><code>subscriptionId</code> (eq, ne)</li>
+     * <li><code>billId</code> (eq, ne)</li>
      * <li><code>orderDescription</code> (ct, nct)</li>
      * <li><code>cycles</code> (eq, ne, gt, ge, lt, le)</li>
      * <li><code>leftcycles</code> (eq, ne, gt, ge, lt, le)</li>
@@ -278,6 +279,7 @@ public final class ListPayoutSubscriptionsOrgRequest {
          * <li><code>orgName</code> (ne, eq, ct, nct, nin, in)</li>
          * <li><code>parentOrgId</code> (ne, eq, nin, in)</li>
          * <li><code>subscriptionId</code> (eq, ne)</li>
+         * <li><code>billId</code> (eq, ne)</li>
          * <li><code>orderDescription</code> (ct, nct)</li>
          * <li><code>cycles</code> (eq, ne, gt, ge, lt, le)</li>
          * <li><code>leftcycles</code> (eq, ne, gt, ge, lt, le)</li>

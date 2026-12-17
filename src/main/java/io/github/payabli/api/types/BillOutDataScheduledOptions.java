@@ -30,7 +30,9 @@ public final class BillOutDataScheduledOptions {
     }
 
     /**
-     * @return The ID of the stored payment method to use for the bill.
+     * @return The ID of the stored payment method that the recurring bill's
+     * autopay uses. When it's not sent, the autopay uses the vendor's
+     * preferred payment method.
      */
     @JsonProperty("storedMethodId")
     public Optional<String> getStoredMethodId() {
@@ -81,7 +83,9 @@ public final class BillOutDataScheduledOptions {
         }
 
         /**
-         * <p>The ID of the stored payment method to use for the bill.</p>
+         * <p>The ID of the stored payment method that the recurring bill's
+         * autopay uses. When it's not sent, the autopay uses the vendor's
+         * preferred payment method.</p>
          */
         @JsonSetter(value = "storedMethodId", nulls = Nulls.SKIP)
         public Builder storedMethodId(Optional<String> storedMethodId) {

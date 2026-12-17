@@ -62,14 +62,14 @@ public class CustomerClient {
     }
 
     /**
-     * Retrieves a customer's record and details.
+     * Retrieves a customer's record and details. With a public API token or a temporary token, personal fields return <code>null</code>. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public CustomerQueryRecords getCustomer(int customerId) {
         return this.rawClient.getCustomer(customerId).body();
     }
 
     /**
-     * Retrieves a customer's record and details.
+     * Retrieves a customer's record and details. With a public API token or a temporary token, personal fields return <code>null</code>. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public CustomerQueryRecords getCustomer(int customerId, RequestOptions requestOptions) {
         return this.rawClient.getCustomer(customerId, requestOptions).body();

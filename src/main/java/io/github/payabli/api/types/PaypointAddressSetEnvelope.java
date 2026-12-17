@@ -21,23 +21,23 @@ import java.util.Objects;
 import java.util.Optional;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
-@JsonDeserialize(builder = BusinessAddressDeletedEnvelope.Builder.class)
-public final class BusinessAddressDeletedEnvelope {
+@JsonDeserialize(builder = PaypointAddressSetEnvelope.Builder.class)
+public final class PaypointAddressSetEnvelope {
     private final boolean success;
 
     private final Optional<String> message;
 
     private final Optional<String> traceId;
 
-    private final Optional<BusinessAddressDeletedResponse> data;
+    private final Optional<PaypointAddressSetResponse> data;
 
     private final Map<String, Object> additionalProperties;
 
-    private BusinessAddressDeletedEnvelope(
+    private PaypointAddressSetEnvelope(
             boolean success,
             Optional<String> message,
             Optional<String> traceId,
-            Optional<BusinessAddressDeletedResponse> data,
+            Optional<PaypointAddressSetResponse> data,
             Map<String, Object> additionalProperties) {
         this.success = success;
         this.message = message;
@@ -77,10 +77,10 @@ public final class BusinessAddressDeletedEnvelope {
     }
 
     /**
-     * @return The removed business address.
+     * @return The location's addresses.
      */
     @JsonIgnore
-    public Optional<BusinessAddressDeletedResponse> getData() {
+    public Optional<PaypointAddressSetResponse> getData() {
         if (data == null) {
             return Optional.empty();
         }
@@ -101,14 +101,14 @@ public final class BusinessAddressDeletedEnvelope {
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("data")
-    private Optional<BusinessAddressDeletedResponse> _getData() {
+    private Optional<PaypointAddressSetResponse> _getData() {
         return data;
     }
 
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
-        return other instanceof BusinessAddressDeletedEnvelope && equalTo((BusinessAddressDeletedEnvelope) other);
+        return other instanceof PaypointAddressSetEnvelope && equalTo((PaypointAddressSetEnvelope) other);
     }
 
     @JsonAnyGetter
@@ -116,7 +116,7 @@ public final class BusinessAddressDeletedEnvelope {
         return this.additionalProperties;
     }
 
-    private boolean equalTo(BusinessAddressDeletedEnvelope other) {
+    private boolean equalTo(PaypointAddressSetEnvelope other) {
         return success == other.success
                 && message.equals(other.message)
                 && traceId.equals(other.traceId)
@@ -143,11 +143,11 @@ public final class BusinessAddressDeletedEnvelope {
          */
         _FinalStage success(boolean success);
 
-        Builder from(BusinessAddressDeletedEnvelope other);
+        Builder from(PaypointAddressSetEnvelope other);
     }
 
     public interface _FinalStage {
-        BusinessAddressDeletedEnvelope build();
+        PaypointAddressSetEnvelope build();
 
         _FinalStage additionalProperty(String key, Object value);
 
@@ -172,20 +172,20 @@ public final class BusinessAddressDeletedEnvelope {
         _FinalStage traceId(Nullable<String> traceId);
 
         /**
-         * <p>The removed business address.</p>
+         * <p>The location's addresses.</p>
          */
-        _FinalStage data(Optional<BusinessAddressDeletedResponse> data);
+        _FinalStage data(Optional<PaypointAddressSetResponse> data);
 
-        _FinalStage data(BusinessAddressDeletedResponse data);
+        _FinalStage data(PaypointAddressSetResponse data);
 
-        _FinalStage data(Nullable<BusinessAddressDeletedResponse> data);
+        _FinalStage data(Nullable<PaypointAddressSetResponse> data);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements SuccessStage, _FinalStage {
         private boolean success;
 
-        private Optional<BusinessAddressDeletedResponse> data = Optional.empty();
+        private Optional<PaypointAddressSetResponse> data = Optional.empty();
 
         private Optional<String> traceId = Optional.empty();
 
@@ -197,7 +197,7 @@ public final class BusinessAddressDeletedEnvelope {
         private Builder() {}
 
         @java.lang.Override
-        public Builder from(BusinessAddressDeletedEnvelope other) {
+        public Builder from(PaypointAddressSetEnvelope other) {
             success(other.getSuccess());
             message(other.getMessage());
             traceId(other.getTraceId());
@@ -217,11 +217,11 @@ public final class BusinessAddressDeletedEnvelope {
         }
 
         /**
-         * <p>The removed business address.</p>
+         * <p>The location's addresses.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage data(Nullable<BusinessAddressDeletedResponse> data) {
+        public _FinalStage data(Nullable<PaypointAddressSetResponse> data) {
             if (data.isNull()) {
                 this.data = null;
             } else if (data.isEmpty()) {
@@ -233,21 +233,21 @@ public final class BusinessAddressDeletedEnvelope {
         }
 
         /**
-         * <p>The removed business address.</p>
+         * <p>The location's addresses.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage data(BusinessAddressDeletedResponse data) {
+        public _FinalStage data(PaypointAddressSetResponse data) {
             this.data = Optional.ofNullable(data);
             return this;
         }
 
         /**
-         * <p>The removed business address.</p>
+         * <p>The location's addresses.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "data", nulls = Nulls.SKIP)
-        public _FinalStage data(Optional<BusinessAddressDeletedResponse> data) {
+        public _FinalStage data(Optional<PaypointAddressSetResponse> data) {
             this.data = data;
             return this;
         }
@@ -325,8 +325,8 @@ public final class BusinessAddressDeletedEnvelope {
         }
 
         @java.lang.Override
-        public BusinessAddressDeletedEnvelope build() {
-            return new BusinessAddressDeletedEnvelope(success, message, traceId, data, additionalProperties);
+        public PaypointAddressSetEnvelope build() {
+            return new PaypointAddressSetEnvelope(success, message, traceId, data, additionalProperties);
         }
 
         @java.lang.Override

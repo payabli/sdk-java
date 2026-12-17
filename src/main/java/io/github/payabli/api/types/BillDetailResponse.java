@@ -209,7 +209,7 @@ public final class BillDetailResponse {
     }
 
     /**
-     * @return Object referencing to paper check image.
+     * @return Object referencing the paper check image. <code>furl</code> is a Payabli-hosted link to the image. Downloading it requires an authenticated request from a caller with access to the payout's paypoint. You can also retrieve the image with <a href="/developers/api-reference/moneyout/get-payout-check-image">Get payout check image</a> using <code>filename</code>.
      */
     @JsonProperty("CheckData")
     public Optional<FileContent> getCheckData() {
@@ -353,7 +353,7 @@ public final class BillDetailResponse {
      * |--------|-----|-------------|---------|
      * | <strong>Authorized</strong> | 11 | A payout is authorized. These are queued payouts, and nothing happens with them until they're captured. | Authorized |
      * | <strong>Captured</strong> | 1 | A payout is captured and is now part of the batch for payout. | Captured |
-     * | <strong>Canceled</strong> | 0 | An authorized payout has been canceled. A captured payout can be canceled before batch close at 5 PM ET. | Cancelled |
+     * | <strong>Canceled</strong> | 0 | An authorized payout has been canceled. For on-demand payouts, a captured payout can be canceled before batch close at 9 PM ET. For managed payables, see <a href="/guides/pay-out-managed-payables-overview#canceling-payments">Canceling payments</a>. | Cancelled |
      * | <strong>Processing</strong> | 2 | A payout is being processed. | Waiting funds, Funded, Pending (payment type is pending), Generating check |
      * | <strong>Processed</strong> | 3 | A payment method is defined for the vendor, and the payout has been sent to the recipient. | Open (vCard issued, ACH sent, check generated but not yet cashed), Processed (Payment Type is no longer pending), Reissued, Returned, Errored |
      * | <strong>OnHold</strong> | 4 | A payout has been placed on hold and requires review before proceeding. | OnHold |
@@ -759,7 +759,7 @@ public final class BillDetailResponse {
         }
 
         /**
-         * <p>Object referencing to paper check image.</p>
+         * <p>Object referencing the paper check image. <code>furl</code> is a Payabli-hosted link to the image. Downloading it requires an authenticated request from a caller with access to the payout's paypoint. You can also retrieve the image with <a href="/developers/api-reference/moneyout/get-payout-check-image">Get payout check image</a> using <code>filename</code>.</p>
          */
         @JsonSetter(value = "CheckData", nulls = Nulls.SKIP)
         public Builder checkData(Optional<FileContent> checkData) {
@@ -1029,7 +1029,7 @@ public final class BillDetailResponse {
          * |--------|-----|-------------|---------|
          * | <strong>Authorized</strong> | 11 | A payout is authorized. These are queued payouts, and nothing happens with them until they're captured. | Authorized |
          * | <strong>Captured</strong> | 1 | A payout is captured and is now part of the batch for payout. | Captured |
-         * | <strong>Canceled</strong> | 0 | An authorized payout has been canceled. A captured payout can be canceled before batch close at 5 PM ET. | Cancelled |
+         * | <strong>Canceled</strong> | 0 | An authorized payout has been canceled. For on-demand payouts, a captured payout can be canceled before batch close at 9 PM ET. For managed payables, see <a href="/guides/pay-out-managed-payables-overview#canceling-payments">Canceling payments</a>. | Cancelled |
          * | <strong>Processing</strong> | 2 | A payout is being processed. | Waiting funds, Funded, Pending (payment type is pending), Generating check |
          * | <strong>Processed</strong> | 3 | A payment method is defined for the vendor, and the payout has been sent to the recipient. | Open (vCard issued, ACH sent, check generated but not yet cashed), Processed (Payment Type is no longer pending), Reissued, Returned, Errored |
          * | <strong>OnHold</strong> | 4 | A payout has been placed on hold and requires review before proceeding. | OnHold |

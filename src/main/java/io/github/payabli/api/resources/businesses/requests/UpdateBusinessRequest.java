@@ -14,8 +14,8 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import io.github.payabli.api.core.ObjectMappers;
 import io.github.payabli.api.resources.businesses.types.UpdateBusinessRequestLegalStructure;
 import io.github.payabli.api.resources.businesses.types.UpdateBusinessRequestOperatingSeasonsItem;
-import io.github.payabli.api.types.BusinessAddress;
 import io.github.payabli.api.types.BusinessPaymentMethod;
+import io.github.payabli.api.types.LegalAddressUpdate;
 import io.github.payabli.api.types.PayoutMetrics;
 import io.github.payabli.api.types.ProcessingMetrics;
 import java.time.OffsetDateTime;
@@ -60,7 +60,7 @@ public final class UpdateBusinessRequest {
 
     private final Optional<List<UpdateBusinessRequestOperatingSeasonsItem>> operatingSeasons;
 
-    private final Optional<List<BusinessAddress>> addressDetails;
+    private final Optional<LegalAddressUpdate> legalAddress;
 
     private final Optional<List<BusinessPaymentMethod>> paymentMethods;
 
@@ -99,7 +99,7 @@ public final class UpdateBusinessRequest {
             Optional<List<String>> phone,
             Optional<List<String>> emails,
             Optional<List<UpdateBusinessRequestOperatingSeasonsItem>> operatingSeasons,
-            Optional<List<BusinessAddress>> addressDetails,
+            Optional<LegalAddressUpdate> legalAddress,
             Optional<List<BusinessPaymentMethod>> paymentMethods,
             Optional<Map<String, Object>> customData,
             Optional<Boolean> isForeignOwned,
@@ -126,7 +126,7 @@ public final class UpdateBusinessRequest {
         this.phone = phone;
         this.emails = emails;
         this.operatingSeasons = operatingSeasons;
-        this.addressDetails = addressDetails;
+        this.legalAddress = legalAddress;
         this.paymentMethods = paymentMethods;
         this.customData = customData;
         this.isForeignOwned = isForeignOwned;
@@ -268,14 +268,14 @@ public final class UpdateBusinessRequest {
     }
 
     /**
-     * @return A non-empty <code>addressDetails</code> is rejected on update. Manage a business's
-     * addresses through the <code>/v2/businesses/{businessReference}/addresses</code>
-     * endpoints instead. An omitted field or an empty array is accepted as
-     * &quot;no address change requested.&quot;
+     * @return Changes to the business's legal address. Send only the parts you
+     * want to change, and Payabli merges them over the stored legal
+     * address. A request that sends <code>addressDetails</code> returns <code>400</code>. An
+     * explicit <code>&quot;addressDetails&quot;: null</code> is accepted.
      */
-    @JsonProperty("addressDetails")
-    public Optional<List<BusinessAddress>> getAddressDetails() {
-        return addressDetails;
+    @JsonProperty("legalAddress")
+    public Optional<LegalAddressUpdate> getLegalAddress() {
+        return legalAddress;
     }
 
     /**
@@ -384,7 +384,7 @@ public final class UpdateBusinessRequest {
                 && phone.equals(other.phone)
                 && emails.equals(other.emails)
                 && operatingSeasons.equals(other.operatingSeasons)
-                && addressDetails.equals(other.addressDetails)
+                && legalAddress.equals(other.legalAddress)
                 && paymentMethods.equals(other.paymentMethods)
                 && customData.equals(other.customData)
                 && isForeignOwned.equals(other.isForeignOwned)
@@ -415,7 +415,7 @@ public final class UpdateBusinessRequest {
                 this.phone,
                 this.emails,
                 this.operatingSeasons,
-                this.addressDetails,
+                this.legalAddress,
                 this.paymentMethods,
                 this.customData,
                 this.isForeignOwned,
@@ -470,7 +470,7 @@ public final class UpdateBusinessRequest {
 
         private Optional<List<UpdateBusinessRequestOperatingSeasonsItem>> operatingSeasons = Optional.empty();
 
-        private Optional<List<BusinessAddress>> addressDetails = Optional.empty();
+        private Optional<LegalAddressUpdate> legalAddress = Optional.empty();
 
         private Optional<List<BusinessPaymentMethod>> paymentMethods = Optional.empty();
 
@@ -512,7 +512,7 @@ public final class UpdateBusinessRequest {
             phone(other.getPhone());
             emails(other.getEmails());
             operatingSeasons(other.getOperatingSeasons());
-            addressDetails(other.getAddressDetails());
+            legalAddress(other.getLegalAddress());
             paymentMethods(other.getPaymentMethods());
             customData(other.getCustomData());
             isForeignOwned(other.getIsForeignOwned());
@@ -750,19 +750,19 @@ public final class UpdateBusinessRequest {
         }
 
         /**
-         * <p>A non-empty <code>addressDetails</code> is rejected on update. Manage a business's
-         * addresses through the <code>/v2/businesses/{businessReference}/addresses</code>
-         * endpoints instead. An omitted field or an empty array is accepted as
-         * &quot;no address change requested.&quot;</p>
+         * <p>Changes to the business's legal address. Send only the parts you
+         * want to change, and Payabli merges them over the stored legal
+         * address. A request that sends <code>addressDetails</code> returns <code>400</code>. An
+         * explicit <code>&quot;addressDetails&quot;: null</code> is accepted.</p>
          */
-        @JsonSetter(value = "addressDetails", nulls = Nulls.SKIP)
-        public Builder addressDetails(Optional<List<BusinessAddress>> addressDetails) {
-            this.addressDetails = addressDetails;
+        @JsonSetter(value = "legalAddress", nulls = Nulls.SKIP)
+        public Builder legalAddress(Optional<LegalAddressUpdate> legalAddress) {
+            this.legalAddress = legalAddress;
             return this;
         }
 
-        public Builder addressDetails(List<BusinessAddress> addressDetails) {
-            this.addressDetails = Optional.ofNullable(addressDetails);
+        public Builder legalAddress(LegalAddressUpdate legalAddress) {
+            this.legalAddress = Optional.ofNullable(legalAddress);
             return this;
         }
 
@@ -916,7 +916,7 @@ public final class UpdateBusinessRequest {
                     phone,
                     emails,
                     operatingSeasons,
-                    addressDetails,
+                    legalAddress,
                     paymentMethods,
                     customData,
                     isForeignOwned,

@@ -44,14 +44,14 @@ public class RawSubscriptionClient {
     }
 
     /**
-     * Retrieves a single subscription's details.
+     * Retrieves a single subscription's details. With a public API token or a temporary token, personal fields return <code>null</code>. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public PayabliApiClientHttpResponse<SubscriptionQueryRecords> getSubscription(int subId) {
         return getSubscription(subId, null);
     }
 
     /**
-     * Retrieves a single subscription's details.
+     * Retrieves a single subscription's details. With a public API token or a temporary token, personal fields return <code>null</code>. See <a href="/developers/api-tokens#personal-data-and-public-or-temporary-tokens">API tokens</a>.
      */
     public PayabliApiClientHttpResponse<SubscriptionQueryRecords> getSubscription(
             int subId, RequestOptions requestOptions) {
@@ -102,8 +102,7 @@ public class RawSubscriptionClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -127,6 +126,7 @@ public class RawSubscriptionClient {
 
     /**
      * Updates a subscription's details.
+     * <p>Any update that doesn't send <code>setPause: true</code> resumes a paused subscription. When you resume a subscription without <code>scheduleDetails</code> and its <code>NextDate</code> is today or earlier, Payabli moves <code>NextDate</code> forward by whole cycles until it's after today (UTC), and doesn't charge the skipped cycles. See <a href="/guides/pay-in-developer-subscriptions-manage#resume-a-subscription">Resume a subscription</a> for details.</p>
      */
     public PayabliApiClientHttpResponse<UpdateSubscriptionResponse> updateSubscription(int subId) {
         return updateSubscription(subId, RequestUpdateSchedule.builder().build());
@@ -134,6 +134,7 @@ public class RawSubscriptionClient {
 
     /**
      * Updates a subscription's details.
+     * <p>Any update that doesn't send <code>setPause: true</code> resumes a paused subscription. When you resume a subscription without <code>scheduleDetails</code> and its <code>NextDate</code> is today or earlier, Payabli moves <code>NextDate</code> forward by whole cycles until it's after today (UTC), and doesn't charge the skipped cycles. See <a href="/guides/pay-in-developer-subscriptions-manage#resume-a-subscription">Resume a subscription</a> for details.</p>
      */
     public PayabliApiClientHttpResponse<UpdateSubscriptionResponse> updateSubscription(
             int subId, RequestOptions requestOptions) {
@@ -142,6 +143,7 @@ public class RawSubscriptionClient {
 
     /**
      * Updates a subscription's details.
+     * <p>Any update that doesn't send <code>setPause: true</code> resumes a paused subscription. When you resume a subscription without <code>scheduleDetails</code> and its <code>NextDate</code> is today or earlier, Payabli moves <code>NextDate</code> forward by whole cycles until it's after today (UTC), and doesn't charge the skipped cycles. See <a href="/guides/pay-in-developer-subscriptions-manage#resume-a-subscription">Resume a subscription</a> for details.</p>
      */
     public PayabliApiClientHttpResponse<UpdateSubscriptionResponse> updateSubscription(
             int subId, RequestUpdateSchedule request) {
@@ -150,6 +152,7 @@ public class RawSubscriptionClient {
 
     /**
      * Updates a subscription's details.
+     * <p>Any update that doesn't send <code>setPause: true</code> resumes a paused subscription. When you resume a subscription without <code>scheduleDetails</code> and its <code>NextDate</code> is today or earlier, Payabli moves <code>NextDate</code> forward by whole cycles until it's after today (UTC), and doesn't charge the skipped cycles. See <a href="/guides/pay-in-developer-subscriptions-manage#resume-a-subscription">Resume a subscription</a> for details.</p>
      */
     public PayabliApiClientHttpResponse<UpdateSubscriptionResponse> updateSubscription(
             int subId, RequestUpdateSchedule request, RequestOptions requestOptions) {
@@ -200,6 +203,14 @@ public class RawSubscriptionClient {
                 return new PayabliApiClientHttpResponse<>(
                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, UpdateSubscriptionResponse.class),
                         response);
+            }
+            try {
+                if (response.code() == 400) {
+                    throw new BadRequestError(
+                            ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                }
+            } catch (JsonProcessingException ignored) {
+                // unable to map error response, throwing generic error
             }
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
             throw new PayabliApiClientApiException(
@@ -270,8 +281,7 @@ public class RawSubscriptionClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
@@ -384,8 +394,7 @@ public class RawSubscriptionClient {
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                     case 500:
                         throw new InternalServerError(
                                 ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);

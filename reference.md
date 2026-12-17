@@ -196,7 +196,18 @@ client.bill().getBill(285);
 <dl>
 <dd>
 
-Updates a bill by ID.
+Updates a bill by ID. Only unpaid bills with an Active status can be updated.
+
+When the bill is a recurring bill (`mode` is `1`), changing its total amount (`totalAmount`), due date, frequency, or end date also updates its autopay. Changing only `netAmount` doesn't change the autopay's amount. A paused autopay stays paused. Other changes, such as comments, don't affect the autopay. A schedule change needs a due date after today and an end date after the due date, or the request returns error `3211`. An end date that isn't after today returns error `3408`.
+
+Changing `mode` has these effects:
+
+- Setting `mode` to `1` creates the bill's autopay and removes the bill's own vendor links. If the bill is part of a vendor link that covers other payable bills, the request returns `400`. Delete that vendor link first.
+- Setting `mode` to `0` deletes the bill's autopay. Canceling the bill by setting `status` to `-99` also deletes it.
+
+You can't change the vendor of a recurring bill. Sending a different vendor returns `400`. To pay a different vendor, delete the bill and create a new one.
+
+If the autopay can't be updated, the request returns an error and the bill isn't saved. See [Recurring bills](/guides/pay-out-autopays-overview#recurring-bills).
 </dd>
 </dl>
 </dd>
@@ -266,6 +277,8 @@ client.bill().editBill(
 <dd>
 
 Deletes a bill by ID.
+
+When the bill is a recurring bill (`mode` is `1`), Payabli deletes its autopay first. If the autopay can't be deleted, the bill isn't deleted either.
 </dd>
 </dl>
 </dd>
@@ -1107,7 +1120,7 @@ client.customer().addCustomer(
 <dl>
 <dd>
 
-Retrieves a customer's record and details.
+Retrieves a customer's record and details. With a public API token or a temporary token, personal fields return `null`. See [API tokens](/developers/api-tokens#personal-data-and-public-or-temporary-tokens).
 </dd>
 </dl>
 </dd>
@@ -1909,7 +1922,7 @@ client.moneyIn().credit(
 <dl>
 <dd>
 
-Retrieve a processed transaction's details.
+Retrieve a processed transaction's details. With a public API token or a temporary token, personal fields return `null`. See [API tokens](/developers/api-tokens#personal-data-and-public-or-temporary-tokens).
 </dd>
 </dl>
 </dd>
@@ -3228,6 +3241,166 @@ client.token().createServerSideToken(
 </dl>
 </details>
 
+## Session
+<details><summary><code>client.session.initSession(entry, request) -> SessionInitResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Initializes an embedded component session with the specified
+configuration. Call it from your server right before you show the
+component, then send the response's `data` object to your page
+unchanged and pass it to the components SDK. See the
+[Embedded components overview](/guides/embedded-components-overview)
+for the full architecture.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.session().initSession(
+    "8cfec329267",
+    InitSessionRequest
+        .builder()
+        .entryPoint("8cfec329267")
+        .components(
+            Arrays.asList(
+                SessionComponent
+                    .builder()
+                    .type(SessionComponentType.PAYIN)
+                    .config(
+                        PayInSessionConfig
+                            .builder()
+                            .operation(PayInSessionConfigOperation.PAY)
+                            .methods(
+                                Optional.of(
+                                    Arrays.asList(PayInSessionConfigMethodsItem.CARD, PayInSessionConfigMethodsItem.ACH)
+                                )
+                            )
+                            .paymentDetails(
+                                PayInSessionPaymentDetails
+                                    .builder()
+                                    .totalAmount(25.0)
+                                    .currency(PayInSessionPaymentDetailsCurrency.USD)
+                                    .build()
+                            )
+                            .customerData(
+                                PayInSessionCustomerData
+                                    .builder()
+                                    .firstName("Jane")
+                                    .lastName("Doe")
+                                    .customerNumber("C-90010")
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .build()
+            )
+        )
+        .allowedParentOrigins(
+            Arrays.asList("https://checkout.example.com")
+        )
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**entry:** `String` 
+
+The entry name of the organization or paypoint that your API
+credentials belong to. This can differ from `entryPoint` in the
+request body, which identifies the paypoint that processes the
+payment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**components:** `List<SessionComponent>` 
+
+The embedded components to initialize in this session. A session
+can hold up to 20 components.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**entryPoint:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**allowedParentOrigins:** `List<String>` 
+
+The origins of the pages that can embed this session's components,
+such as `https://checkout.example.com`. The components don't render
+on any other origin.
+
+Each origin is a scheme and host, with an optional port and no path,
+query, or wildcard. Use `https`. For local development, plain `http`
+works only with a host on your own machine, such as
+`http://localhost:5173`. List up to 10 origins.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**theme:** `Optional<SessionTheme>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**metadata:** `Optional<Map<String, String>>` — Arbitrary key-value data to associate with the session.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Subscription
 <details><summary><code>client.subscription.getSubscription(subId) -> SubscriptionQueryRecords</code></summary>
 <dl>
@@ -3241,7 +3414,7 @@ client.token().createServerSideToken(
 <dl>
 <dd>
 
-Retrieves a single subscription's details.
+Retrieves a single subscription's details. With a public API token or a temporary token, personal fields return `null`. See [API tokens](/developers/api-tokens#personal-data-and-public-or-temporary-tokens).
 </dd>
 </dl>
 </dd>
@@ -3296,6 +3469,8 @@ client.subscription().getSubscription(231);
 <dd>
 
 Updates a subscription's details.
+
+Any update that doesn't send `setPause: true` resumes a paused subscription. When you resume a subscription without `scheduleDetails` and its `NextDate` is today or earlier, Payabli moves `NextDate` forward by whole cycles until it's after today (UTC), and doesn't charge the skipped cycles. See [Resume a subscription](/guides/pay-in-developer-subscriptions-manage#resume-a-subscription) for details.
 </dd>
 </dl>
 </dd>
@@ -3364,6 +3539,10 @@ client.subscription().updateSubscription(
 <dd>
 
 **setPause:** `Optional<Boolean>` 
+
+Send `true` to pause the subscription. No payments are processed while it's paused.
+
+Any update that doesn't send `setPause: true` resumes a paused subscription, including an update that only changes the payment method. When you resume a subscription without `scheduleDetails` and its `NextDate` is today or earlier, Payabli moves `NextDate` forward by whole cycles until it's after today (UTC). The skipped cycles aren't charged. Each one reduces `LeftCycles`, and `EndDate` doesn't change. If no cycle is left before `EndDate`, the request fails with `400 Bad Request` and the subscription stays paused. The `responseData.explanation` is `Subscription has no remaining cycles. Send scheduleDetails with a new schedule to resume it.`
     
 </dd>
 </dl>
@@ -3757,7 +3936,7 @@ client.invoice().addInvoice(
 <dl>
 <dd>
 
-Retrieves a file attached to an invoice.
+Retrieves a file attached to an invoice. A public API token or a temporary token gets HTTP `403 Forbidden` with no file. See [API tokens](/developers/api-tokens#personal-data-and-public-or-temporary-tokens).
 </dd>
 </dl>
 </dd>
@@ -3903,7 +4082,7 @@ in the `DocumentsRef.filelist` array returned by
 <dl>
 <dd>
 
-Retrieves a single invoice by ID.
+Retrieves a single invoice by ID. With a public API token or a temporary token, personal fields return `null`. See [API tokens](/developers/api-tokens#personal-data-and-public-or-temporary-tokens).
 </dd>
 </dl>
 </dd>
@@ -4975,6 +5154,8 @@ client.paymentLink().addPayLinkFromInvoice(
 <dd>
 
 Generates a payment link for a bill from the bill ID. The vendor receives a secure page where they can select their preferred payment method (ACH, virtual card, or check) and complete the payment.
+
+You can't generate a payment link for a recurring bill (`mode` is `1`), because its autopay pays it. The request returns `400`.
 </dd>
 </dl>
 </dd>
@@ -5127,6 +5308,25 @@ client.paymentLink().addPayLinkFromBill(
 <dl>
 <dd>
 
+**expirationDate:** `Optional<String>` 
+
+The date the payment link expires, in `YYYY-MM-DD` format. It must be
+after today (UTC), or the request fails with `Expiration date must be
+in the future.` The link expires at the start of that day, so a vendor can
+use it through the day before. To keep a link open through a given
+day, set `expirationDate` to the day after.
+
+If you leave it out and Payabli emails the link, Payabli sets the
+link to expire 30 days after the send. If
+you leave it out and Payabli never emails the link, the link doesn't
+expire.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **idempotencyKey:** `Optional<String>` — _Optional but recommended_ A unique ID that you can include to prevent duplicating objects or transactions in the case that a request is sent more than once. This key isn't generated in Payabli, you must generate it yourself. This key persists for 2 minutes. After 2 minutes, you can reuse the key if needed.
     
 </dd>
@@ -5159,7 +5359,13 @@ client.paymentLink().addPayLinkFromBill(
 <dl>
 <dd>
 
-Deletes a payment link by ID.
+Deletes a payment link by ID. Deleting is permanent.
+
+For a vendor payment link, deleting it also removes the link from its
+bill, if the bill is still active or approved, so you can create a new
+payment link for that bill. Sending `status: Deleted` to
+`PATCH /PaymentLink/out/{paylinkId}` does the same thing. To stop a
+vendor payment link but keep it on the bill, cancel it instead.
 </dd>
 </dl>
 </dd>
@@ -5424,6 +5630,19 @@ A payment link can be sent up to 5 times in 24 hours, counted from
 the first send. Sends through the send and push endpoints share this
 limit, and only sends that go out count toward it. Further sends
 return `429 Too Many Requests` until the 24-hour window ends.
+
+For a vendor payment link:
+
+- Payabli doesn't resend a link automatically. The link is emailed
+  only when you create it with `mail2` or call this endpoint.
+  `POST /PaymentLink/push/{payLinkId}` doesn't accept vendor payment
+  links.
+- You can't send an expired link. The request fails with `Payment
+  link is expired`. Reactivate the link with a new `expirationDate`
+  through `PATCH /PaymentLink/out/{paylinkId}`, then send it.
+- If the link has no expiration date, sending it sets the link to
+  expire 30 days after the send. Sending
+  doesn't change an expiration date that's still in the future.
 </dd>
 </dl>
 </dd>
@@ -5649,6 +5868,8 @@ client.paymentLink().updatePayLinkFromId(
 <dd>
 
 Generates a vendor payment link for a specific bill lot number. This allows you to pay all bills with the same lot number for a vendor with a single payment link.
+
+The link leaves out recurring bills (`mode` is `1`), because their autopays pay them.
 </dd>
 </dl>
 </dd>
@@ -5820,6 +6041,265 @@ client.paymentLink().addPayLinkFromBillLotNumber(
 <dl>
 <dd>
 
+**expirationDate:** `Optional<String>` 
+
+The date the payment link expires, in `YYYY-MM-DD` format. It must be
+after today (UTC), or the request fails with `Expiration date must be
+in the future.` The link expires at the start of that day, so a vendor can
+use it through the day before. To keep a link open through a given
+day, set `expirationDate` to the day after.
+
+If you leave it out and Payabli emails the link, Payabli sets the
+link to expire 30 days after the send. If
+you leave it out and Payabli never emails the link, the link doesn't
+expire.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `PaymentPageRequestBodyOut` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.paymentLink.addPayLinkFromBills(request) -> PayabliApiResponsePaymentLinks</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Generates one vendor payment link that pays 2 to 50 bills from the
+same vendor in one paypoint. The link amount is the sum of the bills'
+net amounts, and the vendor page lists the bills by due date.
+
+Every bill must be Active or Approved, have a net amount above 0, and
+not already be covered by another active vendor link. Recurring bills
+can't be part of a vendor link, and the vendor must be active. A bill
+whose earlier vendor link has the Expired status can be included.
+
+The request stops at the first rule a bill fails and returns HTTP
+`400`. Fewer than 2 or more than 50 distinct bill IDs, a recurring
+bill, and bills from different vendors return response code `0`. A
+bill that doesn't exist in the paypoint or isn't Active or Approved
+returns `3410`, an inactive vendor returns `3409`, and a bill already
+on another active link returns `3413`. The reason is in
+`responseData.explanation`.
+
+Payabli checks the bills again each time the link is opened or sent.
+If a bill was deleted or changed its status, amount, or vendor, moved
+to another vendor link, or became a recurring bill, both fail with
+response code `3411`. Undoing the change makes the link work again.
+Otherwise, delete the link and generate a new one.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.paymentLink().addPayLinkFromBills(
+    PayLinkDataMultipleBills
+        .builder()
+        .entryPoint("8cfec329267")
+        .body(
+            PaymentPageRequestBodyOut
+                .builder()
+                .contactUs(
+                    ContactElement
+                        .builder()
+                        .emailLabel("Email")
+                        .enabled(true)
+                        .header("Contact Us")
+                        .order(0)
+                        .paymentIcons(true)
+                        .phoneLabel("Phone")
+                        .build()
+                )
+                .logo(
+                    Element
+                        .builder()
+                        .enabled(true)
+                        .order(0)
+                        .build()
+                )
+                .messageBeforePaying(
+                    LabelElement
+                        .builder()
+                        .enabled(true)
+                        .label("Please review your payment details")
+                        .order(0)
+                        .build()
+                )
+                .notes(
+                    NoteElement
+                        .builder()
+                        .enabled(true)
+                        .header("Additional Notes")
+                        .order(0)
+                        .placeholder("Enter any additional notes here")
+                        .value("")
+                        .build()
+                )
+                .page(
+                    PageElement
+                        .builder()
+                        .description("Get paid securely")
+                        .enabled(true)
+                        .header("Payment Page")
+                        .order(0)
+                        .build()
+                )
+                .paymentButton(
+                    LabelElement
+                        .builder()
+                        .enabled(true)
+                        .label("Pay Now")
+                        .order(0)
+                        .build()
+                )
+                .paymentMethods(
+                    MethodElementOut
+                        .builder()
+                        .allMethodsChecked(true)
+                        .allowMultipleMethods(true)
+                        .defaultMethod("vcard")
+                        .enabled(true)
+                        .header("Payment Methods")
+                        .methods(
+                            MethodsListOut
+                                .builder()
+                                .ach(true)
+                                .check(true)
+                                .vcard(true)
+                                .build()
+                        )
+                        .order(0)
+                        .showPreviewVirtualCard(true)
+                        .build()
+                )
+                .review(
+                    HeaderElement
+                        .builder()
+                        .enabled(true)
+                        .header("Review Payment")
+                        .order(0)
+                        .build()
+                )
+                .settings(
+                    PagelinkSetting
+                        .builder()
+                        .color("#000000")
+                        .language("en")
+                        .build()
+                )
+                .build()
+        )
+        .billIds(
+            Arrays.asList(54323, 54324)
+        )
+        .mail2("jo@example.com")
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**entryPoint:** `String` — The entity's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**billIds:** `Optional<Integer>` 
+
+The Payabli IDs of the bills to pay, from 2 to 50. Repeat the
+parameter for each bill, for example `?billIds=54323&billIds=54324`.
+Duplicate IDs are removed before the bills are counted.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**mail2:** `Optional<String>` — List of recipient email addresses. When there is more than one, separate them by a semicolon (;).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**amountFixed:** `Optional<Boolean>` — Indicates whether customer can modify the payment amount. A value of `true` means the amount isn't modifiable, a value `false` means the payor can modify the amount to pay.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**expirationDate:** `Optional<String>` 
+
+The date the payment link expires, in `YYYY-MM-DD` format. It must be
+after today (UTC), or the request fails with `Expiration date must be
+in the future.` The link expires at the start of that day, so a vendor can
+use it through the day before. To keep a link open through a given
+day, set `expirationDate` to the day after.
+
+If you leave it out and Payabli emails the link, Payabli sets the
+link to expire 30 days after the send. If
+you leave it out and Payabli never emails the link, the link doesn't
+expire.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**idempotencyKey:** `Optional<String>` — _Optional but recommended_ A unique ID that you can include to prevent duplicating objects or transactions in the case that a request is sent more than once. This key isn't generated in Payabli, you must generate it yourself. This key persists for 2 minutes. After 2 minutes, you can reuse the key if needed.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request:** `PaymentPageRequestBodyOut` 
     
 </dd>
@@ -5844,7 +6324,16 @@ client.paymentLink().addPayLinkFromBillLotNumber(
 <dl>
 <dd>
 
-Partially updates a Pay Out payment link's content, expiration date, and/or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link. Updating the expiration date of an expired link reactivates it to Active status.
+Partially updates one or more of a Pay Out payment link's content, expiration date, or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link.
+
+A link can only move between statuses as follows:
+
+- `Active` can change to `Expired`, `Canceled`, or `Deleted`.
+- `Expired` can change to `Active`, by sending a new `expirationDate`, or to `Deleted`.
+- `Canceled` can only change to `Deleted`. Canceling is permanent, and the link stays tied to its bill.
+- `Deleted` is final. Deleting removes the link from its bill, if the bill is still active or approved, the same as `DELETE /PaymentLink/{payLinkId}`.
+
+Sending a new `expirationDate` for an expired link reactivates it to `Active`, so you don't need to send `status`. Reactivation fails if the bill already has another active payment link.
 </dd>
 </dl>
 </dd>
@@ -5863,8 +6352,7 @@ client.paymentLink().patchOutPaymentLink(
     "2325-XXXXXXX-90b1-4598-b6c7-44cdcbf495d7-1234",
     PatchOutPaymentLinkRequest
         .builder()
-        .expirationDate("2026-06-01T00:00:00Z")
-        .status(PaymentLinkStatus.ACTIVE)
+        .expirationDate("2027-06-01")
         .build()
 );
 ```
@@ -5897,7 +6385,11 @@ client.paymentLink().patchOutPaymentLink(
 <dl>
 <dd>
 
-**expirationDate:** `Optional<String>` — New expiration date for the payment link. Must be a future date. If null and the link is expired, uses the default expiration from settings. Updating the expiration date reactivates an expired payment link to Active status.
+**expirationDate:** `Optional<String>` 
+
+New expiration date for the payment link, in `YYYY-MM-DD` format. It must be after today (UTC), or the request fails with `Expiration date must be in the future.` The link expires at the start of that day, so a vendor can use it through the day before.
+
+Sending a new date for an expired link reactivates it to `Active`. Reactivation fails if the bill already has another active payment link. If you leave this field out, the expiration date doesn't change.
     
 </dd>
 </dl>
@@ -12267,6 +12759,7 @@ See [Filters and Conditions Reference](/developers/developer-guides/pay-ops-repo
 - `orgName` (ne, eq, ct, nct, nin, in)
 - `parentOrgId` (ne, eq, nin, in)
 - `subscriptionId` (eq, ne)
+- `billId` (eq, ne)
 - `orderDescription` (ct, nct)
 - `cycles` (eq, ne, gt, ge, lt, le)
 - `leftcycles` (eq, ne, gt, ge, lt, le)
@@ -12431,6 +12924,7 @@ See [Filters and Conditions Reference](/developers/developer-guides/pay-ops-repo
 - `orgName` (ne, eq, ct, nct, nin, in)
 - `parentOrgId` (ne, eq, nin, in)
 - `subscriptionId` (eq, ne)
+- `billId` (eq, ne)
 - `orderDescription` (ct, nct)
 - `cycles` (eq, ne, gt, ge, lt, le)
 - `leftcycles` (eq, ne, gt, ge, lt, le)
@@ -17148,6 +17642,17 @@ client.businesses().createBusiness(
                 Arrays.asList("ops@example.com")
             )
         )
+        .legalAddress(
+            LegalAddress
+                .builder()
+                .addressLine1("200 Sesame Blvd")
+                .cityLocality("New York")
+                .stateProvince("NY")
+                .postalCode("10001")
+                .country("US")
+                .addressLine2("Suite 150")
+                .build()
+        )
         .paymentMethods(
             Optional.of(
                 Arrays.asList(
@@ -17351,7 +17856,9 @@ client.businesses().deactivateBusiness(
 <dl>
 <dd>
 
-Applies a partial update to a business. Send only the fields you want to change.
+Applies a partial update to a business. Send only the fields you want
+to change. To change the business's legal address, send
+`legalAddress` with the parts you want to change.
 </dd>
 </dl>
 </dd>
@@ -17523,12 +18030,12 @@ client.businesses().updateBusiness(
 <dl>
 <dd>
 
-**addressDetails:** `Optional<List<BusinessAddress>>` 
+**legalAddress:** `Optional<LegalAddressUpdate>` 
 
-A non-empty `addressDetails` is rejected on update. Manage a business's
-addresses through the `/v2/businesses/{businessReference}/addresses`
-endpoints instead. An omitted field or an empty array is accepted as
-"no address change requested."
+Changes to the business's legal address. Send only the parts you
+want to change, and Payabli merges them over the stored legal
+address. A request that sends `addressDetails` returns `400`. An
+explicit `"addressDetails": null` is accepted.
     
 </dd>
 </dl>
@@ -17694,7 +18201,14 @@ client.businesses().getBusinessUnmasked("019fed1a-3d6e-75d3-a81e-cba3874b0a55");
 <dl>
 <dd>
 
-Lists the addresses on a business. Each address is identified by its `businessAddressReference`.
+Returns the business's legal address and the addresses that belong to
+each of its locations (paypoints). Only locations that have their own
+addresses are listed, oldest first. The response isn't paged.
+
+To change the legal address, use
+[Update a business](/developers/api-reference/businesses/update-a-business)
+with `legalAddress`. To manage one location's addresses, use
+[Replace a paypoint's addresses](/developers/api-reference/paypoints/replace-paypoint-addresses).
 </dd>
 </dl>
 </dd>
@@ -17725,425 +18239,6 @@ client.businesses().listBusinessAddresses("019fed1a-3d6e-75d3-a81e-cba3874b0a55"
 <dd>
 
 **businessReference:** `String` — The business reference (`businessUuid`).
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.businesses.createBusinessAddress(businessReference, request) -> BusinessAddressEnvelope</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Adds an address to a business. Returns the new address and its `businessAddressReference`.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.businesses().createBusinessAddress(
-    "019fed1a-3d6e-75d3-a81e-cba3874b0a55",
-    CreateBusinessAddressRequest
-        .builder()
-        .type(AddressType.MAILING)
-        .addressLine1("202 Warehouse Ln")
-        .cityLocality("Austin")
-        .stateProvince("TX")
-        .postalCode("73302")
-        .country("US")
-        .location(BusinessAddressLocation.WAREHOUSE)
-        .build()
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**businessReference:** `String` — The business reference (`businessUuid`).
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**type:** `AddressType` — The address role.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**location:** `Optional<BusinessAddressLocation>` — The physical use of the address.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**addressLine1:** `String` — The first line of the street address.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**addressLine2:** `Optional<String>` — The second line of the street address.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**cityLocality:** `String` — The city or locality.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**stateProvince:** `String` — The state or province.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**postalCode:** `String` — The postal or ZIP code.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**country:** `String` — The two-character ISO country code.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**floor:** `Optional<String>` — The floor, if applicable.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**suiteApartNumber:** `Optional<String>` — The suite or apartment number, if applicable.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.businesses.getBusinessAddress(businessReference, businessAddressReference) -> BusinessAddressEnvelope</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Retrieves a single business address by its `businessAddressReference`.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.businesses().getBusinessAddress("019fed1a-3d6e-75d3-a81e-cba3874b0a55", "019fed1a-84a6-7043-a6c0-e8aa2d4bec36");
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**businessReference:** `String` — The business reference (`businessUuid`).
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**businessAddressReference:** `String` — The business address reference.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.businesses.deleteBusinessAddress(businessReference, businessAddressReference) -> BusinessAddressDeletedEnvelope</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Removes an address from a business.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.businesses().deleteBusinessAddress("019fed1a-3d6e-75d3-a81e-cba3874b0a55", "019fed1a-67d6-768a-b4cc-29d4299e21d9");
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**businessReference:** `String` — The business reference (`businessUuid`).
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**businessAddressReference:** `String` — The business address reference.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.businesses.updateBusinessAddress(businessReference, businessAddressReference, request) -> BusinessAddressEnvelope</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Applies a partial update to a business address. Send only the fields you want to change; omitted fields are kept.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```java
-client.businesses().updateBusinessAddress(
-    "019fed1a-3d6e-75d3-a81e-cba3874b0a55",
-    "019fed1a-67d6-768a-b4cc-29d4299e21d9",
-    UpdateBusinessAddressRequest
-        .builder()
-        .type(AddressType.BILLING)
-        .build()
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**businessReference:** `String` — The business reference (`businessUuid`).
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**businessAddressReference:** `String` — The business address reference.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**type:** `Optional<AddressType>` — The address role.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**location:** `Optional<BusinessAddressLocation>` — The physical use of the address.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**addressLine1:** `Optional<String>` — The first line of the street address.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**addressLine2:** `Optional<String>` — The second line of the street address.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**cityLocality:** `Optional<String>` — The city or locality.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**stateProvince:** `Optional<String>` — The state or province.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**postalCode:** `Optional<String>` — The postal or ZIP code.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**country:** `Optional<String>` — The two-character ISO country code.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**floor:** `Optional<String>` — The floor, if applicable.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**suiteApartNumber:** `Optional<String>` — The suite or apartment number, if applicable.
     
 </dd>
 </dl>
@@ -19707,6 +19802,10 @@ client.paypoints().listPaypoints(
 Creates a paypoint. New paypoints start in `pending`. Provide exactly
 one of `businessReference` (an existing business) or `business` (to
 create the business inline).
+
+To give the location its own addresses, such as the `physical`
+address where it operates, send `addresses`. A location without its
+own `physical` address uses the business's legal address.
 </dd>
 </dl>
 </dd>
@@ -19937,6 +20036,224 @@ client.paypoints().updatePaypoint(
 <dd>
 
 **customData:** `Optional<Map<String, Object>>` — Arbitrary key-value data you attach to the paypoint.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.paypoints.getPaypointAddresses(paypointReference) -> PaypointAddressSetEnvelope</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns a location's own addresses and the address Payabli uses for
+the location. `locationAddress` is the location's own complete
+`physical` address, or else the business's complete legal address.
+`locationSource` says which one it is.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.paypoints().getPaypointAddresses("019ff3a8-2c41-7b0e-9d52-6e1f0c84a7b3");
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**paypointReference:** `String` — The paypoint reference.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.paypoints.replacePaypointAddresses(paypointReference, request) -> PaypointAddressSetEnvelope</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replaces all of a location's own addresses with the `addresses` you
+send. Send an empty array to remove them all. Sending the same set
+again changes nothing.
+
+A location can have from 0 to 5 addresses, with at most one of each
+type, and each address must be complete. A location can't have a
+`legal` address, because the legal address belongs to the business.
+
+Changing the location's `physical` address changes the address
+Payabli uses for the location, including on printed checks and for
+payouts. If the location's business is deactivated, the request
+returns `409`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.paypoints().replacePaypointAddresses(
+    "019ff3a8-2c41-7b0e-9d52-6e1f0c84a7b3",
+    ReplacePaypointAddressesRequest
+        .builder()
+        .addresses(
+            Arrays.asList(
+                PaypointAddressRequest
+                    .builder()
+                    .type(PaypointAddressType.PHYSICAL)
+                    .addressLine1("88 Greenwich St")
+                    .cityLocality("New York")
+                    .stateProvince("NY")
+                    .postalCode("10006")
+                    .country("US")
+                    .location(BusinessAddressLocation.RETAIL)
+                    .build(),
+                PaypointAddressRequest
+                    .builder()
+                    .type(PaypointAddressType.MAILING)
+                    .addressLine1("PO Box 1234")
+                    .cityLocality("New York")
+                    .stateProvince("NY")
+                    .postalCode("10008")
+                    .country("US")
+                    .build()
+            )
+        )
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**paypointReference:** `String` — The paypoint reference.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**addresses:** `List<PaypointAddressRequest>` 
+
+From 0 to 5 addresses, with at most one of each type. This set
+replaces all of the location's own addresses. Send an empty array to
+remove them all.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.paypoints.deletePaypointAddresses(paypointReference) -> PaypointAddressSetEnvelope</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Removes all of a location's own addresses. The location then uses the
+business's legal address. If the location's business is deactivated,
+the request returns `409`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.paypoints().deletePaypointAddresses("019ff3a8-2c41-7b0e-9d52-6e1f0c84a7b3");
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**paypointReference:** `String` — The paypoint reference.
     
 </dd>
 </dl>
@@ -31150,7 +31467,26 @@ client.vendor().enrichVendor(
 <dl>
 <dd>
 
-**applyEnrichmentData:** `Optional<Boolean>` — When `true` (the default), extracted data is automatically written to the vendor record. Only empty fields are populated, existing values are never overwritten. When `false`, the vendor record isn't modified. In both cases, `enrichmentData` in the response contains the extracted results. Use `false` for UI flows where users review and confirm changes before applying them with the update vendor endpoint.
+**applyEnrichmentData:** `Optional<Boolean>` 
+
+When `true` (the default), extracted data is automatically written to the vendor record. By default, only empty fields are populated. To replace existing values, set `overwriteExistingData` to `true`. When `false`, the vendor record isn't modified. In both cases, `enrichmentData` in the response contains the extracted results. Use `false` for UI flows where users review and confirm changes before applying them with the update vendor endpoint.
+
+Enrichment never writes the vendor's remit fields (`remitAddress1`, `remitAddress2`, `remitCity`, `remitState`, `remitZip`, `remitCountry`, and `RemitEmail`). Use the update vendor endpoint to set them.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**overwriteExistingData:** `Optional<Boolean>` 
+
+When `true` and `applyEnrichmentData` is `true`, enriched values replace the vendor's existing general address, phone, and email. When `false` (the default), enrichment only fills empty fields. Ignored when `applyEnrichmentData` is `false`.
+
+When `true`:
+- The address is replaced as a whole, and only when the enriched address is complete (street, city, state, and ZIP code). `Address1`, `City`, `State`, `Zip`, and `Country` are replaced together, and `Address2` is cleared. If the enriched address has no country, the existing country is cleared. An incomplete enriched address only fills empty fields.
+- When `scope` includes both `invoice_scan` and `web_search`, web search doesn't overwrite a field that the invoice scan wrote in the same request. If the invoice scan wrote any address field, web search doesn't change the address.
+- The requested stages run even if the vendor matches an enriched vendor in the Payabli vendor network, and they're billed like any other request. If none of the stages succeeds, the response returns the network data with `status` set to `completed_from_network`.
     
 </dd>
 </dl>
@@ -31395,7 +31731,7 @@ Creates a ghost card, a multi-use virtual debit card issued to a vendor for recu
 
 Unlike single-use virtual cards issued as part of a payout transaction, ghost cards aren't tied to a specific payout. They're issued directly to a vendor and can be reused up to a configurable number of times within the card's spending limits.
 
-Only one active ghost card can exist per vendor per paypoint. If the vendor already has one, the request fails with error `7067`. To issue a new card to the same vendor, cancel the existing card first. Canceled and expired cards don't count toward this limit. See [Cancel ghost card](/developers/api-reference/cards/cancel-ghost-card).
+Only one ghost card can exist per vendor per paypoint. If the vendor already has an active or inactive card (a paused card is inactive), the request fails with error `7067`. To issue a new card to the same vendor, cancel the existing card first. Canceled and expired cards don't count toward this limit. See [Cancel ghost card](/developers/api-reference/cards/cancel-ghost-card).
 </dd>
 </dl>
 </dd>
@@ -31655,7 +31991,9 @@ client.ghostCard().deleteGhostCard("gc_abc123def456");
 <dl>
 <dd>
 
-Updates the status of a virtual card (including ghost cards) under a paypoint.
+Updates the status of a virtual card or a ghost card under a paypoint. For a ghost card, use
+this endpoint to pause (`Inactive`), unpause (`Active`), or cancel (`Cancelled`) the card.
+The card must belong to the paypoint in `entry`.
 </dd>
 </dl>
 </dd>
@@ -31675,7 +32013,7 @@ client.ghostCard().updateCard(
     UpdateCardRequestBody
         .builder()
         .cardToken("gc_abc123def456")
-        .status(CardStatus.CANCELLED)
+        .status(CardStatus.INACTIVE)
         .build()
 );
 ```
@@ -31833,6 +32171,14 @@ client.moneyOut().authorizeOut(
 When `true`, Payabli authorizes the payout for same-day ACH processing instead of standard ACH. Same-day ACH must be enabled for the paypoint, otherwise the authorization fails with a `400` response and `responseCode` `3492`. Only ACH payouts honor this flag. Wire and RTP payouts ignore it.
 
 Same-day ACH has a daily cutoff. Capture the transaction before the cutoff, or pass `autoConvertSameDayAch` with a value of `true` when you capture it.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**updateVendorPaymentMethod:** `Optional<Boolean>` — When `true`, Payabli sets the vendor's preferred payment method (`PaymentMethod`) to the method used in this payout. It doesn't change the vendor's default stored method.
     
 </dd>
 </dl>
@@ -32301,7 +32647,7 @@ Because this endpoint captures immediately, pass `autoConvertSameDayAch` with a 
 <dl>
 <dd>
 
-**updateVendorPaymentMethod:** `Optional<Boolean>` — When `true`, Payabli updates the vendor's stored default payment method to the method used in this payout.
+**updateVendorPaymentMethod:** `Optional<Boolean>` — When `true`, Payabli sets the vendor's preferred payment method (`PaymentMethod`) to the method used in this payout. It doesn't change the vendor's default stored method.
     
 </dd>
 </dl>
@@ -32669,7 +33015,7 @@ The transaction must meet all of the following criteria:
 
 | Value | Status | Description |
 |-------|--------|-------------|
-| `0` | Cancelled/Voided | Cancels the check transaction. Reverts associated bills to their previous state (Approved or Active), creates "Cancelled" events, and sends a `payout_transaction_voidedcancelled` notification if the notification is enabled. |
+| `0` | Cancelled/Voided | Cancels the check transaction. Reverts associated bills to their previous state (Approved or Active), creates a "Cancelled" event, or a "Cancelled - stop payment" event when Payabli places a stop payment on the check, and sends a `payout_transaction_voidedcancelled` notification if the notification is enabled. |
 | `5` | Paid | Marks the check transaction as paid. Updates associated bills to "Paid" status, creates "Paid" events, and sends a `payout_transaction_paid` notification if the notification is enabled. |
 </dd>
 </dl>
@@ -32802,7 +33148,7 @@ client.moneyOut().getNextCheckNumber(3040L, "123-456");
 
 Reissues a payout transaction with a new payment method. This creates a new transaction linked to the original and marks the original transaction as reissued.
 
-The original transaction must be in **Processing** or **Processed** status. An ACH payout with a **Returned** status can also be reissued. The payment method in the request body is used directly. The endpoint doesn't fall back to vendor-managed payment methods.
+Whether the original transaction can be reissued depends on its payment method: an ACH payout only after it's **Returned**, a check only when **Processed**, and a virtual card only when **Processing** or **Processed** and the vendor hasn't used the card. Wire and RTP payouts can't be reissued. Check that the payout's `allowedActions` includes `reissue` before calling this endpoint. The payment method in the request body is used directly. The endpoint doesn't fall back to vendor-managed payment methods.
 
 The new transaction goes through the standard authorize-and-capture flow automatically. Both the original and new transactions are linked through their event histories for audit purposes.
 
@@ -33470,7 +33816,7 @@ client.payoutSubscription().createPayoutSubscription(
 <dl>
 <dd>
 
-Retrieves a single payout subscription's details. See [Manage payout subscriptions](/guides/pay-out-developer-payout-subscriptions-manage) for more information.
+Retrieves a single payout subscription's details. See [Manage payout subscriptions](/guides/pay-out-developer-payout-subscriptions-manage) for more information. With a public API token or a temporary token, personal fields return `null`. See [API tokens](/developers/api-tokens#personal-data-and-public-or-temporary-tokens).
 </dd>
 </dl>
 </dd>

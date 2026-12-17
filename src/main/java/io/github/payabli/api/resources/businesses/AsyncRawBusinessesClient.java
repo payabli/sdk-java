@@ -19,15 +19,11 @@ import io.github.payabli.api.errors.ConflictError;
 import io.github.payabli.api.errors.InternalServerError;
 import io.github.payabli.api.errors.NotFoundError;
 import io.github.payabli.api.errors.UnauthorizedError;
-import io.github.payabli.api.resources.businesses.requests.CreateBusinessAddressRequest;
 import io.github.payabli.api.resources.businesses.requests.DeactivateBusinessRequest;
 import io.github.payabli.api.resources.businesses.requests.LinkBusinessPersonRequest;
 import io.github.payabli.api.resources.businesses.requests.ListBusinessesBusinessesRequest;
-import io.github.payabli.api.resources.businesses.requests.UpdateBusinessAddressRequest;
 import io.github.payabli.api.resources.businesses.requests.UpdateBusinessPersonRequest;
 import io.github.payabli.api.resources.businesses.requests.UpdateBusinessRequest;
-import io.github.payabli.api.types.BusinessAddressDeletedEnvelope;
-import io.github.payabli.api.types.BusinessAddressEnvelope;
 import io.github.payabli.api.types.BusinessAddressListEnvelope;
 import io.github.payabli.api.types.BusinessCreatedEnvelope;
 import io.github.payabli.api.types.BusinessDeactivatedEnvelope;
@@ -37,7 +33,6 @@ import io.github.payabli.api.types.BusinessPersonListEnvelope;
 import io.github.payabli.api.types.BusinessUpdatedEnvelope;
 import io.github.payabli.api.types.CreateBusinessRequest;
 import io.github.payabli.api.types.ListBusinessesEnvelope;
-import io.github.payabli.api.types.PayabliErrorBody;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
@@ -166,7 +161,7 @@ public class AsyncRawBusinessesClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 500:
@@ -277,7 +272,7 @@ public class AsyncRawBusinessesClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 409:
@@ -375,7 +370,7 @@ public class AsyncRawBusinessesClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 404:
@@ -504,7 +499,7 @@ public class AsyncRawBusinessesClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 404:
@@ -548,7 +543,9 @@ public class AsyncRawBusinessesClient {
     }
 
     /**
-     * Applies a partial update to a business. Send only the fields you want to change.
+     * Applies a partial update to a business. Send only the fields you want
+     * to change. To change the business's legal address, send
+     * <code>legalAddress</code> with the parts you want to change.
      */
     public CompletableFuture<PayabliApiClientHttpResponse<BusinessUpdatedEnvelope>> updateBusiness(
             String businessReference) {
@@ -556,7 +553,9 @@ public class AsyncRawBusinessesClient {
     }
 
     /**
-     * Applies a partial update to a business. Send only the fields you want to change.
+     * Applies a partial update to a business. Send only the fields you want
+     * to change. To change the business's legal address, send
+     * <code>legalAddress</code> with the parts you want to change.
      */
     public CompletableFuture<PayabliApiClientHttpResponse<BusinessUpdatedEnvelope>> updateBusiness(
             String businessReference, RequestOptions requestOptions) {
@@ -564,7 +563,9 @@ public class AsyncRawBusinessesClient {
     }
 
     /**
-     * Applies a partial update to a business. Send only the fields you want to change.
+     * Applies a partial update to a business. Send only the fields you want
+     * to change. To change the business's legal address, send
+     * <code>legalAddress</code> with the parts you want to change.
      */
     public CompletableFuture<PayabliApiClientHttpResponse<BusinessUpdatedEnvelope>> updateBusiness(
             String businessReference, UpdateBusinessRequest request) {
@@ -572,7 +573,9 @@ public class AsyncRawBusinessesClient {
     }
 
     /**
-     * Applies a partial update to a business. Send only the fields you want to change.
+     * Applies a partial update to a business. Send only the fields you want
+     * to change. To change the business's legal address, send
+     * <code>legalAddress</code> with the parts you want to change.
      */
     public CompletableFuture<PayabliApiClientHttpResponse<BusinessUpdatedEnvelope>> updateBusiness(
             String businessReference, UpdateBusinessRequest request, RequestOptions requestOptions) {
@@ -636,7 +639,7 @@ public class AsyncRawBusinessesClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 404:
@@ -735,7 +738,7 @@ public class AsyncRawBusinessesClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 404:
@@ -774,7 +777,13 @@ public class AsyncRawBusinessesClient {
     }
 
     /**
-     * Lists the addresses on a business. Each address is identified by its <code>businessAddressReference</code>.
+     * Returns the business's legal address and the addresses that belong to
+     * each of its locations (paypoints). Only locations that have their own
+     * addresses are listed, oldest first. The response isn't paged.
+     * <p>To change the legal address, use
+     * <a href="/developers/api-reference/businesses/update-a-business">Update a business</a>
+     * with <code>legalAddress</code>. To manage one location's addresses, use
+     * <a href="/developers/api-reference/paypoints/replace-paypoint-addresses">Replace a paypoint's addresses</a>.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<BusinessAddressListEnvelope>> listBusinessAddresses(
             String businessReference) {
@@ -782,7 +791,13 @@ public class AsyncRawBusinessesClient {
     }
 
     /**
-     * Lists the addresses on a business. Each address is identified by its <code>businessAddressReference</code>.
+     * Returns the business's legal address and the addresses that belong to
+     * each of its locations (paypoints). Only locations that have their own
+     * addresses are listed, oldest first. The response isn't paged.
+     * <p>To change the legal address, use
+     * <a href="/developers/api-reference/businesses/update-a-business">Update a business</a>
+     * with <code>legalAddress</code>. To manage one location's addresses, use
+     * <a href="/developers/api-reference/paypoints/replace-paypoint-addresses">Replace a paypoint's addresses</a>.</p>
      */
     public CompletableFuture<PayabliApiClientHttpResponse<BusinessAddressListEnvelope>> listBusinessAddresses(
             String businessReference, RequestOptions requestOptions) {
@@ -835,460 +850,7 @@ public class AsyncRawBusinessesClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                        response));
-                                return;
-                            case 404:
-                                future.completeExceptionally(new NotFoundError(
                                         ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
-                                        response));
-                                return;
-                            case 500:
-                                future.completeExceptionally(new InternalServerError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
-                                        response));
-                                return;
-                        }
-                    } catch (JsonProcessingException ignored) {
-                        // unable to map error response, throwing generic error
-                    }
-                    Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-                    future.completeExceptionally(new PayabliApiClientApiException(
-                            "Error with status code " + response.code(), response.code(), errorBody, response));
-                    return;
-                } catch (JsonProcessingException e) {
-                    future.completeExceptionally(
-                            new PayabliApiClientException("Failed to deserialize response: " + e.getMessage(), e));
-                } catch (IOException e) {
-                    future.completeExceptionally(
-                            new PayabliApiClientException("Network error executing HTTP request", e));
-                }
-            }
-
-            @Override
-            public void onFailure(@NotNull Call call, @NotNull IOException e) {
-                future.completeExceptionally(new PayabliApiClientException("Network error executing HTTP request", e));
-            }
-        });
-        return future;
-    }
-
-    /**
-     * Adds an address to a business. Returns the new address and its <code>businessAddressReference</code>.
-     */
-    public CompletableFuture<PayabliApiClientHttpResponse<BusinessAddressEnvelope>> createBusinessAddress(
-            String businessReference, CreateBusinessAddressRequest request) {
-        return createBusinessAddress(businessReference, request, null);
-    }
-
-    /**
-     * Adds an address to a business. Returns the new address and its <code>businessAddressReference</code>.
-     */
-    public CompletableFuture<PayabliApiClientHttpResponse<BusinessAddressEnvelope>> createBusinessAddress(
-            String businessReference, CreateBusinessAddressRequest request, RequestOptions requestOptions) {
-        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
-                .newBuilder()
-                .addPathSegments("v2/businesses")
-                .addPathSegment(businessReference)
-                .addPathSegments("addresses");
-        if (requestOptions != null) {
-            requestOptions.getQueryParameters().forEach((_key, _value) -> {
-                httpUrl.addQueryParameter(_key, _value);
-            });
-        }
-        RequestBody body;
-        try {
-            body = RequestBody.create(
-                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
-        } catch (JsonProcessingException e) {
-            throw new PayabliApiClientException("Failed to serialize request", e);
-        }
-        Map<String, String> _headers = new HashMap<>(clientOptions.headers(requestOptions));
-        _headers.putAll(clientOptions.getAuthHeaders(
-                EndpointMetadata.of(EndpointMetadata.requirement(EndpointMetadata.scheme("BearerAuth")))));
-        Request okhttpRequest = new Request.Builder()
-                .url(httpUrl.build())
-                .method("POST", body)
-                .headers(Headers.of(_headers))
-                .addHeader("Content-Type", "application/json")
-                .addHeader("Accept", "application/json")
-                .build();
-        OkHttpClient client = clientOptions.httpClient();
-        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
-            client = clientOptions.httpClientWithTimeout(requestOptions);
-        }
-        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
-            okhttpRequest = okhttpRequest
-                    .newBuilder()
-                    .tag(
-                            RetryInterceptor.MaxRetriesOverride.class,
-                            new RetryInterceptor.MaxRetriesOverride(
-                                    requestOptions.getMaxRetries().get()))
-                    .build();
-        }
-        CompletableFuture<PayabliApiClientHttpResponse<BusinessAddressEnvelope>> future = new CompletableFuture<>();
-        client.newCall(okhttpRequest).enqueue(new Callback() {
-            @Override
-            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
-                try (ResponseBody responseBody = response.body()) {
-                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
-                    if (response.isSuccessful()) {
-                        future.complete(new PayabliApiClientHttpResponse<>(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, BusinessAddressEnvelope.class),
-                                response));
-                        return;
-                    }
-                    try {
-                        switch (response.code()) {
-                            case 400:
-                                future.completeExceptionally(new BadRequestError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
-                                        response));
-                                return;
-                            case 401:
-                                future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                        response));
-                                return;
-                            case 404:
-                                future.completeExceptionally(new NotFoundError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
-                                        response));
-                                return;
-                            case 500:
-                                future.completeExceptionally(new InternalServerError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
-                                        response));
-                                return;
-                        }
-                    } catch (JsonProcessingException ignored) {
-                        // unable to map error response, throwing generic error
-                    }
-                    Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-                    future.completeExceptionally(new PayabliApiClientApiException(
-                            "Error with status code " + response.code(), response.code(), errorBody, response));
-                    return;
-                } catch (JsonProcessingException e) {
-                    future.completeExceptionally(
-                            new PayabliApiClientException("Failed to deserialize response: " + e.getMessage(), e));
-                } catch (IOException e) {
-                    future.completeExceptionally(
-                            new PayabliApiClientException("Network error executing HTTP request", e));
-                }
-            }
-
-            @Override
-            public void onFailure(@NotNull Call call, @NotNull IOException e) {
-                future.completeExceptionally(new PayabliApiClientException("Network error executing HTTP request", e));
-            }
-        });
-        return future;
-    }
-
-    /**
-     * Retrieves a single business address by its <code>businessAddressReference</code>.
-     */
-    public CompletableFuture<PayabliApiClientHttpResponse<BusinessAddressEnvelope>> getBusinessAddress(
-            String businessReference, String businessAddressReference) {
-        return getBusinessAddress(businessReference, businessAddressReference, null);
-    }
-
-    /**
-     * Retrieves a single business address by its <code>businessAddressReference</code>.
-     */
-    public CompletableFuture<PayabliApiClientHttpResponse<BusinessAddressEnvelope>> getBusinessAddress(
-            String businessReference, String businessAddressReference, RequestOptions requestOptions) {
-        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
-                .newBuilder()
-                .addPathSegments("v2/businesses")
-                .addPathSegment(businessReference)
-                .addPathSegments("addresses")
-                .addPathSegment(businessAddressReference);
-        if (requestOptions != null) {
-            requestOptions.getQueryParameters().forEach((_key, _value) -> {
-                httpUrl.addQueryParameter(_key, _value);
-            });
-        }
-        Map<String, String> _headers = new HashMap<>(clientOptions.headers(requestOptions));
-        _headers.putAll(clientOptions.getAuthHeaders(
-                EndpointMetadata.of(EndpointMetadata.requirement(EndpointMetadata.scheme("BearerAuth")))));
-        Request okhttpRequest = new Request.Builder()
-                .url(httpUrl.build())
-                .method("GET", null)
-                .headers(Headers.of(_headers))
-                .addHeader("Accept", "application/json")
-                .build();
-        OkHttpClient client = clientOptions.httpClient();
-        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
-            client = clientOptions.httpClientWithTimeout(requestOptions);
-        }
-        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
-            okhttpRequest = okhttpRequest
-                    .newBuilder()
-                    .tag(
-                            RetryInterceptor.MaxRetriesOverride.class,
-                            new RetryInterceptor.MaxRetriesOverride(
-                                    requestOptions.getMaxRetries().get()))
-                    .build();
-        }
-        CompletableFuture<PayabliApiClientHttpResponse<BusinessAddressEnvelope>> future = new CompletableFuture<>();
-        client.newCall(okhttpRequest).enqueue(new Callback() {
-            @Override
-            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
-                try (ResponseBody responseBody = response.body()) {
-                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
-                    if (response.isSuccessful()) {
-                        future.complete(new PayabliApiClientHttpResponse<>(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, BusinessAddressEnvelope.class),
-                                response));
-                        return;
-                    }
-                    try {
-                        switch (response.code()) {
-                            case 401:
-                                future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                        response));
-                                return;
-                            case 404:
-                                future.completeExceptionally(new NotFoundError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
-                                        response));
-                                return;
-                            case 500:
-                                future.completeExceptionally(new InternalServerError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
-                                        response));
-                                return;
-                        }
-                    } catch (JsonProcessingException ignored) {
-                        // unable to map error response, throwing generic error
-                    }
-                    Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-                    future.completeExceptionally(new PayabliApiClientApiException(
-                            "Error with status code " + response.code(), response.code(), errorBody, response));
-                    return;
-                } catch (JsonProcessingException e) {
-                    future.completeExceptionally(
-                            new PayabliApiClientException("Failed to deserialize response: " + e.getMessage(), e));
-                } catch (IOException e) {
-                    future.completeExceptionally(
-                            new PayabliApiClientException("Network error executing HTTP request", e));
-                }
-            }
-
-            @Override
-            public void onFailure(@NotNull Call call, @NotNull IOException e) {
-                future.completeExceptionally(new PayabliApiClientException("Network error executing HTTP request", e));
-            }
-        });
-        return future;
-    }
-
-    /**
-     * Removes an address from a business.
-     */
-    public CompletableFuture<PayabliApiClientHttpResponse<BusinessAddressDeletedEnvelope>> deleteBusinessAddress(
-            String businessReference, String businessAddressReference) {
-        return deleteBusinessAddress(businessReference, businessAddressReference, null);
-    }
-
-    /**
-     * Removes an address from a business.
-     */
-    public CompletableFuture<PayabliApiClientHttpResponse<BusinessAddressDeletedEnvelope>> deleteBusinessAddress(
-            String businessReference, String businessAddressReference, RequestOptions requestOptions) {
-        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
-                .newBuilder()
-                .addPathSegments("v2/businesses")
-                .addPathSegment(businessReference)
-                .addPathSegments("addresses")
-                .addPathSegment(businessAddressReference);
-        if (requestOptions != null) {
-            requestOptions.getQueryParameters().forEach((_key, _value) -> {
-                httpUrl.addQueryParameter(_key, _value);
-            });
-        }
-        Map<String, String> _headers = new HashMap<>(clientOptions.headers(requestOptions));
-        _headers.putAll(clientOptions.getAuthHeaders(
-                EndpointMetadata.of(EndpointMetadata.requirement(EndpointMetadata.scheme("BearerAuth")))));
-        Request okhttpRequest = new Request.Builder()
-                .url(httpUrl.build())
-                .method("DELETE", null)
-                .headers(Headers.of(_headers))
-                .addHeader("Accept", "application/json")
-                .build();
-        OkHttpClient client = clientOptions.httpClient();
-        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
-            client = clientOptions.httpClientWithTimeout(requestOptions);
-        }
-        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
-            okhttpRequest = okhttpRequest
-                    .newBuilder()
-                    .tag(
-                            RetryInterceptor.MaxRetriesOverride.class,
-                            new RetryInterceptor.MaxRetriesOverride(
-                                    requestOptions.getMaxRetries().get()))
-                    .build();
-        }
-        CompletableFuture<PayabliApiClientHttpResponse<BusinessAddressDeletedEnvelope>> future =
-                new CompletableFuture<>();
-        client.newCall(okhttpRequest).enqueue(new Callback() {
-            @Override
-            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
-                try (ResponseBody responseBody = response.body()) {
-                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
-                    if (response.isSuccessful()) {
-                        future.complete(new PayabliApiClientHttpResponse<>(
-                                ObjectMappers.JSON_MAPPER.readValue(
-                                        responseBodyString, BusinessAddressDeletedEnvelope.class),
-                                response));
-                        return;
-                    }
-                    try {
-                        switch (response.code()) {
-                            case 401:
-                                future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
-                                        response));
-                                return;
-                            case 404:
-                                future.completeExceptionally(new NotFoundError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
-                                        response));
-                                return;
-                            case 500:
-                                future.completeExceptionally(new InternalServerError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
-                                        response));
-                                return;
-                        }
-                    } catch (JsonProcessingException ignored) {
-                        // unable to map error response, throwing generic error
-                    }
-                    Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-                    future.completeExceptionally(new PayabliApiClientApiException(
-                            "Error with status code " + response.code(), response.code(), errorBody, response));
-                    return;
-                } catch (JsonProcessingException e) {
-                    future.completeExceptionally(
-                            new PayabliApiClientException("Failed to deserialize response: " + e.getMessage(), e));
-                } catch (IOException e) {
-                    future.completeExceptionally(
-                            new PayabliApiClientException("Network error executing HTTP request", e));
-                }
-            }
-
-            @Override
-            public void onFailure(@NotNull Call call, @NotNull IOException e) {
-                future.completeExceptionally(new PayabliApiClientException("Network error executing HTTP request", e));
-            }
-        });
-        return future;
-    }
-
-    /**
-     * Applies a partial update to a business address. Send only the fields you want to change; omitted fields are kept.
-     */
-    public CompletableFuture<PayabliApiClientHttpResponse<BusinessAddressEnvelope>> updateBusinessAddress(
-            String businessReference, String businessAddressReference) {
-        return updateBusinessAddress(
-                businessReference,
-                businessAddressReference,
-                UpdateBusinessAddressRequest.builder().build());
-    }
-
-    /**
-     * Applies a partial update to a business address. Send only the fields you want to change; omitted fields are kept.
-     */
-    public CompletableFuture<PayabliApiClientHttpResponse<BusinessAddressEnvelope>> updateBusinessAddress(
-            String businessReference, String businessAddressReference, RequestOptions requestOptions) {
-        return updateBusinessAddress(
-                businessReference,
-                businessAddressReference,
-                UpdateBusinessAddressRequest.builder().build(),
-                requestOptions);
-    }
-
-    /**
-     * Applies a partial update to a business address. Send only the fields you want to change; omitted fields are kept.
-     */
-    public CompletableFuture<PayabliApiClientHttpResponse<BusinessAddressEnvelope>> updateBusinessAddress(
-            String businessReference, String businessAddressReference, UpdateBusinessAddressRequest request) {
-        return updateBusinessAddress(businessReference, businessAddressReference, request, null);
-    }
-
-    /**
-     * Applies a partial update to a business address. Send only the fields you want to change; omitted fields are kept.
-     */
-    public CompletableFuture<PayabliApiClientHttpResponse<BusinessAddressEnvelope>> updateBusinessAddress(
-            String businessReference,
-            String businessAddressReference,
-            UpdateBusinessAddressRequest request,
-            RequestOptions requestOptions) {
-        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
-                .newBuilder()
-                .addPathSegments("v2/businesses")
-                .addPathSegment(businessReference)
-                .addPathSegments("addresses")
-                .addPathSegment(businessAddressReference);
-        if (requestOptions != null) {
-            requestOptions.getQueryParameters().forEach((_key, _value) -> {
-                httpUrl.addQueryParameter(_key, _value);
-            });
-        }
-        RequestBody body;
-        try {
-            body = RequestBody.create(
-                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
-        } catch (JsonProcessingException e) {
-            throw new PayabliApiClientException("Failed to serialize request", e);
-        }
-        Map<String, String> _headers = new HashMap<>(clientOptions.headers(requestOptions));
-        _headers.putAll(clientOptions.getAuthHeaders(
-                EndpointMetadata.of(EndpointMetadata.requirement(EndpointMetadata.scheme("BearerAuth")))));
-        Request okhttpRequest = new Request.Builder()
-                .url(httpUrl.build())
-                .method("PATCH", body)
-                .headers(Headers.of(_headers))
-                .addHeader("Content-Type", "application/json")
-                .addHeader("Accept", "application/json")
-                .build();
-        OkHttpClient client = clientOptions.httpClient();
-        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
-            client = clientOptions.httpClientWithTimeout(requestOptions);
-        }
-        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
-            okhttpRequest = okhttpRequest
-                    .newBuilder()
-                    .tag(
-                            RetryInterceptor.MaxRetriesOverride.class,
-                            new RetryInterceptor.MaxRetriesOverride(
-                                    requestOptions.getMaxRetries().get()))
-                    .build();
-        }
-        CompletableFuture<PayabliApiClientHttpResponse<BusinessAddressEnvelope>> future = new CompletableFuture<>();
-        client.newCall(okhttpRequest).enqueue(new Callback() {
-            @Override
-            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
-                try (ResponseBody responseBody = response.body()) {
-                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
-                    if (response.isSuccessful()) {
-                        future.complete(new PayabliApiClientHttpResponse<>(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, BusinessAddressEnvelope.class),
-                                response));
-                        return;
-                    }
-                    try {
-                        switch (response.code()) {
-                            case 400:
-                                future.completeExceptionally(new BadRequestError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
-                                        response));
-                                return;
-                            case 401:
-                                future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -1388,7 +950,7 @@ public class AsyncRawBusinessesClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 404:
@@ -1500,7 +1062,7 @@ public class AsyncRawBusinessesClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 404:
@@ -1600,7 +1162,7 @@ public class AsyncRawBusinessesClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 404:
@@ -1698,7 +1260,7 @@ public class AsyncRawBusinessesClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 404:
@@ -1837,7 +1399,7 @@ public class AsyncRawBusinessesClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 404:

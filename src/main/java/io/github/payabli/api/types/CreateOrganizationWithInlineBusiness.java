@@ -150,7 +150,7 @@ public final class CreateOrganizationWithInlineBusiness implements IOrganization
     }
 
     /**
-     * @return The business to create inline for the organization. An organization isn't underwritten, so the business needs only the fields that creating a business requires. Include basic details such as <code>addressDetails</code>, <code>emails</code>, and <code>phone</code> when you have them.
+     * @return The business to create inline for the organization. An organization isn't underwritten, so the business needs only the fields that creating a business requires. Include basic details such as <code>legalAddress</code>, <code>emails</code>, and <code>phone</code> when you have them.
      */
     @JsonProperty("business")
     public CreateBusinessRequest getBusiness() {
@@ -217,7 +217,7 @@ public final class CreateOrganizationWithInlineBusiness implements IOrganization
 
     public interface BusinessStage {
         /**
-         * <p>The business to create inline for the organization. An organization isn't underwritten, so the business needs only the fields that creating a business requires. Include basic details such as <code>addressDetails</code>, <code>emails</code>, and <code>phone</code> when you have them.</p>
+         * <p>The business to create inline for the organization. An organization isn't underwritten, so the business needs only the fields that creating a business requires. Include basic details such as <code>legalAddress</code>, <code>emails</code>, and <code>phone</code> when you have them.</p>
          */
         _FinalStage business(@NotNull CreateBusinessRequest business);
     }
@@ -340,7 +340,7 @@ public final class CreateOrganizationWithInlineBusiness implements IOrganization
         }
 
         /**
-         * <p>The business to create inline for the organization. An organization isn't underwritten, so the business needs only the fields that creating a business requires. Include basic details such as <code>addressDetails</code>, <code>emails</code>, and <code>phone</code> when you have them.</p>
+         * <p>The business to create inline for the organization. An organization isn't underwritten, so the business needs only the fields that creating a business requires. Include basic details such as <code>legalAddress</code>, <code>emails</code>, and <code>phone</code> when you have them.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

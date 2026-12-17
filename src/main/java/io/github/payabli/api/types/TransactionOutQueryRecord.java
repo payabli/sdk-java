@@ -332,7 +332,7 @@ public final class TransactionOutQueryRecord {
     }
 
     /**
-     * @return Object referencing to paper check image.
+     * @return Object referencing the paper check image. <code>furl</code> is a Payabli-hosted link to the image. Downloading it requires an authenticated request from a caller with access to the payout's paypoint. You can also retrieve the image with <a href="/developers/api-reference/moneyout/get-payout-check-image">Get payout check image</a> using <code>filename</code>.
      */
     @JsonProperty("CheckData")
     public Optional<FileContent> getCheckData() {
@@ -956,7 +956,7 @@ public final class TransactionOutQueryRecord {
         }
 
         /**
-         * <p>Object referencing to paper check image.</p>
+         * <p>Object referencing the paper check image. <code>furl</code> is a Payabli-hosted link to the image. Downloading it requires an authenticated request from a caller with access to the payout's paypoint. You can also retrieve the image with <a href="/developers/api-reference/moneyout/get-payout-check-image">Get payout check image</a> using <code>filename</code>.</p>
          */
         @JsonSetter(value = "CheckData", nulls = Nulls.SKIP)
         public Builder checkData(Optional<FileContent> checkData) {

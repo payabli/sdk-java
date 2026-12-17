@@ -31,7 +31,7 @@ public class GhostCardClient {
     /**
      * Creates a ghost card, a multi-use virtual debit card issued to a vendor for recurring or discretionary spend.
      * <p>Unlike single-use virtual cards issued as part of a payout transaction, ghost cards aren't tied to a specific payout. They're issued directly to a vendor and can be reused up to a configurable number of times within the card's spending limits.</p>
-     * <p>Only one active ghost card can exist per vendor per paypoint. If the vendor already has one, the request fails with error <code>7067</code>. To issue a new card to the same vendor, cancel the existing card first. Canceled and expired cards don't count toward this limit. See <a href="/developers/api-reference/cards/cancel-ghost-card">Cancel ghost card</a>.</p>
+     * <p>Only one ghost card can exist per vendor per paypoint. If the vendor already has an active or inactive card (a paused card is inactive), the request fails with error <code>7067</code>. To issue a new card to the same vendor, cancel the existing card first. Canceled and expired cards don't count toward this limit. See <a href="/developers/api-reference/cards/cancel-ghost-card">Cancel ghost card</a>.</p>
      */
     public CreateGhostCardResponse createGhostCard(String entry, CreateGhostCardRequestBody request) {
         return this.rawClient.createGhostCard(entry, request).body();
@@ -40,7 +40,7 @@ public class GhostCardClient {
     /**
      * Creates a ghost card, a multi-use virtual debit card issued to a vendor for recurring or discretionary spend.
      * <p>Unlike single-use virtual cards issued as part of a payout transaction, ghost cards aren't tied to a specific payout. They're issued directly to a vendor and can be reused up to a configurable number of times within the card's spending limits.</p>
-     * <p>Only one active ghost card can exist per vendor per paypoint. If the vendor already has one, the request fails with error <code>7067</code>. To issue a new card to the same vendor, cancel the existing card first. Canceled and expired cards don't count toward this limit. See <a href="/developers/api-reference/cards/cancel-ghost-card">Cancel ghost card</a>.</p>
+     * <p>Only one ghost card can exist per vendor per paypoint. If the vendor already has an active or inactive card (a paused card is inactive), the request fails with error <code>7067</code>. To issue a new card to the same vendor, cancel the existing card first. Canceled and expired cards don't count toward this limit. See <a href="/developers/api-reference/cards/cancel-ghost-card">Cancel ghost card</a>.</p>
      */
     public CreateGhostCardResponse createGhostCard(
             String entry, CreateGhostCardRequestBody request, RequestOptions requestOptions) {
@@ -66,14 +66,18 @@ public class GhostCardClient {
     }
 
     /**
-     * Updates the status of a virtual card (including ghost cards) under a paypoint.
+     * Updates the status of a virtual card or a ghost card under a paypoint. For a ghost card, use
+     * this endpoint to pause (<code>Inactive</code>), unpause (<code>Active</code>), or cancel (<code>Cancelled</code>) the card.
+     * The card must belong to the paypoint in <code>entry</code>.
      */
     public PayabliApiResponse updateCard(String entry, UpdateCardRequestBody request) {
         return this.rawClient.updateCard(entry, request).body();
     }
 
     /**
-     * Updates the status of a virtual card (including ghost cards) under a paypoint.
+     * Updates the status of a virtual card or a ghost card under a paypoint. For a ghost card, use
+     * this endpoint to pause (<code>Inactive</code>), unpause (<code>Active</code>), or cancel (<code>Cancelled</code>) the card.
+     * The card must belong to the paypoint in <code>entry</code>.
      */
     public PayabliApiResponse updateCard(String entry, UpdateCardRequestBody request, RequestOptions requestOptions) {
         return this.rawClient.updateCard(entry, request, requestOptions).body();

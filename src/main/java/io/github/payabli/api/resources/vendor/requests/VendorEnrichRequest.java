@@ -28,6 +28,8 @@ public final class VendorEnrichRequest {
 
     private final Optional<Boolean> applyEnrichmentData;
 
+    private final Optional<Boolean> overwriteExistingData;
+
     private final Optional<Boolean> scheduleCallIfNeeded;
 
     private final Optional<FileContent> invoiceFile;
@@ -42,6 +44,7 @@ public final class VendorEnrichRequest {
             long vendorId,
             Optional<List<String>> scope,
             Optional<Boolean> applyEnrichmentData,
+            Optional<Boolean> overwriteExistingData,
             Optional<Boolean> scheduleCallIfNeeded,
             Optional<FileContent> invoiceFile,
             Optional<Long> billId,
@@ -50,6 +53,7 @@ public final class VendorEnrichRequest {
         this.vendorId = vendorId;
         this.scope = scope;
         this.applyEnrichmentData = applyEnrichmentData;
+        this.overwriteExistingData = overwriteExistingData;
         this.scheduleCallIfNeeded = scheduleCallIfNeeded;
         this.invoiceFile = invoiceFile;
         this.billId = billId;
@@ -74,11 +78,26 @@ public final class VendorEnrichRequest {
     }
 
     /**
-     * @return When <code>true</code> (the default), extracted data is automatically written to the vendor record. Only empty fields are populated, existing values are never overwritten. When <code>false</code>, the vendor record isn't modified. In both cases, <code>enrichmentData</code> in the response contains the extracted results. Use <code>false</code> for UI flows where users review and confirm changes before applying them with the update vendor endpoint.
+     * @return When <code>true</code> (the default), extracted data is automatically written to the vendor record. By default, only empty fields are populated. To replace existing values, set <code>overwriteExistingData</code> to <code>true</code>. When <code>false</code>, the vendor record isn't modified. In both cases, <code>enrichmentData</code> in the response contains the extracted results. Use <code>false</code> for UI flows where users review and confirm changes before applying them with the update vendor endpoint.
+     * <p>Enrichment never writes the vendor's remit fields (<code>remitAddress1</code>, <code>remitAddress2</code>, <code>remitCity</code>, <code>remitState</code>, <code>remitZip</code>, <code>remitCountry</code>, and <code>RemitEmail</code>). Use the update vendor endpoint to set them.</p>
      */
     @JsonProperty("applyEnrichmentData")
     public Optional<Boolean> getApplyEnrichmentData() {
         return applyEnrichmentData;
+    }
+
+    /**
+     * @return When <code>true</code> and <code>applyEnrichmentData</code> is <code>true</code>, enriched values replace the vendor's existing general address, phone, and email. When <code>false</code> (the default), enrichment only fills empty fields. Ignored when <code>applyEnrichmentData</code> is <code>false</code>.
+     * <p>When <code>true</code>:</p>
+     * <ul>
+     * <li>The address is replaced as a whole, and only when the enriched address is complete (street, city, state, and ZIP code). <code>Address1</code>, <code>City</code>, <code>State</code>, <code>Zip</code>, and <code>Country</code> are replaced together, and <code>Address2</code> is cleared. If the enriched address has no country, the existing country is cleared. An incomplete enriched address only fills empty fields.</li>
+     * <li>When <code>scope</code> includes both <code>invoice_scan</code> and <code>web_search</code>, web search doesn't overwrite a field that the invoice scan wrote in the same request. If the invoice scan wrote any address field, web search doesn't change the address.</li>
+     * <li>The requested stages run even if the vendor matches an enriched vendor in the Payabli vendor network, and they're billed like any other request. If none of the stages succeeds, the response returns the network data with <code>status</code> set to <code>completed_from_network</code>.</li>
+     * </ul>
+     */
+    @JsonProperty("overwriteExistingData")
+    public Optional<Boolean> getOverwriteExistingData() {
+        return overwriteExistingData;
     }
 
     /**
@@ -128,6 +147,7 @@ public final class VendorEnrichRequest {
         return vendorId == other.vendorId
                 && scope.equals(other.scope)
                 && applyEnrichmentData.equals(other.applyEnrichmentData)
+                && overwriteExistingData.equals(other.overwriteExistingData)
                 && scheduleCallIfNeeded.equals(other.scheduleCallIfNeeded)
                 && invoiceFile.equals(other.invoiceFile)
                 && billId.equals(other.billId)
@@ -140,6 +160,7 @@ public final class VendorEnrichRequest {
                 this.vendorId,
                 this.scope,
                 this.applyEnrichmentData,
+                this.overwriteExistingData,
                 this.scheduleCallIfNeeded,
                 this.invoiceFile,
                 this.billId,
@@ -179,11 +200,25 @@ public final class VendorEnrichRequest {
         _FinalStage scope(List<String> scope);
 
         /**
-         * <p>When <code>true</code> (the default), extracted data is automatically written to the vendor record. Only empty fields are populated, existing values are never overwritten. When <code>false</code>, the vendor record isn't modified. In both cases, <code>enrichmentData</code> in the response contains the extracted results. Use <code>false</code> for UI flows where users review and confirm changes before applying them with the update vendor endpoint.</p>
+         * <p>When <code>true</code> (the default), extracted data is automatically written to the vendor record. By default, only empty fields are populated. To replace existing values, set <code>overwriteExistingData</code> to <code>true</code>. When <code>false</code>, the vendor record isn't modified. In both cases, <code>enrichmentData</code> in the response contains the extracted results. Use <code>false</code> for UI flows where users review and confirm changes before applying them with the update vendor endpoint.</p>
+         * <p>Enrichment never writes the vendor's remit fields (<code>remitAddress1</code>, <code>remitAddress2</code>, <code>remitCity</code>, <code>remitState</code>, <code>remitZip</code>, <code>remitCountry</code>, and <code>RemitEmail</code>). Use the update vendor endpoint to set them.</p>
          */
         _FinalStage applyEnrichmentData(Optional<Boolean> applyEnrichmentData);
 
         _FinalStage applyEnrichmentData(Boolean applyEnrichmentData);
+
+        /**
+         * <p>When <code>true</code> and <code>applyEnrichmentData</code> is <code>true</code>, enriched values replace the vendor's existing general address, phone, and email. When <code>false</code> (the default), enrichment only fills empty fields. Ignored when <code>applyEnrichmentData</code> is <code>false</code>.</p>
+         * <p>When <code>true</code>:</p>
+         * <ul>
+         * <li>The address is replaced as a whole, and only when the enriched address is complete (street, city, state, and ZIP code). <code>Address1</code>, <code>City</code>, <code>State</code>, <code>Zip</code>, and <code>Country</code> are replaced together, and <code>Address2</code> is cleared. If the enriched address has no country, the existing country is cleared. An incomplete enriched address only fills empty fields.</li>
+         * <li>When <code>scope</code> includes both <code>invoice_scan</code> and <code>web_search</code>, web search doesn't overwrite a field that the invoice scan wrote in the same request. If the invoice scan wrote any address field, web search doesn't change the address.</li>
+         * <li>The requested stages run even if the vendor matches an enriched vendor in the Payabli vendor network, and they're billed like any other request. If none of the stages succeeds, the response returns the network data with <code>status</code> set to <code>completed_from_network</code>.</li>
+         * </ul>
+         */
+        _FinalStage overwriteExistingData(Optional<Boolean> overwriteExistingData);
+
+        _FinalStage overwriteExistingData(Boolean overwriteExistingData);
 
         /**
          * <p>When <code>true</code>, Payabli schedules an AI outreach call to the vendor if the enrichment stages return insufficient payment acceptance info. The call collects the vendor's preferred payment method and contact email. This is the third enrichment stage and is opt-in at the org level. See the schedule outreach call endpoint for behavior and requirements.</p>
@@ -226,6 +261,8 @@ public final class VendorEnrichRequest {
 
         private Optional<Boolean> scheduleCallIfNeeded = Optional.empty();
 
+        private Optional<Boolean> overwriteExistingData = Optional.empty();
+
         private Optional<Boolean> applyEnrichmentData = Optional.empty();
 
         private Optional<List<String>> scope = Optional.empty();
@@ -240,6 +277,7 @@ public final class VendorEnrichRequest {
             vendorId(other.getVendorId());
             scope(other.getScope());
             applyEnrichmentData(other.getApplyEnrichmentData());
+            overwriteExistingData(other.getOverwriteExistingData());
             scheduleCallIfNeeded(other.getScheduleCallIfNeeded());
             invoiceFile(other.getInvoiceFile());
             billId(other.getBillId());
@@ -339,7 +377,40 @@ public final class VendorEnrichRequest {
         }
 
         /**
-         * <p>When <code>true</code> (the default), extracted data is automatically written to the vendor record. Only empty fields are populated, existing values are never overwritten. When <code>false</code>, the vendor record isn't modified. In both cases, <code>enrichmentData</code> in the response contains the extracted results. Use <code>false</code> for UI flows where users review and confirm changes before applying them with the update vendor endpoint.</p>
+         * <p>When <code>true</code> and <code>applyEnrichmentData</code> is <code>true</code>, enriched values replace the vendor's existing general address, phone, and email. When <code>false</code> (the default), enrichment only fills empty fields. Ignored when <code>applyEnrichmentData</code> is <code>false</code>.</p>
+         * <p>When <code>true</code>:</p>
+         * <ul>
+         * <li>The address is replaced as a whole, and only when the enriched address is complete (street, city, state, and ZIP code). <code>Address1</code>, <code>City</code>, <code>State</code>, <code>Zip</code>, and <code>Country</code> are replaced together, and <code>Address2</code> is cleared. If the enriched address has no country, the existing country is cleared. An incomplete enriched address only fills empty fields.</li>
+         * <li>When <code>scope</code> includes both <code>invoice_scan</code> and <code>web_search</code>, web search doesn't overwrite a field that the invoice scan wrote in the same request. If the invoice scan wrote any address field, web search doesn't change the address.</li>
+         * <li>The requested stages run even if the vendor matches an enriched vendor in the Payabli vendor network, and they're billed like any other request. If none of the stages succeeds, the response returns the network data with <code>status</code> set to <code>completed_from_network</code>.</li>
+         * </ul>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage overwriteExistingData(Boolean overwriteExistingData) {
+            this.overwriteExistingData = Optional.ofNullable(overwriteExistingData);
+            return this;
+        }
+
+        /**
+         * <p>When <code>true</code> and <code>applyEnrichmentData</code> is <code>true</code>, enriched values replace the vendor's existing general address, phone, and email. When <code>false</code> (the default), enrichment only fills empty fields. Ignored when <code>applyEnrichmentData</code> is <code>false</code>.</p>
+         * <p>When <code>true</code>:</p>
+         * <ul>
+         * <li>The address is replaced as a whole, and only when the enriched address is complete (street, city, state, and ZIP code). <code>Address1</code>, <code>City</code>, <code>State</code>, <code>Zip</code>, and <code>Country</code> are replaced together, and <code>Address2</code> is cleared. If the enriched address has no country, the existing country is cleared. An incomplete enriched address only fills empty fields.</li>
+         * <li>When <code>scope</code> includes both <code>invoice_scan</code> and <code>web_search</code>, web search doesn't overwrite a field that the invoice scan wrote in the same request. If the invoice scan wrote any address field, web search doesn't change the address.</li>
+         * <li>The requested stages run even if the vendor matches an enriched vendor in the Payabli vendor network, and they're billed like any other request. If none of the stages succeeds, the response returns the network data with <code>status</code> set to <code>completed_from_network</code>.</li>
+         * </ul>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "overwriteExistingData", nulls = Nulls.SKIP)
+        public _FinalStage overwriteExistingData(Optional<Boolean> overwriteExistingData) {
+            this.overwriteExistingData = overwriteExistingData;
+            return this;
+        }
+
+        /**
+         * <p>When <code>true</code> (the default), extracted data is automatically written to the vendor record. By default, only empty fields are populated. To replace existing values, set <code>overwriteExistingData</code> to <code>true</code>. When <code>false</code>, the vendor record isn't modified. In both cases, <code>enrichmentData</code> in the response contains the extracted results. Use <code>false</code> for UI flows where users review and confirm changes before applying them with the update vendor endpoint.</p>
+         * <p>Enrichment never writes the vendor's remit fields (<code>remitAddress1</code>, <code>remitAddress2</code>, <code>remitCity</code>, <code>remitState</code>, <code>remitZip</code>, <code>remitCountry</code>, and <code>RemitEmail</code>). Use the update vendor endpoint to set them.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -349,7 +420,8 @@ public final class VendorEnrichRequest {
         }
 
         /**
-         * <p>When <code>true</code> (the default), extracted data is automatically written to the vendor record. Only empty fields are populated, existing values are never overwritten. When <code>false</code>, the vendor record isn't modified. In both cases, <code>enrichmentData</code> in the response contains the extracted results. Use <code>false</code> for UI flows where users review and confirm changes before applying them with the update vendor endpoint.</p>
+         * <p>When <code>true</code> (the default), extracted data is automatically written to the vendor record. By default, only empty fields are populated. To replace existing values, set <code>overwriteExistingData</code> to <code>true</code>. When <code>false</code>, the vendor record isn't modified. In both cases, <code>enrichmentData</code> in the response contains the extracted results. Use <code>false</code> for UI flows where users review and confirm changes before applying them with the update vendor endpoint.</p>
+         * <p>Enrichment never writes the vendor's remit fields (<code>remitAddress1</code>, <code>remitAddress2</code>, <code>remitCity</code>, <code>remitState</code>, <code>remitZip</code>, <code>remitCountry</code>, and <code>RemitEmail</code>). Use the update vendor endpoint to set them.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "applyEnrichmentData", nulls = Nulls.SKIP)
@@ -384,6 +456,7 @@ public final class VendorEnrichRequest {
                     vendorId,
                     scope,
                     applyEnrichmentData,
+                    overwriteExistingData,
                     scheduleCallIfNeeded,
                     invoiceFile,
                     billId,

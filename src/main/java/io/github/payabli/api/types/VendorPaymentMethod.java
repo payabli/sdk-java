@@ -43,7 +43,7 @@ public final class VendorPaymentMethod {
     }
 
     /**
-     * @return ID of the stored ACH payment method. Only applicable when method is &quot;ach&quot;. Required when using a previously saved ACH method when the vendor has more than one saved method. See the <a href="/developers/developer-guides/pay-out-manage-payouts">Payouts with saved ACH payment methods</a> section for more details.
+     * @return ID of the stored ACH payment method. Only applicable when method is <code>ach</code>. Send it to pay a specific saved ACH method. If you leave out both <code>storedMethodId</code> and bank details, Payabli uses the vendor's existing ACH details: bank details still in the vendor's <code>billingData</code>, then the vendor's default stored method, then the ACH method stored last. The payout fails with <code>3731</code> only when the vendor has no ACH method. See the <a href="/developers/developer-guides/pay-out-manage-payouts">Payouts with saved ACH payment methods</a> section for more details.
      */
     @JsonProperty("storedMethodId")
     public Optional<String> getStoredMethodId() {
@@ -96,7 +96,7 @@ public final class VendorPaymentMethod {
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
         /**
-         * <p>ID of the stored ACH payment method. Only applicable when method is &quot;ach&quot;. Required when using a previously saved ACH method when the vendor has more than one saved method. See the <a href="/developers/developer-guides/pay-out-manage-payouts">Payouts with saved ACH payment methods</a> section for more details.</p>
+         * <p>ID of the stored ACH payment method. Only applicable when method is <code>ach</code>. Send it to pay a specific saved ACH method. If you leave out both <code>storedMethodId</code> and bank details, Payabli uses the vendor's existing ACH details: bank details still in the vendor's <code>billingData</code>, then the vendor's default stored method, then the ACH method stored last. The payout fails with <code>3731</code> only when the vendor has no ACH method. See the <a href="/developers/developer-guides/pay-out-manage-payouts">Payouts with saved ACH payment methods</a> section for more details.</p>
          */
         _FinalStage storedMethodId(Optional<String> storedMethodId);
 
@@ -133,7 +133,7 @@ public final class VendorPaymentMethod {
         }
 
         /**
-         * <p>ID of the stored ACH payment method. Only applicable when method is &quot;ach&quot;. Required when using a previously saved ACH method when the vendor has more than one saved method. See the <a href="/developers/developer-guides/pay-out-manage-payouts">Payouts with saved ACH payment methods</a> section for more details.</p>
+         * <p>ID of the stored ACH payment method. Only applicable when method is <code>ach</code>. Send it to pay a specific saved ACH method. If you leave out both <code>storedMethodId</code> and bank details, Payabli uses the vendor's existing ACH details: bank details still in the vendor's <code>billingData</code>, then the vendor's default stored method, then the ACH method stored last. The payout fails with <code>3731</code> only when the vendor has no ACH method. See the <a href="/developers/developer-guides/pay-out-manage-payouts">Payouts with saved ACH payment methods</a> section for more details.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -143,7 +143,7 @@ public final class VendorPaymentMethod {
         }
 
         /**
-         * <p>ID of the stored ACH payment method. Only applicable when method is &quot;ach&quot;. Required when using a previously saved ACH method when the vendor has more than one saved method. See the <a href="/developers/developer-guides/pay-out-manage-payouts">Payouts with saved ACH payment methods</a> section for more details.</p>
+         * <p>ID of the stored ACH payment method. Only applicable when method is <code>ach</code>. Send it to pay a specific saved ACH method. If you leave out both <code>storedMethodId</code> and bank details, Payabli uses the vendor's existing ACH details: bank details still in the vendor's <code>billingData</code>, then the vendor's default stored method, then the ACH method stored last. The payout fails with <code>3731</code> only when the vendor has no ACH method. See the <a href="/developers/developer-guides/pay-out-manage-payouts">Payouts with saved ACH payment methods</a> section for more details.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "storedMethodId", nulls = Nulls.SKIP)

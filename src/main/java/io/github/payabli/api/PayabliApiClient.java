@@ -41,6 +41,7 @@ import io.github.payabli.api.resources.paypoint.PaypointClient;
 import io.github.payabli.api.resources.paypoints.PaypointsClient;
 import io.github.payabli.api.resources.people.PeopleClient;
 import io.github.payabli.api.resources.query.QueryClient;
+import io.github.payabli.api.resources.session.SessionClient;
 import io.github.payabli.api.resources.statistic.StatisticClient;
 import io.github.payabli.api.resources.subscription.SubscriptionClient;
 import io.github.payabli.api.resources.taptopay.TaptopayClient;
@@ -64,6 +65,8 @@ public class PayabliApiClient {
     protected final Supplier<MoneyInClient> moneyInClient;
 
     protected final Supplier<TokenClient> tokenClient;
+
+    protected final Supplier<SessionClient> sessionClient;
 
     protected final Supplier<SubscriptionClient> subscriptionClient;
 
@@ -152,6 +155,7 @@ public class PayabliApiClient {
         this.checkCaptureClient = Suppliers.memoize(() -> new CheckCaptureClient(clientOptions));
         this.moneyInClient = Suppliers.memoize(() -> new MoneyInClient(clientOptions));
         this.tokenClient = Suppliers.memoize(() -> new TokenClient(clientOptions));
+        this.sessionClient = Suppliers.memoize(() -> new SessionClient(clientOptions));
         this.subscriptionClient = Suppliers.memoize(() -> new SubscriptionClient(clientOptions));
         this.invoiceClient = Suppliers.memoize(() -> new InvoiceClient(clientOptions));
         this.paymentLinkClient = Suppliers.memoize(() -> new PaymentLinkClient(clientOptions));
@@ -212,6 +216,10 @@ public class PayabliApiClient {
 
     public TokenClient token() {
         return this.tokenClient.get();
+    }
+
+    public SessionClient session() {
+        return this.sessionClient.get();
     }
 
     public SubscriptionClient subscription() {

@@ -5,12 +5,15 @@ package io.github.payabli.api.types;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import io.github.payabli.api.core.Nullable;
+import io.github.payabli.api.core.NullableNonemptyFilter;
 import io.github.payabli.api.core.ObjectMappers;
 import java.util.HashMap;
 import java.util.List;
@@ -31,6 +34,10 @@ public final class VendorEnrichResponseData {
 
     private final Optional<VendorEnrichmentData> enrichmentData;
 
+    private final Optional<List<String>> fieldsUpdated;
+
+    private final Optional<List<String>> fieldsSkipped;
+
     private final Map<String, Object> additionalProperties;
 
     private VendorEnrichResponseData(
@@ -39,12 +46,16 @@ public final class VendorEnrichResponseData {
             Optional<List<String>> stagesTriggered,
             Optional<Boolean> vendorPayoutReady,
             Optional<VendorEnrichmentData> enrichmentData,
+            Optional<List<String>> fieldsUpdated,
+            Optional<List<String>> fieldsSkipped,
             Map<String, Object> additionalProperties) {
         this.enrichmentId = enrichmentId;
         this.status = status;
         this.stagesTriggered = stagesTriggered;
         this.vendorPayoutReady = vendorPayoutReady;
         this.enrichmentData = enrichmentData;
+        this.fieldsUpdated = fieldsUpdated;
+        this.fieldsSkipped = fieldsSkipped;
         this.additionalProperties = additionalProperties;
     }
 
@@ -57,7 +68,7 @@ public final class VendorEnrichResponseData {
     }
 
     /**
-     * @return Final enrichment status. Values are <code>completed</code> (vendor is payout-ready), <code>completed_from_network</code> (vendor was already enriched in the Payabli vendor network, no AI processing needed), or <code>insufficient</code> (all stages ran but the vendor still lacks sufficient payment data).
+     * @return Final enrichment status. Values are <code>completed</code> (vendor is payout-ready), <code>completed_from_network</code> (vendor was already enriched in the Payabli vendor network, no AI processing needed; with <code>overwriteExistingData</code>, the requested stages ran but none succeeded, so the response uses the network data), or <code>insufficient</code> (all stages ran but the vendor still lacks sufficient payment data).
      */
     @JsonProperty("status")
     public Optional<String> getStatus() {
@@ -88,6 +99,42 @@ public final class VendorEnrichResponseData {
         return enrichmentData;
     }
 
+    /**
+     * @return Vendor fields that this run wrote to the vendor record. Possible values are <code>Address1</code>, <code>Address2</code>, <code>City</code>, <code>State</code>, <code>Zip</code>, <code>Country</code>, <code>Phone</code>, and <code>Email</code>. A field written by any stage of the run appears only here, not in <code>fieldsSkipped</code>.
+     * <p><code>null</code> when the run didn't apply data: when <code>applyEnrichmentData</code> is <code>false</code>, or when <code>status</code> is <code>completed_from_network</code>.</p>
+     */
+    @JsonIgnore
+    public Optional<List<String>> getFieldsUpdated() {
+        if (fieldsUpdated == null) {
+            return Optional.empty();
+        }
+        return fieldsUpdated;
+    }
+
+    /**
+     * @return Vendor fields where enrichment found a different value but didn't write it. This happens when the field already had a value and <code>overwriteExistingData</code> was <code>false</code>, when the enriched address was incomplete, or when the invoice scan in the same run wrote the field. Uses the same values as <code>fieldsUpdated</code>.
+     * <p>An enriched value that matches the value on file appears in neither list. Matching ignores case and surrounding spaces, and phone numbers match when their digits match. <code>null</code> in the same cases as <code>fieldsUpdated</code>.</p>
+     */
+    @JsonIgnore
+    public Optional<List<String>> getFieldsSkipped() {
+        if (fieldsSkipped == null) {
+            return Optional.empty();
+        }
+        return fieldsSkipped;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("fieldsUpdated")
+    private Optional<List<String>> _getFieldsUpdated() {
+        return fieldsUpdated;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("fieldsSkipped")
+    private Optional<List<String>> _getFieldsSkipped() {
+        return fieldsSkipped;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -104,13 +151,21 @@ public final class VendorEnrichResponseData {
                 && status.equals(other.status)
                 && stagesTriggered.equals(other.stagesTriggered)
                 && vendorPayoutReady.equals(other.vendorPayoutReady)
-                && enrichmentData.equals(other.enrichmentData);
+                && enrichmentData.equals(other.enrichmentData)
+                && fieldsUpdated.equals(other.fieldsUpdated)
+                && fieldsSkipped.equals(other.fieldsSkipped);
     }
 
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
-                this.enrichmentId, this.status, this.stagesTriggered, this.vendorPayoutReady, this.enrichmentData);
+                this.enrichmentId,
+                this.status,
+                this.stagesTriggered,
+                this.vendorPayoutReady,
+                this.enrichmentData,
+                this.fieldsUpdated,
+                this.fieldsSkipped);
     }
 
     @java.lang.Override
@@ -134,6 +189,10 @@ public final class VendorEnrichResponseData {
 
         private Optional<VendorEnrichmentData> enrichmentData = Optional.empty();
 
+        private Optional<List<String>> fieldsUpdated = Optional.empty();
+
+        private Optional<List<String>> fieldsSkipped = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -145,6 +204,8 @@ public final class VendorEnrichResponseData {
             stagesTriggered(other.getStagesTriggered());
             vendorPayoutReady(other.getVendorPayoutReady());
             enrichmentData(other.getEnrichmentData());
+            fieldsUpdated(other.getFieldsUpdated());
+            fieldsSkipped(other.getFieldsSkipped());
             return this;
         }
 
@@ -163,7 +224,7 @@ public final class VendorEnrichResponseData {
         }
 
         /**
-         * <p>Final enrichment status. Values are <code>completed</code> (vendor is payout-ready), <code>completed_from_network</code> (vendor was already enriched in the Payabli vendor network, no AI processing needed), or <code>insufficient</code> (all stages ran but the vendor still lacks sufficient payment data).</p>
+         * <p>Final enrichment status. Values are <code>completed</code> (vendor is payout-ready), <code>completed_from_network</code> (vendor was already enriched in the Payabli vendor network, no AI processing needed; with <code>overwriteExistingData</code>, the requested stages ran but none succeeded, so the response uses the network data), or <code>insufficient</code> (all stages ran but the vendor still lacks sufficient payment data).</p>
          */
         @JsonSetter(value = "status", nulls = Nulls.SKIP)
         public Builder status(Optional<String> status) {
@@ -218,9 +279,68 @@ public final class VendorEnrichResponseData {
             return this;
         }
 
+        /**
+         * <p>Vendor fields that this run wrote to the vendor record. Possible values are <code>Address1</code>, <code>Address2</code>, <code>City</code>, <code>State</code>, <code>Zip</code>, <code>Country</code>, <code>Phone</code>, and <code>Email</code>. A field written by any stage of the run appears only here, not in <code>fieldsSkipped</code>.</p>
+         * <p><code>null</code> when the run didn't apply data: when <code>applyEnrichmentData</code> is <code>false</code>, or when <code>status</code> is <code>completed_from_network</code>.</p>
+         */
+        @JsonSetter(value = "fieldsUpdated", nulls = Nulls.SKIP)
+        public Builder fieldsUpdated(Optional<List<String>> fieldsUpdated) {
+            this.fieldsUpdated = fieldsUpdated;
+            return this;
+        }
+
+        public Builder fieldsUpdated(List<String> fieldsUpdated) {
+            this.fieldsUpdated = Optional.ofNullable(fieldsUpdated);
+            return this;
+        }
+
+        public Builder fieldsUpdated(Nullable<List<String>> fieldsUpdated) {
+            if (fieldsUpdated.isNull()) {
+                this.fieldsUpdated = null;
+            } else if (fieldsUpdated.isEmpty()) {
+                this.fieldsUpdated = Optional.empty();
+            } else {
+                this.fieldsUpdated = Optional.of(fieldsUpdated.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>Vendor fields where enrichment found a different value but didn't write it. This happens when the field already had a value and <code>overwriteExistingData</code> was <code>false</code>, when the enriched address was incomplete, or when the invoice scan in the same run wrote the field. Uses the same values as <code>fieldsUpdated</code>.</p>
+         * <p>An enriched value that matches the value on file appears in neither list. Matching ignores case and surrounding spaces, and phone numbers match when their digits match. <code>null</code> in the same cases as <code>fieldsUpdated</code>.</p>
+         */
+        @JsonSetter(value = "fieldsSkipped", nulls = Nulls.SKIP)
+        public Builder fieldsSkipped(Optional<List<String>> fieldsSkipped) {
+            this.fieldsSkipped = fieldsSkipped;
+            return this;
+        }
+
+        public Builder fieldsSkipped(List<String> fieldsSkipped) {
+            this.fieldsSkipped = Optional.ofNullable(fieldsSkipped);
+            return this;
+        }
+
+        public Builder fieldsSkipped(Nullable<List<String>> fieldsSkipped) {
+            if (fieldsSkipped.isNull()) {
+                this.fieldsSkipped = null;
+            } else if (fieldsSkipped.isEmpty()) {
+                this.fieldsSkipped = Optional.empty();
+            } else {
+                this.fieldsSkipped = Optional.of(fieldsSkipped.get());
+            }
+            return this;
+        }
+
         public VendorEnrichResponseData build() {
             return new VendorEnrichResponseData(
-                    enrichmentId, status, stagesTriggered, vendorPayoutReady, enrichmentData, additionalProperties);
+                    enrichmentId,
+                    status,
+                    stagesTriggered,
+                    vendorPayoutReady,
+                    enrichmentData,
+                    fieldsUpdated,
+                    fieldsSkipped,
+                    additionalProperties);
         }
 
         public Builder additionalProperty(String key, Object value) {

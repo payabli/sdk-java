@@ -19,7 +19,6 @@ import io.github.payabli.api.errors.InternalServerError;
 import io.github.payabli.api.errors.NotFoundError;
 import io.github.payabli.api.errors.UnauthorizedError;
 import io.github.payabli.api.resources.taptopay.requests.TapToPayActivationChallengeRequest;
-import io.github.payabli.api.types.PayabliErrorBody;
 import io.github.payabli.api.types.TapToPayActivationChallengeResponse;
 import java.io.IOException;
 import java.util.HashMap;
@@ -137,7 +136,7 @@ public class AsyncRawTaptopayClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, PayabliErrorBody.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                             case 403:

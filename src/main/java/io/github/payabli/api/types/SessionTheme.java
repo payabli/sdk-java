@@ -18,41 +18,40 @@ import java.util.Objects;
 import java.util.Optional;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
-@JsonDeserialize(builder = BusinessAddressLinks.Builder.class)
-public final class BusinessAddressLinks {
-    private final Optional<String> self;
+@JsonDeserialize(builder = SessionTheme.Builder.class)
+public final class SessionTheme {
+    private final Optional<Boolean> inherit;
 
-    private final Optional<String> business;
+    private final Optional<String> id;
 
     private final Map<String, Object> additionalProperties;
 
-    private BusinessAddressLinks(
-            Optional<String> self, Optional<String> business, Map<String, Object> additionalProperties) {
-        this.self = self;
-        this.business = business;
+    private SessionTheme(Optional<Boolean> inherit, Optional<String> id, Map<String, Object> additionalProperties) {
+        this.inherit = inherit;
+        this.id = id;
         this.additionalProperties = additionalProperties;
     }
 
     /**
-     * @return Relative path to the business address resource.
+     * @return Whether the session inherits your organization's default theme. Defaults to <code>true</code>.
      */
-    @JsonProperty("self")
-    public Optional<String> getSelf() {
-        return self;
+    @JsonProperty("inherit")
+    public Optional<Boolean> getInherit() {
+        return inherit;
     }
 
     /**
-     * @return Relative path to the business that owns the address.
+     * @return The identifier of a specific theme to use. If you leave it out, the session uses the default or inherited theme.
      */
-    @JsonProperty("business")
-    public Optional<String> getBusiness() {
-        return business;
+    @JsonProperty("id")
+    public Optional<String> getId() {
+        return id;
     }
 
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
-        return other instanceof BusinessAddressLinks && equalTo((BusinessAddressLinks) other);
+        return other instanceof SessionTheme && equalTo((SessionTheme) other);
     }
 
     @JsonAnyGetter
@@ -60,13 +59,13 @@ public final class BusinessAddressLinks {
         return this.additionalProperties;
     }
 
-    private boolean equalTo(BusinessAddressLinks other) {
-        return self.equals(other.self) && business.equals(other.business);
+    private boolean equalTo(SessionTheme other) {
+        return inherit.equals(other.inherit) && id.equals(other.id);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.self, this.business);
+        return Objects.hash(this.inherit, this.id);
     }
 
     @java.lang.Override
@@ -80,51 +79,51 @@ public final class BusinessAddressLinks {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder {
-        private Optional<String> self = Optional.empty();
+        private Optional<Boolean> inherit = Optional.empty();
 
-        private Optional<String> business = Optional.empty();
+        private Optional<String> id = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
 
-        public Builder from(BusinessAddressLinks other) {
-            self(other.getSelf());
-            business(other.getBusiness());
+        public Builder from(SessionTheme other) {
+            inherit(other.getInherit());
+            id(other.getId());
             return this;
         }
 
         /**
-         * <p>Relative path to the business address resource.</p>
+         * <p>Whether the session inherits your organization's default theme. Defaults to <code>true</code>.</p>
          */
-        @JsonSetter(value = "self", nulls = Nulls.SKIP)
-        public Builder self(Optional<String> self) {
-            this.self = self;
+        @JsonSetter(value = "inherit", nulls = Nulls.SKIP)
+        public Builder inherit(Optional<Boolean> inherit) {
+            this.inherit = inherit;
             return this;
         }
 
-        public Builder self(String self) {
-            this.self = Optional.ofNullable(self);
+        public Builder inherit(Boolean inherit) {
+            this.inherit = Optional.ofNullable(inherit);
             return this;
         }
 
         /**
-         * <p>Relative path to the business that owns the address.</p>
+         * <p>The identifier of a specific theme to use. If you leave it out, the session uses the default or inherited theme.</p>
          */
-        @JsonSetter(value = "business", nulls = Nulls.SKIP)
-        public Builder business(Optional<String> business) {
-            this.business = business;
+        @JsonSetter(value = "id", nulls = Nulls.SKIP)
+        public Builder id(Optional<String> id) {
+            this.id = id;
             return this;
         }
 
-        public Builder business(String business) {
-            this.business = Optional.ofNullable(business);
+        public Builder id(String id) {
+            this.id = Optional.ofNullable(id);
             return this;
         }
 
-        public BusinessAddressLinks build() {
-            return new BusinessAddressLinks(self, business, additionalProperties);
+        public SessionTheme build() {
+            return new SessionTheme(inherit, id, additionalProperties);
         }
 
         public Builder additionalProperty(String key, Object value) {

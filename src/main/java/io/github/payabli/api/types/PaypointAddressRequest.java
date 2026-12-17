@@ -19,23 +19,23 @@ import java.util.Optional;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
-@JsonDeserialize(builder = BusinessAddressCreate.Builder.class)
-public final class BusinessAddressCreate {
-    private final String country;
-
-    private final Optional<AddressType> type;
+@JsonDeserialize(builder = PaypointAddressRequest.Builder.class)
+public final class PaypointAddressRequest {
+    private final PaypointAddressType type;
 
     private final Optional<BusinessAddressLocation> location;
 
-    private final Optional<String> addressLine1;
+    private final String addressLine1;
 
     private final Optional<String> addressLine2;
 
-    private final Optional<String> cityLocality;
+    private final String cityLocality;
 
-    private final Optional<String> stateProvince;
+    private final String stateProvince;
 
-    private final Optional<String> postalCode;
+    private final String postalCode;
+
+    private final String country;
 
     private final Optional<String> floor;
 
@@ -43,19 +43,18 @@ public final class BusinessAddressCreate {
 
     private final Map<String, Object> additionalProperties;
 
-    private BusinessAddressCreate(
-            String country,
-            Optional<AddressType> type,
+    private PaypointAddressRequest(
+            PaypointAddressType type,
             Optional<BusinessAddressLocation> location,
-            Optional<String> addressLine1,
+            String addressLine1,
             Optional<String> addressLine2,
-            Optional<String> cityLocality,
-            Optional<String> stateProvince,
-            Optional<String> postalCode,
+            String cityLocality,
+            String stateProvince,
+            String postalCode,
+            String country,
             Optional<String> floor,
             Optional<String> suiteApartNumber,
             Map<String, Object> additionalProperties) {
-        this.country = country;
         this.type = type;
         this.location = location;
         this.addressLine1 = addressLine1;
@@ -63,29 +62,22 @@ public final class BusinessAddressCreate {
         this.cityLocality = cityLocality;
         this.stateProvince = stateProvince;
         this.postalCode = postalCode;
+        this.country = country;
         this.floor = floor;
         this.suiteApartNumber = suiteApartNumber;
         this.additionalProperties = additionalProperties;
     }
 
     /**
-     * @return The two-character ISO country code.
-     */
-    @JsonProperty("country")
-    public String getCountry() {
-        return country;
-    }
-
-    /**
-     * @return The address role.
+     * @return The address role. A location can have at most one address of each type.
      */
     @JsonProperty("type")
-    public Optional<AddressType> getType() {
+    public PaypointAddressType getType() {
         return type;
     }
 
     /**
-     * @return The physical use of the address. Defaults to <code>other</code>.
+     * @return The physical use of the address.
      */
     @JsonProperty("location")
     public Optional<BusinessAddressLocation> getLocation() {
@@ -96,7 +88,7 @@ public final class BusinessAddressCreate {
      * @return The first line of the street address.
      */
     @JsonProperty("addressLine1")
-    public Optional<String> getAddressLine1() {
+    public String getAddressLine1() {
         return addressLine1;
     }
 
@@ -112,7 +104,7 @@ public final class BusinessAddressCreate {
      * @return The city or locality.
      */
     @JsonProperty("cityLocality")
-    public Optional<String> getCityLocality() {
+    public String getCityLocality() {
         return cityLocality;
     }
 
@@ -120,7 +112,7 @@ public final class BusinessAddressCreate {
      * @return The state or province.
      */
     @JsonProperty("stateProvince")
-    public Optional<String> getStateProvince() {
+    public String getStateProvince() {
         return stateProvince;
     }
 
@@ -128,8 +120,16 @@ public final class BusinessAddressCreate {
      * @return The postal or ZIP code.
      */
     @JsonProperty("postalCode")
-    public Optional<String> getPostalCode() {
+    public String getPostalCode() {
         return postalCode;
+    }
+
+    /**
+     * @return The two-character ISO country code, such as <code>US</code>.
+     */
+    @JsonProperty("country")
+    public String getCountry() {
+        return country;
     }
 
     /**
@@ -151,7 +151,7 @@ public final class BusinessAddressCreate {
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
-        return other instanceof BusinessAddressCreate && equalTo((BusinessAddressCreate) other);
+        return other instanceof PaypointAddressRequest && equalTo((PaypointAddressRequest) other);
     }
 
     @JsonAnyGetter
@@ -159,15 +159,15 @@ public final class BusinessAddressCreate {
         return this.additionalProperties;
     }
 
-    private boolean equalTo(BusinessAddressCreate other) {
-        return country.equals(other.country)
-                && type.equals(other.type)
+    private boolean equalTo(PaypointAddressRequest other) {
+        return type.equals(other.type)
                 && location.equals(other.location)
                 && addressLine1.equals(other.addressLine1)
                 && addressLine2.equals(other.addressLine2)
                 && cityLocality.equals(other.cityLocality)
                 && stateProvince.equals(other.stateProvince)
                 && postalCode.equals(other.postalCode)
+                && country.equals(other.country)
                 && floor.equals(other.floor)
                 && suiteApartNumber.equals(other.suiteApartNumber);
     }
@@ -175,7 +175,6 @@ public final class BusinessAddressCreate {
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
-                this.country,
                 this.type,
                 this.location,
                 this.addressLine1,
@@ -183,6 +182,7 @@ public final class BusinessAddressCreate {
                 this.cityLocality,
                 this.stateProvince,
                 this.postalCode,
+                this.country,
                 this.floor,
                 this.suiteApartNumber);
     }
@@ -192,46 +192,67 @@ public final class BusinessAddressCreate {
         return ObjectMappers.stringify(this);
     }
 
-    public static CountryStage builder() {
+    public static TypeStage builder() {
         return new Builder();
+    }
+
+    public interface TypeStage {
+        /**
+         * <p>The address role. A location can have at most one address of each type.</p>
+         */
+        AddressLine1Stage type(@NotNull PaypointAddressType type);
+
+        Builder from(PaypointAddressRequest other);
+    }
+
+    public interface AddressLine1Stage {
+        /**
+         * <p>The first line of the street address.</p>
+         */
+        CityLocalityStage addressLine1(@NotNull String addressLine1);
+    }
+
+    public interface CityLocalityStage {
+        /**
+         * <p>The city or locality.</p>
+         */
+        StateProvinceStage cityLocality(@NotNull String cityLocality);
+    }
+
+    public interface StateProvinceStage {
+        /**
+         * <p>The state or province.</p>
+         */
+        PostalCodeStage stateProvince(@NotNull String stateProvince);
+    }
+
+    public interface PostalCodeStage {
+        /**
+         * <p>The postal or ZIP code.</p>
+         */
+        CountryStage postalCode(@NotNull String postalCode);
     }
 
     public interface CountryStage {
         /**
-         * <p>The two-character ISO country code.</p>
+         * <p>The two-character ISO country code, such as <code>US</code>.</p>
          */
         _FinalStage country(@NotNull String country);
-
-        Builder from(BusinessAddressCreate other);
     }
 
     public interface _FinalStage {
-        BusinessAddressCreate build();
+        PaypointAddressRequest build();
 
         _FinalStage additionalProperty(String key, Object value);
 
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
         /**
-         * <p>The address role.</p>
-         */
-        _FinalStage type(Optional<AddressType> type);
-
-        _FinalStage type(AddressType type);
-
-        /**
-         * <p>The physical use of the address. Defaults to <code>other</code>.</p>
+         * <p>The physical use of the address.</p>
          */
         _FinalStage location(Optional<BusinessAddressLocation> location);
 
         _FinalStage location(BusinessAddressLocation location);
-
-        /**
-         * <p>The first line of the street address.</p>
-         */
-        _FinalStage addressLine1(Optional<String> addressLine1);
-
-        _FinalStage addressLine1(String addressLine1);
 
         /**
          * <p>The second line of the street address.</p>
@@ -239,27 +260,6 @@ public final class BusinessAddressCreate {
         _FinalStage addressLine2(Optional<String> addressLine2);
 
         _FinalStage addressLine2(String addressLine2);
-
-        /**
-         * <p>The city or locality.</p>
-         */
-        _FinalStage cityLocality(Optional<String> cityLocality);
-
-        _FinalStage cityLocality(String cityLocality);
-
-        /**
-         * <p>The state or province.</p>
-         */
-        _FinalStage stateProvince(Optional<String> stateProvince);
-
-        _FinalStage stateProvince(String stateProvince);
-
-        /**
-         * <p>The postal or ZIP code.</p>
-         */
-        _FinalStage postalCode(Optional<String> postalCode);
-
-        _FinalStage postalCode(String postalCode);
 
         /**
          * <p>The floor, if applicable.</p>
@@ -277,26 +277,33 @@ public final class BusinessAddressCreate {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static final class Builder implements CountryStage, _FinalStage {
+    public static final class Builder
+            implements TypeStage,
+                    AddressLine1Stage,
+                    CityLocalityStage,
+                    StateProvinceStage,
+                    PostalCodeStage,
+                    CountryStage,
+                    _FinalStage {
+        private PaypointAddressType type;
+
+        private String addressLine1;
+
+        private String cityLocality;
+
+        private String stateProvince;
+
+        private String postalCode;
+
         private String country;
 
         private Optional<String> suiteApartNumber = Optional.empty();
 
         private Optional<String> floor = Optional.empty();
 
-        private Optional<String> postalCode = Optional.empty();
-
-        private Optional<String> stateProvince = Optional.empty();
-
-        private Optional<String> cityLocality = Optional.empty();
-
         private Optional<String> addressLine2 = Optional.empty();
 
-        private Optional<String> addressLine1 = Optional.empty();
-
         private Optional<BusinessAddressLocation> location = Optional.empty();
-
-        private Optional<AddressType> type = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -304,8 +311,7 @@ public final class BusinessAddressCreate {
         private Builder() {}
 
         @java.lang.Override
-        public Builder from(BusinessAddressCreate other) {
-            country(other.getCountry());
+        public Builder from(PaypointAddressRequest other) {
             type(other.getType());
             location(other.getLocation());
             addressLine1(other.getAddressLine1());
@@ -313,13 +319,69 @@ public final class BusinessAddressCreate {
             cityLocality(other.getCityLocality());
             stateProvince(other.getStateProvince());
             postalCode(other.getPostalCode());
+            country(other.getCountry());
             floor(other.getFloor());
             suiteApartNumber(other.getSuiteApartNumber());
             return this;
         }
 
         /**
-         * <p>The two-character ISO country code.</p>
+         * <p>The address role. A location can have at most one address of each type.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("type")
+        public AddressLine1Stage type(@NotNull PaypointAddressType type) {
+            this.type = Objects.requireNonNull(type, "type must not be null");
+            return this;
+        }
+
+        /**
+         * <p>The first line of the street address.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("addressLine1")
+        public CityLocalityStage addressLine1(@NotNull String addressLine1) {
+            this.addressLine1 = Objects.requireNonNull(addressLine1, "addressLine1 must not be null");
+            return this;
+        }
+
+        /**
+         * <p>The city or locality.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("cityLocality")
+        public StateProvinceStage cityLocality(@NotNull String cityLocality) {
+            this.cityLocality = Objects.requireNonNull(cityLocality, "cityLocality must not be null");
+            return this;
+        }
+
+        /**
+         * <p>The state or province.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("stateProvince")
+        public PostalCodeStage stateProvince(@NotNull String stateProvince) {
+            this.stateProvince = Objects.requireNonNull(stateProvince, "stateProvince must not be null");
+            return this;
+        }
+
+        /**
+         * <p>The postal or ZIP code.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("postalCode")
+        public CountryStage postalCode(@NotNull String postalCode) {
+            this.postalCode = Objects.requireNonNull(postalCode, "postalCode must not be null");
+            return this;
+        }
+
+        /**
+         * <p>The two-character ISO country code, such as <code>US</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -370,66 +432,6 @@ public final class BusinessAddressCreate {
         }
 
         /**
-         * <p>The postal or ZIP code.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage postalCode(String postalCode) {
-            this.postalCode = Optional.ofNullable(postalCode);
-            return this;
-        }
-
-        /**
-         * <p>The postal or ZIP code.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "postalCode", nulls = Nulls.SKIP)
-        public _FinalStage postalCode(Optional<String> postalCode) {
-            this.postalCode = postalCode;
-            return this;
-        }
-
-        /**
-         * <p>The state or province.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage stateProvince(String stateProvince) {
-            this.stateProvince = Optional.ofNullable(stateProvince);
-            return this;
-        }
-
-        /**
-         * <p>The state or province.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "stateProvince", nulls = Nulls.SKIP)
-        public _FinalStage stateProvince(Optional<String> stateProvince) {
-            this.stateProvince = stateProvince;
-            return this;
-        }
-
-        /**
-         * <p>The city or locality.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage cityLocality(String cityLocality) {
-            this.cityLocality = Optional.ofNullable(cityLocality);
-            return this;
-        }
-
-        /**
-         * <p>The city or locality.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "cityLocality", nulls = Nulls.SKIP)
-        public _FinalStage cityLocality(Optional<String> cityLocality) {
-            this.cityLocality = cityLocality;
-            return this;
-        }
-
-        /**
          * <p>The second line of the street address.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -450,27 +452,7 @@ public final class BusinessAddressCreate {
         }
 
         /**
-         * <p>The first line of the street address.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage addressLine1(String addressLine1) {
-            this.addressLine1 = Optional.ofNullable(addressLine1);
-            return this;
-        }
-
-        /**
-         * <p>The first line of the street address.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "addressLine1", nulls = Nulls.SKIP)
-        public _FinalStage addressLine1(Optional<String> addressLine1) {
-            this.addressLine1 = addressLine1;
-            return this;
-        }
-
-        /**
-         * <p>The physical use of the address. Defaults to <code>other</code>.</p>
+         * <p>The physical use of the address.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -480,7 +462,7 @@ public final class BusinessAddressCreate {
         }
 
         /**
-         * <p>The physical use of the address. Defaults to <code>other</code>.</p>
+         * <p>The physical use of the address.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "location", nulls = Nulls.SKIP)
@@ -489,30 +471,9 @@ public final class BusinessAddressCreate {
             return this;
         }
 
-        /**
-         * <p>The address role.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
         @java.lang.Override
-        public _FinalStage type(AddressType type) {
-            this.type = Optional.ofNullable(type);
-            return this;
-        }
-
-        /**
-         * <p>The address role.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "type", nulls = Nulls.SKIP)
-        public _FinalStage type(Optional<AddressType> type) {
-            this.type = type;
-            return this;
-        }
-
-        @java.lang.Override
-        public BusinessAddressCreate build() {
-            return new BusinessAddressCreate(
-                    country,
+        public PaypointAddressRequest build() {
+            return new PaypointAddressRequest(
                     type,
                     location,
                     addressLine1,
@@ -520,6 +481,7 @@ public final class BusinessAddressCreate {
                     cityLocality,
                     stateProvince,
                     postalCode,
+                    country,
                     floor,
                     suiteApartNumber,
                     additionalProperties);

@@ -16,7 +16,6 @@ import io.github.payabli.api.core.Nullable;
 import io.github.payabli.api.core.NullableNonemptyFilter;
 import io.github.payabli.api.core.ObjectMappers;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -30,7 +29,7 @@ public final class BusinessAddressListEnvelope {
 
     private final Optional<String> traceId;
 
-    private final Optional<List<BusinessAddressResponse>> data;
+    private final Optional<BusinessAddressesResponse> data;
 
     private final Map<String, Object> additionalProperties;
 
@@ -38,7 +37,7 @@ public final class BusinessAddressListEnvelope {
             boolean success,
             Optional<String> message,
             Optional<String> traceId,
-            Optional<List<BusinessAddressResponse>> data,
+            Optional<BusinessAddressesResponse> data,
             Map<String, Object> additionalProperties) {
         this.success = success;
         this.message = message;
@@ -78,10 +77,10 @@ public final class BusinessAddressListEnvelope {
     }
 
     /**
-     * @return The business's addresses.
+     * @return The business's legal address and its locations' own addresses.
      */
     @JsonIgnore
-    public Optional<List<BusinessAddressResponse>> getData() {
+    public Optional<BusinessAddressesResponse> getData() {
         if (data == null) {
             return Optional.empty();
         }
@@ -102,7 +101,7 @@ public final class BusinessAddressListEnvelope {
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("data")
-    private Optional<List<BusinessAddressResponse>> _getData() {
+    private Optional<BusinessAddressesResponse> _getData() {
         return data;
     }
 
@@ -173,20 +172,20 @@ public final class BusinessAddressListEnvelope {
         _FinalStage traceId(Nullable<String> traceId);
 
         /**
-         * <p>The business's addresses.</p>
+         * <p>The business's legal address and its locations' own addresses.</p>
          */
-        _FinalStage data(Optional<List<BusinessAddressResponse>> data);
+        _FinalStage data(Optional<BusinessAddressesResponse> data);
 
-        _FinalStage data(List<BusinessAddressResponse> data);
+        _FinalStage data(BusinessAddressesResponse data);
 
-        _FinalStage data(Nullable<List<BusinessAddressResponse>> data);
+        _FinalStage data(Nullable<BusinessAddressesResponse> data);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements SuccessStage, _FinalStage {
         private boolean success;
 
-        private Optional<List<BusinessAddressResponse>> data = Optional.empty();
+        private Optional<BusinessAddressesResponse> data = Optional.empty();
 
         private Optional<String> traceId = Optional.empty();
 
@@ -218,11 +217,11 @@ public final class BusinessAddressListEnvelope {
         }
 
         /**
-         * <p>The business's addresses.</p>
+         * <p>The business's legal address and its locations' own addresses.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage data(Nullable<List<BusinessAddressResponse>> data) {
+        public _FinalStage data(Nullable<BusinessAddressesResponse> data) {
             if (data.isNull()) {
                 this.data = null;
             } else if (data.isEmpty()) {
@@ -234,21 +233,21 @@ public final class BusinessAddressListEnvelope {
         }
 
         /**
-         * <p>The business's addresses.</p>
+         * <p>The business's legal address and its locations' own addresses.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage data(List<BusinessAddressResponse> data) {
+        public _FinalStage data(BusinessAddressesResponse data) {
             this.data = Optional.ofNullable(data);
             return this;
         }
 
         /**
-         * <p>The business's addresses.</p>
+         * <p>The business's legal address and its locations' own addresses.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "data", nulls = Nulls.SKIP)
-        public _FinalStage data(Optional<List<BusinessAddressResponse>> data) {
+        public _FinalStage data(Optional<BusinessAddressesResponse> data) {
             this.data = data;
             return this;
         }
