@@ -26,6 +26,7 @@ import io.github.payabli.api.types.DeviceOrderCatalogResponse;
 import io.github.payabli.api.types.DeviceOrderEnabledResponse;
 import io.github.payabli.api.types.DeviceOrderRecipientsResponse;
 import io.github.payabli.api.types.DeviceOrderResponse;
+import io.github.payabli.api.types.UnauthorizedErrorBody;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
@@ -214,7 +215,8 @@ public class AsyncRawDeviceOrderClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 500:
@@ -312,7 +314,8 @@ public class AsyncRawDeviceOrderClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 500:
@@ -435,7 +438,8 @@ public class AsyncRawDeviceOrderClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 500:
@@ -538,7 +542,8 @@ public class AsyncRawDeviceOrderClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -667,7 +672,8 @@ public class AsyncRawDeviceOrderClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 402:
@@ -820,7 +826,8 @@ public class AsyncRawDeviceOrderClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:

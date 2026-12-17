@@ -35,6 +35,7 @@ import io.github.payabli.api.types.EnablementEnvelope;
 import io.github.payabli.api.types.ListApplicationsEnvelope;
 import io.github.payabli.api.types.StatusHistoryEnvelope;
 import io.github.payabli.api.types.TransitionResultEnvelope;
+import io.github.payabli.api.types.UnauthorizedErrorBody;
 import io.github.payabli.api.types.ValidationResultEnvelope;
 import java.io.File;
 import java.io.IOException;
@@ -145,7 +146,8 @@ public class AsyncRawApplicationsClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 500:
@@ -252,7 +254,8 @@ public class AsyncRawApplicationsClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -350,7 +353,8 @@ public class AsyncRawApplicationsClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -479,7 +483,8 @@ public class AsyncRawApplicationsClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -584,7 +589,8 @@ public class AsyncRawApplicationsClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -702,7 +708,8 @@ public class AsyncRawApplicationsClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -816,7 +823,8 @@ public class AsyncRawApplicationsClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -925,7 +933,8 @@ public class AsyncRawApplicationsClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -1064,7 +1073,8 @@ public class AsyncRawApplicationsClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -1168,7 +1178,8 @@ public class AsyncRawApplicationsClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -1269,7 +1280,8 @@ public class AsyncRawApplicationsClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -1373,7 +1385,8 @@ public class AsyncRawApplicationsClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -1474,7 +1487,8 @@ public class AsyncRawApplicationsClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -1601,7 +1615,8 @@ public class AsyncRawApplicationsClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -1678,7 +1693,8 @@ public class AsyncRawApplicationsClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -1755,7 +1771,8 @@ public class AsyncRawApplicationsClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -1849,7 +1866,8 @@ public class AsyncRawApplicationsClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -1947,7 +1965,8 @@ public class AsyncRawApplicationsClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:
@@ -2045,7 +2064,8 @@ public class AsyncRawApplicationsClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 404:

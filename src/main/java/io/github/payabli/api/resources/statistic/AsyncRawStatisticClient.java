@@ -24,6 +24,7 @@ import io.github.payabli.api.types.StatBasicExtendedQueryRecord;
 import io.github.payabli.api.types.StatCustomerBasicQueryRecord;
 import io.github.payabli.api.types.StatisticsVendorQueryRecord;
 import io.github.payabli.api.types.SubscriptionStatsQueryRecord;
+import io.github.payabli.api.types.UnauthorizedErrorBody;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
@@ -148,7 +149,8 @@ public class AsyncRawStatisticClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 500:
@@ -256,7 +258,8 @@ public class AsyncRawStatisticClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 500:
@@ -364,7 +367,8 @@ public class AsyncRawStatisticClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 500:
@@ -472,7 +476,8 @@ public class AsyncRawStatisticClient {
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 500:

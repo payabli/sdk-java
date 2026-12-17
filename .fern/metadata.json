@@ -10,10 +10,10 @@
     "client-class-name": "PayabliApiClient",
     "respect-optional-request-body": true
   },
-  "originGitCommit": "4856dc209aada2b10d322389284ca21694320625",
+  "originGitCommit": "fad906e9644096f85f230990daa60d38a77dbb36",
   "originGitCommitIsDirty": true,
   "invokedBy": "ci",
-  "requestedVersion": "1.0.28",
+  "requestedVersion": "1.0.29",
   "ciProvider": "github",
-  "sdkVersion": "1.0.28"
+  "sdkVersion": "1.0.29"
 }

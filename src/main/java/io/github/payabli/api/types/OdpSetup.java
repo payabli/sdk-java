@@ -30,8 +30,6 @@ public final class OdpSetup {
 
     private final Optional<String> processor;
 
-    private final Optional<String> issuerNetworkSettingsId;
-
     private final Map<String, Object> additionalProperties;
 
     private OdpSetup(
@@ -40,14 +38,12 @@ public final class OdpSetup {
             Optional<Boolean> allowVCard,
             Optional<OdpSetupProcessingRegion> processingRegion,
             Optional<String> processor,
-            Optional<String> issuerNetworkSettingsId,
             Map<String, Object> additionalProperties) {
         this.allowAch = allowAch;
         this.allowChecks = allowChecks;
         this.allowVCard = allowVCard;
         this.processingRegion = processingRegion;
         this.processor = processor;
-        this.issuerNetworkSettingsId = issuerNetworkSettingsId;
         this.additionalProperties = additionalProperties;
     }
 
@@ -91,14 +87,6 @@ public final class OdpSetup {
         return processor;
     }
 
-    /**
-     * @return Reference ID for the program enabled for ODP issuance
-     */
-    @JsonProperty("issuerNetworkSettingsId")
-    public Optional<String> getIssuerNetworkSettingsId() {
-        return issuerNetworkSettingsId;
-    }
-
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -115,19 +103,12 @@ public final class OdpSetup {
                 && allowChecks.equals(other.allowChecks)
                 && allowVCard.equals(other.allowVCard)
                 && processingRegion.equals(other.processingRegion)
-                && processor.equals(other.processor)
-                && issuerNetworkSettingsId.equals(other.issuerNetworkSettingsId);
+                && processor.equals(other.processor);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(
-                this.allowAch,
-                this.allowChecks,
-                this.allowVCard,
-                this.processingRegion,
-                this.processor,
-                this.issuerNetworkSettingsId);
+        return Objects.hash(this.allowAch, this.allowChecks, this.allowVCard, this.processingRegion, this.processor);
     }
 
     @java.lang.Override
@@ -151,8 +132,6 @@ public final class OdpSetup {
 
         private Optional<String> processor = Optional.empty();
 
-        private Optional<String> issuerNetworkSettingsId = Optional.empty();
-
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -164,7 +143,6 @@ public final class OdpSetup {
             allowVCard(other.getAllowVCard());
             processingRegion(other.getProcessingRegion());
             processor(other.getProcessor());
-            issuerNetworkSettingsId(other.getIssuerNetworkSettingsId());
             return this;
         }
 
@@ -238,29 +216,8 @@ public final class OdpSetup {
             return this;
         }
 
-        /**
-         * <p>Reference ID for the program enabled for ODP issuance</p>
-         */
-        @JsonSetter(value = "issuerNetworkSettingsId", nulls = Nulls.SKIP)
-        public Builder issuerNetworkSettingsId(Optional<String> issuerNetworkSettingsId) {
-            this.issuerNetworkSettingsId = issuerNetworkSettingsId;
-            return this;
-        }
-
-        public Builder issuerNetworkSettingsId(String issuerNetworkSettingsId) {
-            this.issuerNetworkSettingsId = Optional.ofNullable(issuerNetworkSettingsId);
-            return this;
-        }
-
         public OdpSetup build() {
-            return new OdpSetup(
-                    allowAch,
-                    allowChecks,
-                    allowVCard,
-                    processingRegion,
-                    processor,
-                    issuerNetworkSettingsId,
-                    additionalProperties);
+            return new OdpSetup(allowAch, allowChecks, allowVCard, processingRegion, processor, additionalProperties);
         }
 
         public Builder additionalProperty(String key, Object value) {

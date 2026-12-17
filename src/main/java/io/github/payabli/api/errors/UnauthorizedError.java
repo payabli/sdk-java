@@ -4,20 +4,21 @@
 package io.github.payabli.api.errors;
 
 import io.github.payabli.api.core.PayabliApiClientApiException;
+import io.github.payabli.api.types.UnauthorizedErrorBody;
 import okhttp3.Response;
 
 public final class UnauthorizedError extends PayabliApiClientApiException {
     /**
      * The body of the response that triggered the exception.
      */
-    private final Object body;
+    private final UnauthorizedErrorBody body;
 
-    public UnauthorizedError(Object body) {
+    public UnauthorizedError(UnauthorizedErrorBody body) {
         super("UnauthorizedError", 401, body);
         this.body = body;
     }
 
-    public UnauthorizedError(Object body, Response rawResponse) {
+    public UnauthorizedError(UnauthorizedErrorBody body, Response rawResponse) {
         super("UnauthorizedError", 401, body, rawResponse);
         this.body = body;
     }
@@ -26,7 +27,7 @@ public final class UnauthorizedError extends PayabliApiClientApiException {
      * @return the body
      */
     @java.lang.Override
-    public Object body() {
+    public UnauthorizedErrorBody body() {
         return this.body;
     }
 }
